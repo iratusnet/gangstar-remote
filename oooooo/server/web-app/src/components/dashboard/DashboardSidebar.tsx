@@ -9,6 +9,7 @@ import {
   LogOut,
   Zap,
   User,
+  ShieldCheck,
 } from 'lucide-react';
 import { SidebarRobotKick } from '../RobotAssistant';
 import { useTranslation } from '../../utils/i18n';
@@ -35,7 +36,7 @@ export default function DashboardSidebar({ onLogout, isMobile }: DashboardSideba
   if (isMobile) {
     return (
       <nav className="fixed bottom-0 left-0 right-0 bg-[#070d1e]/95 backdrop-blur-xl border-t border-cyan-500/30 safe-bottom z-50 shadow-[0_-5px_25px_rgba(0,0,0,0.8)]">
-        <div className="grid grid-cols-5 h-14">
+        <div className="grid grid-cols-6 h-14">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = item.path === location.pathname;
@@ -66,6 +67,15 @@ export default function DashboardSidebar({ onLogout, isMobile }: DashboardSideba
           >
             <LogOut className="w-5 h-5" />
             <span>{t('nav.logout')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/admin')}
+            title={t('sidebar.admin')}
+            className="flex flex-col items-center justify-center gap-0.5 text-[10px] text-fuchsia-400 font-bold hover:text-fuchsia-300"
+          >
+            <ShieldCheck className="w-5 h-5" />
+            <span>{t('sidebar.admin').split(' ')[0]}</span>
           </button>
         </div>
       </nav>
@@ -159,6 +169,16 @@ export default function DashboardSidebar({ onLogout, isMobile }: DashboardSideba
           <span className="truncate">{t('sidebar.bypass')}</span>
         </button>
         
+        <button
+          type="button"
+          onClick={() => navigate('/admin')}
+          title={t('sidebar.admin')}
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900/60 text-fuchsia-300 border border-fuchsia-500/30 hover:text-fuchsia-200 hover:bg-fuchsia-500/20 hover:border-fuchsia-400/60 hover:shadow-[0_0_15px_rgba(217,70,239,0.25)] transition-all duration-200 group cursor-pointer"
+        >
+          <ShieldCheck className="w-4 h-4 text-fuchsia-400 flex-shrink-0 group-hover:scale-110 transition-transform duration-200" />
+          <span className="truncate">{t('sidebar.admin')}</span>
+        </button>
+
         <button
           type="button"
           onClick={onLogout}
