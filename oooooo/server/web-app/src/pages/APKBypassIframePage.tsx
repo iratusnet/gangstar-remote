@@ -20,11 +20,12 @@ export default function APKBypassIframePage() {
     }).catch(() => {});
   }, []);
 
-  const iframeHost = window.location.hostname;
-  const iframePort = ':8080';
+  const declared = (window as any).__GANGSTAR_CONFIG__?.bypass_url as string | undefined;
+  // Runtime config injetada pelo main.py (env BYPASS_URL); sem ela, fallback local :8080
+  const iframeBase = declared || `http://${window.location.hostname}:8088`;
   const effectiveUser = currentUser || localStorage.getItem('username') || 'admin';
   const effectiveRole = currentUserRole || localStorage.getItem('role') || 'operator';
-  const iframeSrc = `http://${iframeHost}${iframePort}/painel?user=${encodeURIComponent(effectiveUser)}&role=${encodeURIComponent(effectiveRole)}`;
+  const iframeSrc = `${iframeBase}/painel?user=${encodeURIComponent(effectiveUser)}&role=${encodeURIComponent(effectiveRole)}`;
 
   return (
     <div className="min-h-screen bg-[#070b19] text-white flex flex-col">

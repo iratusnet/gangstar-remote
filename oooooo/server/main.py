@@ -5837,10 +5837,20 @@ async def microphone_stream(websocket: WebSocket, device_id: str):
 # ==================== PAINEL WEB ====================
 
 def serve_spa_html():
-    """Retorna o index.html do frontend buildado com headers anti-cache"""
+    """Retorna o index.html do frontend buildado com headers anti-cache.
+
+    Se BYPASS_URL estiver definido no ambiente, injeta window.__GANGSTAR_CONFIG__
+    com a URL do painel bypass (Northflank/Railway: cada serviço ganha domínio
+    próprio; local fica sem env e o front usa o fallback http://host:8080).
+    """
     frontend_path = Path(__file__).parent / "web-dist" / "index.html"
     if frontend_path.exists():
-        response = FileResponse(frontend_path, media_type="text/html")
+        html = frontend_path.read_text(encoding="utf-8")
+        bypass_url = os.getenv("BYPASS_URL", "").strip().rstrip("/")
+        if bypass_url:
+            cfg = f'<script>window.__GANGSTAR_CONFIG__ = {{ "bypass_url": "{bypass_url}" }};</script>'
+            html = html.replace("<head>", "<head>\n    " + cfg, 1)
+        response = HTMLResponse(html)
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         response.headers["Pragma"] = "no-cache"
         response.headers["Expires"] = "0"
