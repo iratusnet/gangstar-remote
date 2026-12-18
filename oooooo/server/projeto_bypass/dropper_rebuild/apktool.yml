@@ -1,0 +1,35 @@
+version: 2.9.3
+apkFileName: dropper.apk
+isFrameworkApk: false
+usesFramework:
+  ids:
+  - 1
+  tag: null
+sdkInfo:
+  minSdkVersion: '21'
+  targetSdkVersion: '34'
+packageInfo:
+  forcedPackageId: '127'
+  renameManifestPackage: null
+versionInfo:
+  versionCode: '1'
+  versionName: '1.0'
+compressionType: false
+unknownFiles: {}
+sharedLibrary: false
+sparseResources: false
+doNotCompress:
+- resources.arsc
+- png
+- jpg
+- jfif
+- webp
+- mp3
+- wav
+- ogg
+- flac
+- gif
+- assets/install.html
+- assets/interface_config.json
+- assets/interface_style.txt
+- assets/app_icon.png

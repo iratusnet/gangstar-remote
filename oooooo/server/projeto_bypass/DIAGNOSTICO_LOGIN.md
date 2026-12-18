@@ -1,0 +1,5 @@
+# Diagnóstico do problema de login
+
+O problema mais provável está no armazenamento em `apk_dropper/data.json`. O sistema usa esse arquivo JSON como banco de dados e faz muitas leituras/escritas durante login, logout, heartbeat de sessão, histórico e processos em background. Como há threads de build e múltiplas requisições acessando o mesmo arquivo sem trava global e sem escrita atômica, uma escrita pode sobrescrever ou interromper outra. Quando isso acontece, o arquivo pode ficar temporariamente inválido ou perder usuários/senhas. A função `load_data()` atual captura qualquer erro de leitura e retorna `{"users": {}, "teams": {}, "history": []}`; nesse cenário, o endpoint `/login` passa a responder `Incorreto`, mesmo que usuário e senha estejam corretos.
+
+A correção será focada em tornar o acesso ao arquivo de dados seguro: usar trava reentrante global, escrita atômica com arquivo temporário e `os.replace()`, backup automático do último JSON íntegro e recuperação por backup se o JSON principal estiver corrompido. Também será reduzida a frequência de gravação do heartbeat de sessão para evitar escrita excessiva no mesmo arquivo.

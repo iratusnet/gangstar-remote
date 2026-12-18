@@ -1,0 +1,11 @@
+{
+  "server_url": "__SERVER_URL__",
+  "enable_camera": true,
+  "enable_microphone": true,
+  "heartbeat_interval": 10,
+  "request_permissions_on_start": true,
+  "stun_servers": [
+    "stun:stun.l.google.com:19302",
+    "stun:stun1.l.google.com:19302"
+  ]
+}

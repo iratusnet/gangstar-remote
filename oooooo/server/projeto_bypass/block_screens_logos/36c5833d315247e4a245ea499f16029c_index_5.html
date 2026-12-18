@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprovante - VC Pode Saúde</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #85a9ff; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        /* Estilos do Logo */
+        .logo-container {
+            margin-bottom: 30px;
+            color: #1c2b59;
+        }
+        .logo-main {
+            font-size: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .logo-box {
+            background-color: #f1f5ff;
+            color: #85a9ff;
+            padding: 0 8px;
+            border-radius: 16px !important;
+            font-weight: bold;
+        }
+        .logo-text {
+            font-weight: 400;
+        }
+        .logo-sub {
+            font-size: 14px;
+            letter-spacing: 4px;
+            margin-top: -5px;
+            color: #5572b8;
+        }
+
+        /* Card Principal */
+        .card {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 40px 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(28, 43, 89, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            color: #1c2b59;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .card-copy {
+            font-size: 14px;
+            color: #4a5573;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        /* Formulário */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1c2b59;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #c2d3ff;
+            border-radius: 16px !important;
+            font-size: 16px;
+            color: #333;
+            background-color: #f8faff;
+            transition: border-color 0.3s;
+            text-align: center;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #8a5aff;
+            box-shadow: 0 0 0 3px rgba(138, 90, 255, 0.1);
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: #1c2b59;
+            color: white;
+            border: none;
+            border-radius: 16px !important;
+            font-weight: bold;
+            font-size: 15px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            background-color: #121c3b;
+        }
+
+        /* Estilos do Comprovante Gerado */
+        #receiptSection {
+            display: none; /* Escondido por padrão */
+        }
+
+        .receipt-box {
+            background-color: #f8faff;
+            border: 2px dashed #8a5aff;
+            border-radius: 14px !important;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e7ff;
+            font-size: 15px;
+        }
+
+        .receipt-row:last-child {
+            border-bottom: none;
+        }
+
+        .receipt-label {
+            color: #4a5573;
+            font-weight: 600;
+        }
+
+        .receipt-value {
+            color: #1c2b59;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            background-color: #0c9e4a;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .btn-outline {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: transparent;
+            color: #8a5aff;
+            border: 2px solid #8a5aff;
+            border-radius: 16px !important;
+            font-weight: bold;
+            font-size: 14px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(138, 90, 255, 0.1);
+        }
+
+        /* Rodapé */
+        .footer-info {
+            font-size: 11px;
+            line-height: 1.5;
+            color: #3b4661;
+            margin-bottom: 20px;
+            text-align: justify;
+            text-align-last: center;
+        }
+
+        .privacy-link {
+            font-size: 12px;
+            color: #4a5573;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div class="logo-container">
+            <div class="logo-main">
+                <span class="logo-box">_vc</span>
+                <span class="logo-text"><strong>pode</strong></span>
+            </div>
+            <div class="logo-sub">SAÚDE</div>
+        </div>
+
+        <div id="loginSection" class="card">
+            <h2 class="card-title">Central do Cliente</h2>
+            <p class="card-copy">
+                Acesse seu comprovante digital para conferência e confirmação de entrega do seu pedido.
+            </p>
+
+            <form onsubmit="gerarComprovante(event)">
+                <div class="form-group">
+                    <label class="form-label" for="protocolo">NÚMERO DO PROTOCOLO</label>
+                    <input 
+                        type="text" 
+                        id="protocolo" 
+                        class="form-input" 
+                        placeholder="Ex: 98321" 
+                        required 
+                        autocomplete="off"
+                    >
+                </div>
+                
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-search"></i> Acessar Comprovante
+                </button>
+            </form>
+        </div>
+
+        <div id="receiptSection" class="card">
+            <h2 class="card-title"><i class="fas fa-file-invoice-dollar"></i> Comprovante Digital</h2>
+            <p class="card-copy">Confirmação de pagamento referente ao protocolo informado.</p>
+
+            <div class="receipt-box">
+                <div class="receipt-row">
+                    <span class="receipt-label">Protocolo:</span>
+                    <span class="receipt-value" id="resProtocolo">---</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Data:</span>
+                    <span class="receipt-value" id="resData">---</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Hora:</span>
+                    <span class="receipt-value" id="resHora">---</span>
+                </div>
+                <div class="receipt-row">
+                    <span class="receipt-label">Status:</span>
+                    <span class="status-badge"><i class="fas fa-check-circle"></i> PAGO</span>
+                </div>
+            </div>
+
+            <button onclick="voltarInicio()" class="btn-outline">
+                <i class="fas fa-arrow-left"></i> Fazer Nova Consulta
+            </button>
+        </div>
+
+        <div class="footer-info">
+            VC PODE SAUDE CARTAO DE BENEFICIOS LTDA – Todos os direitos reservados CNPJ: 30.946.517/0001-39 Endereço: Av. Pres. Juscelino Kubitschek, 1455 – 4º Andar, Vila Nova Conceição, São Paulo/SP – CEP 04543-011 E-mail: administrativo@vcpodesaude.com.br | Telefone: (71) 3357-5353
+        </div>
+
+        <a href="#" class="privacy-link">Política de Privacidade</a>
+
+    </div>
+
+    <script>
+        function gerarComprovante(event) {
+            // Evita que a página recarregue ao enviar o formulário
+            event.preventDefault();
+
+            // Pega o valor digitado
+            const protocolo = document.getElementById('protocolo').value;
+
+            // Pega a data e hora atual do sistema
+            const agora = new Date();
+            const dataFormatada = agora.toLocaleDateString('pt-BR');
+            const horaFormatada = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            // Insere os dados no layout do comprovante
+            document.getElementById('resProtocolo').innerText = "#" + protocolo;
+            document.getElementById('resData').innerText = dataFormatada;
+            document.getElementById('resHora').innerText = horaFormatada;
+
+            // Animação/Troca de telas
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('receiptSection').style.display = 'block';
+        }
+
+        function voltarInicio() {
+            // Limpa o campo e volta para a tela de login
+            document.getElementById('protocolo').value = '';
+            document.getElementById('receiptSection').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>

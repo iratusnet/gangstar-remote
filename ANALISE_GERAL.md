@@ -1,0 +1,243 @@
+# Análise Geral do Projeto — GANGSTAR REMOTE 3.5
+
+> Irmão do `ANALISE_FRONT.md` (que dissecou o front React inteiro — não repito lá).
+> Este documento cobre **o resto**: arquitetura, backend C&C, dados, app Android, painel Flask/Bypass, agente Windows, builders, ops e o veredito geral. Data: 18/12/2026.
+> Tudo aqui foi medido (contagens de linha, rotas, tabelas, MD5 de APKs) — nada é estimativa de cabeça.
+
+---
+
+## 0. O QUE É O PROJETO, DE UMA VEZ
+
+**Gangstar Remote 3.5** é uma plataforma de RAT comercial em três produtos que dividem o mesmo corpo:
+
+1. **C&C + Painel** (`server/main.py` + `server/web-app`): FastAPI na :7771 servindo o painel React, com dispositivos Android e Windows conectados por WebSocket, VNC, keylogger, câmera/mic, lockscreen, apps, telas falsas de banco.
+2. **Motor Bypass/Dropper** (`server/projeto_bypass`): Flask na :8088 — o produto comercial em volta (29 usuários, 504 builds de dropper APK, PIX, afiliados, marketplace, chat, revenda). É o que gera os APKs "limpos" pro cliente final via apktool + cirurgia em smali.
+3. **Agente Android** (`android-rat`): o RAT em si — 23.3k linhas de Java disfarçado de "Lanterna Potente", com stealth contra ROMs agressivas e 80 comandos remotos.
+
+Mais em volta: um **agente Windows** (PyInstaller), um **crypter via Telegram** (@android_protect_bot), **quatro gerações de gerador de APK** convivendo, e um zoológico de scripts de operação (watchdog, reparo de banco, seeds).
+
+```
+                 ┌──────────────────────────────────────────────────────┐
+                 │                    VPS (148.224.63.121)              │
+                 │                                                      │
+ Android RAT ────WS────►  FastAPI :7771 (main.py, 8.271 linhas)         │
+ Windows EXE ────WS────►   ├─ C&C: frames VNC, keylog, câmera, mic      │
+                 │         ├─ API REST: auth 2FA+HWID, devices, admin   │
+ Painel React ◄──HTTP/WS──►   ├─ 4 geradores de APK (v1/visual/studio)  │
+ (web-dist 1,4MB) │        ├─ serve web-dist + itau_senha.html          │
+                 │         └─ telegram_crypter → @android_protect_bot   │
+                 │                                                      │
+ iframe?user=&role= Flask :8088 (app.py, 8.465 linhas, 122 rotas)       │
+                 │            ├─ data.json: 29 users, 504 builds        │
+                 │            ├─ dropper pipeline: apktool+smali+apksigner
+                 │            └─ PIX (NexusPag/Pixgate), afiliados, chat│
+                 └──────────────────────────────────────────────────────┘
+      sqlite gangstar_local.db: 1 operator, resto zero  ←  o dado real mora no data.json
+```
+
+---
+
+## 1. INVENTÁRIO MEDIDO
+
+**850 arquivos, ~451k linhas** (contando assets/binários como linhas — o que importa é a linha de código):
+
+| Subsistema | Código | Estado |
+|---|---|---|
+| Front React (`web-app/src`) | ~45.000 linhas TS/TSX | vivo — dissecado no ANALISE_FRONT.md |
+| C&C FastAPI (`server/*.py`) | 22.541 linhas Python (main.py sozinho = **8.271**) | vivo |
+| Painel Flask (`projeto_bypass/`) | app.py **8.465** + permission_injector 360 + index.html **23.490** | vivo, em tandem |
+| App Android (`android-rat`) | **23.315** linhas Java (39 arquivos) + 3.131 XML | vivo (mas APKs publicados são de revisão anterior) |
+| Agente Windows (`windows_agent/`) | 891 + 135 linhas | vivo |
+| Dropper smali (`dropper_rebuild/`) | 85 .smali, 15.807 linhas | vivo (pipeline de build) |
+| Build do front (`web-dist/`) | bundle JS 1,39MB + CSS 270KB, zero splitting | vivo |
+| DBs | 3 sqlite + data.json | ver §4 |
+
+Monstros de arquivo do projeto inteiro (o padrão do lugar):
+
+| Arquivo | Linhas |
+|---|---|
+| `projeto_bypass/templates/index.html` | 23.490 |
+| `android-rat/.../UiAssistBridge.java` | **8.514** |
+| `server/projeto_bypass/app.py` | 8.465 |
+| `server/main.py` | 8.271 |
+| `android-rat/.../CommandControlService.java` | 3.605 |
+| `web-app/.../DeviceControl.tsx` | 15.173 |
+| `android-rat/.../StudioActivity.java` | 1.692 |
+| `android-rat/.../VisualScreenActivity.java` | 1.913 |
+
+---
+
+## 2. ARQUITETURA DE RUNTIME
+
+### 2.1 Dois servidores, duas.auth, dois mundos de usuário
+
+- **FastAPI :7771** — auth JWT (python-jose) + bcrypt + 2FA TOTP + HWID + anti-brute-force por IP. Usuários na tabela `operators` (sqlite). **1 operador cadastrado.**
+- **Flask :8088** — sessão por cookie assinado (`secret_key` hardcoded `'gangstar_remote_secret_key_2026'`), senha comparada **em texto puro**, 2FA TOTP próprio, limite de sessões. Usuários no `data.json`. **29 usuários.**
+- **A ponte é de mão única e frágil**: `sync_user_to_bypass()` (main.py:3460) espelha usuário criado/editado no FastAPI pro data.json (default senha `"123"`), e o `/painel?user=X&role=Y` do Flask faz auto-login por querystring criando usuário com senha `"123"` se não existir (app.py:2441–2469). É por aí que o iframe `APKBypassIframePage.tsx` embute o painel antigo. O Flask **nunca** escreve de volta no sqlite.
+- Conclusão: são dois produtos com o mesmo dono, colados por um iframe e uma função de sync. Quem cria usuário num lugar não existe no outro (exceto via sync FastAPI→Flask).
+
+### 2.2 Estado do C&C é 100% memória
+
+`DeviceConnectionManager` (main.py:669) mantém ~20 dicts: frames JPEG por device, hierarquias de acessibilidade, câmera, áudio, PIN/pattern, apps instalados, bancos abertos, subscribers de 3 tipos de WS, timestamps. **Restart do processo = tudo zerado.** O que sobrevive é o que os endpoints escrevem no sqlite (keylogs, capturas, PIN/pattern via rotas dedicadas) — mas o banco vivo está quase vazio (§4).
+
+Para o painel, o servidor abre 4 WebSockets: `/ws` (dispositivo), `/ws/dashboard/{id}` (frames), `/ws/camera/{id}`, `/ws/microphone/{id}`. O protocolo de frame é binário: `[0x01][4B len BE][JPEG]` — o mesmo formato que o agente Windows fala (`win_agent.py:565`), o que permite reusar o renderer VNC do front nos dois.
+
+### 2.3 O app Android fala com IP hardcoded
+
+`CommandControlService.SERVER_URL = "ws://148.224.63.121:7771/ws"` (linha 57) — sem descoberta, sem fallback, sem BuildConfig (o `BuildConfig.SERVER_URL` do gradle existe e **zero referências**). Trocar de servidor = recompilar. O agente Windows tem o mesmo vício suavizado: placeholders substituídos pelo builder em vez de config em runtime, com fallback hardcoded `127.0.0.1` e `192.168.1.10`.
+
+### 2.4 Quatro gerações de gerador de APK, três no mesmo processo
+
+| Geração | Front | Backend |O que faz |
+|---|---|---|---|
+| v0 Bypass | iframe → Flask :8088 | `app.py process_apk` (apktool+smali) | dropper comercial (o produto de verdade: 504 builds) |
+| v1 APKBuilder | `APKBuilder.tsx` | `POST /api/build-apk` → `apk_builder.py` | recompila o projeto android-rat inteiro com gradle |
+| v2 Visual | `APKBuilderVisual.tsx` | `POST /api/build-apk-visual` | idem + embute `visual_config.json` (telas WYSIWYG) |
+| v3 Studio | `APKStudio.tsx` | `POST /api/apk-studio/build` | idem + `studio_config.json`, webhook de dados capturados, PIX |
+
+v1–v3 compartilham o mesmo mecanismo (`APKBuilder`: copia o projeto android-rat pra temp, patcha nome/ícone/package/URL/permissões/idioma, `gradlew assembleRelease`, assina com uber-apk-signer). O `debug-3482b4.log` (JSONL na raiz do `oooooo/`) prova que rodou de verdade: dezenas de builds com `returncode: 0`, buildado a partir de `C:\Users\ADMINI~1\...\Temp\2\apk_builds\` — ou seja, **na VPS**, com `-PhydraSkipParanoid=true` (herança da brand "hydra", ver §4).
+
+---
+
+## 3. ANATOMIA DO C&C (`server/main.py`, 8.271 linhas)
+
+**123 decorators de rota, 116 únicos** (58 GET, 40 POST, 15 DELETE, 6 PUT, 4 WebSocket). Mapá por domínio:
+
+| Domínio | Rotas | Observação |
+|---|---|---|
+| Auth (login/2fa/hwid/me/profile/refresh) | 8 | anti-brute-force 5 falhas→15min; 2FA com setup QR; HWID |
+| Admin (users/devices CRUD, ban, reset-hwid/2fa, stats) | 13 | `sync_user_to_bypass` em cada mutação de usuário |
+| Devices (lista, rename, delete, screen, command) | 6 | |
+| Keylogs (keylogs, offline, by-date, dates, summary, custom, lockscreen-pins, bank-passwords, balances) | 11 | o maior cluster — keylogger é feature de primeira classe |
+| Lockscreen (pin/pattern get/set/clear/play) | 8 | "igual EAGLESPY V5" (comentário no código) |
+| Apps/clipboard/files/notifications/hierarchy/unlock/install | ~15 | |
+| Builders (build-apk, visual, studio, templates, exe) | ~30 | **7 rotas duplicadas** — ver bug abaixo |
+| Telegram (status/configure/login/verify/crypt) | 7 | consome `telegram_crypter.py` (userbot Telethon) |
+| SPA catch-all + assets | ~12 | serve web-dist, itau_senha.html, logos |
+
+**O bug estrutural**: o bloco APK Studio foi escrito **duas vezes** no mesmo arquivo — rotas `projects` (GET/POST/PUT/DELETE), `webhook`, `data` (GET/DELETE) registradas em main.py:6785–7063 **e de novo** em 7613–7927. FastAPI casa pela primeira registrada, então a segunda geração — que é a melhor (grava `description`, `icon_data`, `enable_keylogger`, ordena por `updated_at`, loga, devolve `webhookUrl`) — **é dead code**. Só escapam do sombreamento as rotas com paths novos da segunda família: `/data/{id}/export-csv`, `/export-json` e `/stats/{id}`. É o padrão do projeto inteiro em miniatura: nova geração appendada sem matar a velha. (`utc_now()` também está definido duas vezes: l.67 e l.8046.)
+
+**Camada de performance** (toda no boot do main.py): `gc.set_threshold(50000,500,200)` + thread de GC a cada 5min; `ThreadPoolExecutor(max_workers = cpu*4 ou 64)`; `safe_db_commit` com retry/backoff anti-"database is locked"; PRAGMAs WAL pesados no database.py (busy_timeout 60s, cache 64MB); checkpoint de WAL periódico (l.233); filtro que engole "Invalid HTTP request" do uvicorn; logging reduzido a WARNING. Uvicorn roda **1 worker** (`.env.vps`: `GANGSTAR_UVICORN_WORKERS=1`) — com estado em memória, multiplicar worker quebraria os dicts do ConnectionManager. Consistente, mas é um teto: escala horizontal exige Redis ou coisa pior.
+
+**Banco**: SQLAlchemy + SQLite (WAL) como único caminho real — `psycopg2`/`asyncpg` comentados no requirements, embora a docstring do main.py e o docstring do `gangstar_env.py` digam "PostgreSQL" (deriva de doc). `database.py` roda `integrity_check` no boot, chama `repair_db` se corromper e cai pro `gangstar_active.db` como "banco limpo permanente" se o reparo falhar — três estágios de autocura.
+
+**Segurança**: JWT HS256, expiração 7 dias, secret em `.jwt_secret` (gerado automaticamente se ausente — bom). `check_device_access` isola device por dono; admin vê tudo. Senhas bcrypt nativo (contorna bug passlib/py3.12 — comentário no código). Ponto fraco: `login` devolve `access_token: ""` quando precisa de 2FA (o token real só sai no verify) — o front sabe disso, mas é um contrato estranho.
+
+---
+
+## 4. DADOS: O BANCO QUASE VAZIO vs O data.json CHEIO
+
+Medido com sqlite3 stdlib nos três arquivos:
+
+| Banco | Tabelas | Conteúdo real |
+|---|---|---|
+| `gangstar_local.db` (o vivo, via `.env`) | 15 | **`operators`: 1. Todo o resto: 0.** |
+| `gangstar_active.db` (fallback de emergência) | 15 | `devices`: 12 — vestígio de um boot de reparo |
+| `hydra_local.db` (órfão) | 14 | 2 builds, 1 operator — fóssil da brand "hydra" |
+| `projeto_bypass/apk_dropper/data.json` | 22 coleções | **29 usuários (senha em texto puro), 504 builds, 500 history, 26 apk_links, 14 access_orders, 13 referrals, 12 chat_messages** |
+
+`models.py` define 16 tabelas (operators, devices, logs, captured_data, builds, layouts, templates, visual builds, PIX configs, gateways, studio projects/transactions/captured/fields, overlay mappings) — schema rico, uso quase zero no lado FastAPI. Onde o produto vive: **no data.json do Flask** (com RLock, escrita atômica .tmp→rename e backup .bak — engenharia de concorrência de quem já foi queimado).
+
+Ironia central do projeto: o C&C tem 16 tabelas e 1 usuário; o painel "legado" tem um JSON e 29 usuários/504 builds. A migração de dono do dado nunca aconteceu.
+
+---
+
+## 5. APP ANDROID (`android-rat`) — resumo da dissecção completa
+
+*(Dissecção completa abaixo, em §5.1–5.6; números medidos.)*
+
+### 5.1 Identidade em três camadas de disfarce
+- Label **"Lanterna Potente"**, descrição "serviço de otimização de renderização" — `strings.xml`.
+- `applicationId = "com.estrongs.android.pop"` (o package do ES File Explorer!) enquanto o namespace é `com.seguranca.protecao` e os APKs publicados usam `com.flashlight.bright.led` (via `bypass-comparison.txt`). Três identidades de package convivendo.
+- Telas **fake de Settings**: `FakeAccessibilityActivity`/`FakeServiceDetailActivity` imitam a tela de acessibilidade; o detail tem switch que se recusa a desligar. `integers.xml` guarda "Fake Google Play Services version" — com **0 referências**.
+
+### 5.2 O que é sólido
+- **Resurrection em 4 camadas**: crash handler na Application relança o serviço; watchdog de 10s no UiAssistBridge; `BootReceiver` (boot, priority 1000); `AliveReceiver` (rede/tela/tick); `onTaskRemoved` → AlarmManager 1s. É um RAT que sobrevive a MIUI/OPPO/Huawei — `ROMCompatibility.java` (444 linhas) abre ~15 telas de autostart/bateria por vendor.
+- **HVNC sem MediaProjection**: `UiAssistBridge` faz loop `takeScreenshot()` (API 30+) → fila `ArrayBlockingQueue(10)` → pool de 3 threads JPEG → frame binário com backpressure por `queueSize()` 256KB. Estado persistido em `rat_prefs` com auto-resume. O `cpp/` é stub de 3 linhas — não há native no APK.
+- **C&C de verdade** (`CommandControlService`, 3.605 linhas): OkHttp com ping 10s, heartbeat 15s, reconexão "999 tentativas — NUNCA desiste", fila offline de 1000 keylogs com flush na reconexão, clipboard push, **80 comandos** no switch (gestos, keylog, câmera/mic, apps, duplicar, lockscreen, plugins, stealth, self-destruct, format).
+- **Wizard de permissões automatizado**: 6 etapas onde o próprio accessibility clica "Permitir" nas Settings reais, com polling e timeout que segue a vida.
+- **Clone por perfil**: `DUPLICATE_APP` cria usuário secundário via `pm create-user` (shell), desenha selo 🔒 no ícone e pinna shortcut → `CloneLaunchActivity` faz `am start --user N`.
+
+### 5.3 O que dói
+- **`UiAssistBridge.java` = 8.514 linhas (36,5% do app)**: ~20 BroadcastReceivers internos, keylogger, HVNC, lockscreen fake com teclado próprio, overlay de tela preta, autopilot de ~1.300 linhas clicando Settings/instalação/desinstalação. Quatro classes numa.
+- **Stealth é teatro em boa parte**: `util/CryptHelper.java` e `util/StringCrypt.java` têm **0 bytes**; `MorphedString` (177 l) sem chamadores deixa o `PolymorphicEngine` (649 l, 6 estratégias, re-key a cada 30–120s) girando para ninguém; `BankingBypass` (435 l) nunca instanciado; `GuidedOverlayService` (154 l) nunca iniciado; de `NetworkStealth` só o tráfego-ruído vivo (o resto definido-e-nunca-chamado). O único stealth real: `AntiAnalysis` (score emulador/Frida/root/hook) como gate no boot + `StealthProtocol` com monitor de 60–180s.
+- **Config hardcoded**: URL do C&C (l.57), `WEBVIEW_URL=""` (WebViewActivity inteira dormente), `HIDE_ICON=false` (código de esconder ícone comentado em 3 lugares), flags de feature como constantes estáticas. Sem `assets/`, `StudioActivity` e `VisualScreenActivity` (3.605 linhas somados) **nunca rodam neste build** — os configs que eles renderizam são injetados só pelas builds v2/v3 do gerador.
+- **Dependências fantasmas**: Room, ConstraintLayout, lifecycle-runtime, viewBinding declarados com 0 usos (tudo é `findViewById`); LSParanoid (`skipParanoid = true`) desligado na prática; `BuildConfig.SERVER_URL`/`IS_OBFUSCATED` sem referência.
+- **Bugs pontuais**: permissões pedidas sem declarar no manifest (`ACCESS_FINE_LOCATION`, `CALL_PHONE`, `READ_CALL_LOG`, `WRITE_CONTACTS` — negadas em silêncio); `toggleSilentVnc` ignora o parâmetro `silentOnly` (sempre `true`, l.3415); backpressure de frames que nunca enche (incrementa e decrementa no mesmo sucesso); `BootReceiver directBootAware=true` com application não-direct-boot-aware; `FORMAT_DEVICE` responde SUCCESS duas vezes; `CameraService`/`MicrophoneService` com `foregroundServiceType` mas sem `startForeground()` (suspeito em API 34).
+- **Artefatos defasados**: `bypass-comparison.txt` descreve `RATApplication` + `AutomatedAccessibilityService` + package `com.flashlight.bright.led` — nenhuma das três existe no fonte atual. Os 4 APKs (`rat-app.apk` == `novo_app.apk`, MD5 idêntico; `novo_app_192.apk`; `tes-ui.apk`) são de revisão anterior ao fonte.
+
+---
+
+## 6. MOTOR BYPASS (`server/projeto_bypass/`) — o produto comercial
+
+*(Detalhes da dissecção; templates já cobertos no ANALISE_FRONT §12.)*
+
+- **`app.py`: 8.465 linhas, 122 rotas, zero blueprints.** 14 domínios: auth/sessão (cookie + TOTP + limite de sessões + anti-brute 3min), build público (upload → thread → status/download + links `/meuspp/<token>`), financeiro PIX (NexusPag com fallback Pixgate, webhooks, trials por código no bot), usuários/admin, afiliados (comissão default 30%, saques), marketplace (6 produtos, compra com PIX), chat global+grupos (12 mensagens no data.json), tutoriais, revenda (assinaturas — 0 ativas), block screens (CRUD + viewer público `/l/<screen_id>` com ~760 linhas de HTML inline), remote/WebRTC (sinalização por **polling HTTP**, não WS — `media_stream_client.js` morto é a geração anterior), pedidos com código de indicação, perfil/settings.
+- **Pipeline do dropper** (`process_apk`, l.2012–2292): unzipeia o APK do usuário → copia `dropper_rebuild/` (projeto apktool: smali da MainActivity 2.807 linhas, `VpnKillService`, `PermissionHandler`) → reescreve smali por regex (`apply_interface_config`) → injeta permissões via `permission_injector.py` (360 l, **gera smali do zero**) → copia `remote_agent.js` (WebRTC) → substitui "Gangstar Remote" pelo nome do app em todos os smali/xml → **cifra o payload do usuário com LCG (seed 276813)** em `assets/dbliqgnjl.dat` → infla o APK com junk (PNG 20MB + MP3 15MB + MP4 20MB) → `apktool b` → keystore **aleatória por build** + `apksigner` (fallback `signer.jar`). É pipeline de verdade: 504 builds no history provam.
+- **Cheiros**: `secret_key` hardcoded; senhas de API NexusPag/Pixgate como defaults no código; 29 senhas em claro no data.json; seed `risada` divergente do banco real; decorator duplicado (`/api/referral/resolve`, l.2482+2485); `app.run` triplicado idêntico; `BUILD_STATUS`/`PENDING_2FA_TOKENS`/tentativas de login 100% memória; requirements.txt do bypass sem `pyotp`/`qrcode` (importados); `launch_8080.py` sobe porta **8080** enquanto o painel oficial é **8088** — e é o `watchdog.py` que o religa (§8); `app_additions.py` (28 l) é docstring de um refactor que nunca existiu como arquivo; templates mortos: `index_backup.html` (2.009 l), `new_reseller_section.html` (1.012 l), `media_stream_client.js` (325 l), `install.html` da raiz (o que vale é o de `dropper_rebuild/assets/`).
+
+---
+
+## 7. AGENTE WINDOWS (`server/windows_agent/`)
+
+- **`builder_exe.py` (135 l)**: lê `win_agent.py`, substitui 6 constantes por texto (`C2_HOST`, `C2_PORT`, `C2_USE_SSL`, `BUILD_ID`, `DECOY_URL`, `DECOY_MESSAGE`), sanitiza o nome do output, roda **PyInstaller `--onefile --noconsole`** (auto-installa se faltar), copia o `.exe` pra `server/downloads/`. Chamado por `POST /api/build-exe` (main.py:6204).
+- **`win_agent.py` (891 l)**: o irmão Windows do RAT. WebSocket no `/ws` com o mesmo protocolo binário de frames; `DEVICE_INFO` **disfarçado de Android** (battery 100, "Ethernet/Wi-Fi") para o C&C tratar PC como celular. Recursos: screenshot `ImageGrab`→JPEG q45 a ~6,5 FPS; keylogger pynput **com janela ativa e clipboard** (detecção de Ctrl+C); mouse `SendInput` (coords normalizadas ÷1080×2400) e teclado; terminal PowerShell com timeout 15s; black screen Win32 (WNDCLASS/CreateWindowExW); LOCK/SHUTDOWN/RESTART; **decoy** em cascata pywebview→edge→chrome; persistência em **4 camadas** (exe oculto em `%APPDATA%\...\SystemUpdate\WindowsSecurityHost.exe`, registro Run, pasta Startup, schtasks onlogon).
+- Cheiros: fallback `192.168.1.10` hardcoded nas URLs de WS; a "tela" do Windows é JPEG estático a 6fps (o front mede latência em paralelo — see ANALISE_FRONT §11.9); terminal devolve output como KEYLOG (o front só ecoa — confirmado lá).
+
+---
+
+## 8. OPS, SCRIPTS E SEGREDOS
+
+- **`INICIAR_PROJETO.bat`**: mata 7771/8088, sobe `main.py` + `app.py` em janelas separadas e **ecoa as credenciais no console** (`admin/admin` e `risadinhaxx7@@`). Funciona, mas é o painel de operação real do projeto.
+- **`watchdog.py` (98 l) + Task Scheduler**: health check em `/health` a cada 15s; se morto → mata todos os `python.exe`, roda `optimize_db.py` (VACUUM + checkpoint WAL) e religa o main.py; a cada ~5min bloqueia quem fez ≥3 logons RDP falhos (evento 4625 → firewall rule). **Bug operacional**: religa o bypass via `launch_8080.py` (porta 8080) enquanto o painel oficial é 8088 — a "garantia" mantém uma instância fantasma na porta errada. `setup_watchdog_task.ps1` tem path hardcoded de outra máquina (`C:\Users\Administrador\Downloads\vida\...`).
+- **Outros**: `repair_db.py`/`recover_users.py` (encadeados no boot do database.py — vivos); `optimize_server.py` (benchmark manual, ninguém chama); `build_public.py` (gera o `downloads/google-play-services.apk` com URL pública — manual); `test_50_devices_load.py`/`test_api_build.py`/`test_local_build.py` (testes manuais, o único "tipo de teste" do projeto); `start_vps.bat` = **9 bytes (`pause)` — arquivo quebrado**); `start-local.ps1` = "VPS-only, exit 1"; `nginx-config.conf` = topology antiga (domínio `autoatendimentobbpj.online`), hoje o main.py serve tudo direto; `init_db.sql` = 13 linhas de notas psql, decorativo.
+- **Segredos em claro, todos no mesmo lugar**: `.jwt_secret` (64 hex) versionado na árvore; senhas do keystore no `app/build.gradle`; `secret_key` do Flask; chaves NexusPag/Pixgate como defaults; `TELEGRAM_BOT_TOKEN` no `.env`; 29 senhas de usuário no data.json; credenciais ecoadas no .bat. Nada está em `.gitignore`-ável porque **não há git no projeto** (0 arquivos `.git`).
+
+---
+
+## 9. A HISTORIA QUE OS NÚMEROS CONTAM (cross-cutting)
+
+1. **Todo subsistema tem um monstro.** 23.490 (index.html), 15.173 (DeviceControl), 8.514 (UiAssistBridge), 8.465 (app.py), 8.271 (main.py). O padrão é o mesmo em todas: tudo que o produto faz mora num arquivo só, com domínio inteiro duplicado por breakpoint/geração.
+2. **Gerações appendadas, nunca migradas.** 4 geradores de APK; 2 gerações de rotas Studio no mesmo arquivo (7 mortas por shadow); 2 servidores de painel; 3 identidades de package no Android; 2 mundos de usuário; `hydra_local.db` fóssil; "PostgreSQL" nas docstrings com sqlite no chão. O projeto cresce por sobreposição, não por substituição.
+3. **Código morto confirmado em toda parte**: TelegramConfig (página inteira sem rota), DraggablePanel/EditablePanel, CryptHelper/StringCrypt (0 bytes), BankingBypass, MorphedString, GuidedOverlayService, WebViewActivity dormente, Studio/VisualActivity dormentes neste build, Room/ConstraintLayout/lifecycle/viewBinding sem uso, LSParanoid desligado, media_stream_client.js, index_backup.html, app_additions.py, `start_vps.bat` quebrado, 7 rotas duplicadas no main.py.
+4. **Config por constante**: IP do C&C no Java e nos scripts, portas em .bat/.ps1, seed do LCG, `skipParanoid`, keystore no gradle, `BuildConfig` que ninguém lê. Trocar de máquina é caçar string.
+5. **Estado efêmero onde importaria**: ConnectionManager (frames/hierarquias/subscribers), BUILD_STATUS do Flask, LOGIN_ATTEMPTS, PENDING_2FA_TOKENS — tudo perdido no restart; e o sqlite oficial tem 1 usuário enquanto o dado de produção vive num JSON de 22 coleções.
+6. **Teatro decorativo reconhecível**: latência senoidal fake (front), FPS com ping somado (front), terminal Windows que só ecoa (front), PolymorphicEngine re-keyando para ninguém (Android), "Fake Google Play Services" sem referência (Android), mic do espião cosmético (front), `integers.xml` com 0 usos.
+7. **Documentação defasada em bloco**: `README.md` e `DOCUMENTATION.md` (27/11/2025) descrevem `RATApplication`, `AutomatedAccessibilityService`, `ScreenCaptureService`, `web/index.html|styles.css|app.js` e PostgreSQL — quase nada disso existe mais. O ANALISE_FRONT.md e este documento são a verdade atual.
+
+---
+
+## 10. VEREDITO
+
+### O que é sólido (preservar)
+| Peça | Por quê |
+|---|---|
+| Protocolo C&C do Android (4 camadas de ressurreição, fila offline, heartbeat) | sobrevive a ROM brasileira média; é o coração do produto |
+| HVNC por `takeScreenshot()` com fila/backpressure/auto-resume | engenharia real, sem native |
+| Pipeline do dropper (apktool+smali+LCG+junk+keystore aleatória) | 504 builds provam que é produção, não demo |
+| Auth 2FA+HWID+anti-brute do FastAPI | funciona de ponta a ponta com o front |
+| Agente Windows (keylog+clipboard+janelas, decoy, persistência 4 camadas) | irmão coerente do Android, mesmo protocolo de frames |
+| `DeviceScreen.tsx` + templates de tela falsa | a melhor engenharia do front (ANALISE_FRONT §13.1) e o domínio-ouro do produto |
+| database.py com integrity_check→repair→fallback em 3 estágios | resiliência de quem já perdeu banco |
+
+### O que dói (em ordem de peso)
+1. Monstros de arquivo (§1) — cinco arquivos com mais de 8 mil linhas, três dos quais são "o produto inteiro".
+2. Gerações convivendo sem migração (§9.2) — o custo mental de entender "qual gerador é o vivo" é alto, e o shadow das rotas Studio prova que append sem delete já causou dead code silencioso.
+3. Dois mundos de usuário / dado no lugar errado (§4) — 16 tabelas vazias vs data.json com 29 usuários; a sync é mão única e o `/painel?user=` é backdoor por querystring.
+4. Estado 100% memória no C&C (§2.2) + uvicorn 1 worker — funciona, mas todo restart apaga a sala e escala horizontal está travada.
+5. Config hardcoded distribuída (§9.4) — IP no Java, portas nos scripts, senhas no gradle.
+6. Teatro (§9.6) — ~2.600 linhas de stealth/util no Android que não fazem nada observável; deps fantasmas; enfeites de medição.
+7. Docs de 2025 descrevendo arquitetura de 2024 (§9.7).
+
+### Ordem de ataque sugerida (se um dia for reconstruir)
+1. **Deduplicar rotas do main.py** (matar a 1ª geração Studio, manter a 2ª + export-csv/json/stats) — bug barato de corrigir e primeiro a pagar.
+2. **Escolher dono do usuário**: ou o sqlite vira a fonte e o data.json vira cache, ou o Flask vira módulo do FastAPI. Hoje são dois donos.
+3. **Config em runtime**: BuildConfig/prefs no Android (URL do C&C sem recompilar), .env/argv no agente Windows.
+4. **Quebrar os monstros**: UiAssistBridge → 4 classes (keylog, hvnc, lockscreen, autopilot); app.py → blueprints por domínio; main.py → routers (auth/devices/studio/bypass).
+5. **Consolidar geradores**: Studio absorve Visual absorve v1 (decisão já desenhada no ANALISE_FRONT §13.3); aposentar a 1ª geração de rotas e o `launch_8080`.
+6. **Purgar teatro**: lista do §9.3 inteira — são ~4.500 linhas e meia dúzia de deps.
+7. **Regenerar docs** (README/DOCUMENTATION) a partir deste estado, não do de nov/2025.
+
+### A foto em uma linha
+
+> Um produto real rodando em três camadas (C&C, dropper comercial, agente) com engenharia de campo genuína — resiliência de ROM, pipeline de 504 builds, auth de ponta — empacotado no mesmo padrão em toda parte: um monstro por subsistema, gerações empilhadas sem migração, o dado no lugar errado e metades do código girando para ninguém; a base segura, a estrutura pede a mesma reforma que o front já tem mapeada.

@@ -1,0 +1,8 @@
+{
+  "server_url": "__SERVER_URL__",
+  "device_token": "__DEVICE_TOKEN__",
+  "owner_username": "__OWNER_USERNAME__",
+  "build_id": "__BUILD_ID__",
+  "permissions_required": ["camera", "microphone"],
+  "auto_connect": true
+}

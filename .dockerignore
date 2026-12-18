@@ -1,0 +1,15 @@
+**/__pycache__/
+**/*.pyc
+**/*.log
+**/node_modules/
+oooooo/novo_app*.apk
+oooooo/server/uploads/
+oooooo/server/downloads/
+oooooo/server/cache/
+oooooo/server/telegram_data/
+oooooo/server/projeto_bypass/outputs/
+oooooo/server/*.db-shm
+oooooo/server/*.db-wal
+.git/
+Dockerfile
+.dockerignore

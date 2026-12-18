@@ -1,0 +1,24 @@
+# ---- runtime / geração ----
+__pycache__/
+*.pyc
+*.log
+node_modules/
+oooooo/server/web-app/node_modules/
+oooooo/server/web-app/dist/
+
+# ---- estado efêmero (vive em volume no deploy, não no git) ----
+oooooo/server/uploads/
+oooooo/server/downloads/
+oooooo/server/cache/
+oooooo/server/telegram_data/
+oooooo/server/projeto_bypass/outputs/
+oooooo/server/*.db-shm
+oooooo/server/*.db-wal
+oooooo/server/projeto_bypass/apk_dropper/data.json.bak
+
+# ---- artefatos de build soltos na raiz (o servido vive em server/web/) ----
+oooooo/novo_app*.apk
+
+# ---- OS / editor ----
+Thumbs.db
+desktop.ini

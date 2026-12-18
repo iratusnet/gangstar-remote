@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Google Play Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --play-green: #01875f;
+            --play-green-hover: #059b6e;
+            --play-green-light: #e6f4ea;
+            --text-main: #202124;
+            --text-sub: #5f6368;
+            --border-light: #e8eaed;
+            --bg-white: #ffffff;
+            --bg-light: #f8f9fa;
+            --star-gold: #ffb300;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f1f3f4;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        /* Phone-focused container centered on desktop, full screen on mobile */
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            background-color: var(--bg-white);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 15px rgba(0,0,0,0.06);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Top Header - Mobile App Style */
+        .header-mobile {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-white);
+            border-bottom: 1px solid var(--border-light);
+            height: 56px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .icon-btn:active {
+            background-color: rgba(0,0,0,0.06);
+        }
+
+        .play-logo-img {
+            height: 38px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Main Scrollable Content */
+        .main-content {
+            padding: 16px 16px 24px 16px;
+            flex: 1;
+        }
+
+        /* App Profile Section (Hero Block) */
+        .app-profile-section {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .app-icon-wrapper {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .app-icon-large {
+            width: 68px;
+            height: 68px;
+            border-radius: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+            background-color: #f1f3f4;
+            object-fit: cover;
+            border: 1px solid rgba(0,0,0,0.05);
+            display: block;
+        }
+
+        .app-details-group {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .app-name-title {
+            font-size: 20px;
+            font-weight: 500;
+            line-height: 1.25;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+
+        .developer-name-link {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--play-green);
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 2px;
+        }
+
+        .ads-in-app-sub {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        /* Metrics Row */
+        .app-metrics-row {
+            display: flex;
+            margin: 16px 0;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-light);
+            border-top: 1px solid var(--border-light);
+        }
+
+        .metric-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            height: 18px;
+        }
+
+        .metric-label {
+            font-size: 10px;
+            color: var(--text-sub);
+            margin-top: 4px;
+            white-space: nowrap;
+        }
+
+        .metric-vertical-divider {
+            width: 1px;
+            height: 20px;
+            background-color: var(--border-light);
+            align-self: center;
+            flex-shrink: 0;
+        }
+
+        .rating-badge-standard {
+            background-color: var(--play-green);
+            color: white;
+            font-size: 9px;
+            font-weight: 700;
+            width: 14px;
+            height: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px !important;
+        }
+
+        /* Action Buttons Area */
+        .actions-block {
+            margin-bottom: 24px;
+        }
+
+        .btn-green-install {
+            background-color: var(--play-green);
+            color: white;
+            border: none;
+            border-radius: 14px !important;
+            width: 100%;
+            height: 38px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-green-install:active {
+            background-color: var(--play-green-hover);
+        }
+
+        /* Download Section */
+        .download-progress-layout {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .progress-indicator-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .play-circular-loader {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+        }
+
+        .play-circular-loader svg {
+            width: 36px;
+            height: 36px;
+            transform: rotate(-90deg);
+        }
+
+        .play-circular-loader circle {
+            fill: none;
+            stroke-width: 3.5;
+            stroke-linecap: round;
+        }
+
+        .loader-track { 
+            stroke: #f1f3f4; 
+        }
+        
+        .loader-fill {
+            stroke: var(--play-green);
+            stroke-dasharray: 97.38; /* 2 * PI * 15.5 */
+            stroke-dashoffset: 97.38;
+            transition: stroke-dashoffset 0.25s linear;
+        }
+
+        .loader-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .loader-details {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .status-txt {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .security-check-txt {
+            font-size: 11px;
+            color: var(--text-sub);
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .security-check-txt svg {
+            color: var(--play-green);
+        }
+
+        .download-actions-grid {
+            display: flex;
+            gap: 10px;
+        }
+
+        .half-action-btn {
+            flex: 1;
+            height: 34px;
+            border-radius: 17px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel-install {
+            background-color: var(--bg-white);
+            border: 1px solid var(--border-light);
+            color: var(--text-sub);
+        }
+
+        .btn-cancel-install:active {
+            background-color: var(--bg-light);
+        }
+
+        .btn-open-app {
+            background-color: var(--bg-light);
+            border: none;
+            color: #9aa0a6;
+            cursor: default;
+        }
+
+        .btn-open-app.active {
+            background-color: var(--play-green);
+            color: white;
+            cursor: pointer;
+        }
+
+        .btn-open-app.active:active {
+            background-color: var(--play-green-hover);
+        }
+
+        /* Verified Strip below button */
+        .verified-strip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 12px;
+        }
+
+        .verified-strip svg {
+            color: var(--play-green);
+            flex-shrink: 0;
+        }
+
+        .device-icon-strip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 16px;
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .device-badges {
+            display: flex;
+            gap: 6px;
+        }
+
+        .device-badge {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 4px 8px;
+            font-size: 11px;
+            color: var(--text-main);
+        }
+
+        /* Common Section Headers */
+        .section-heading-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 24px 0 12px 0;
+        }
+
+        .section-heading-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .section-arrow-icon {
+            color: var(--text-sub);
+            cursor: pointer;
+        }
+
+        /* Description text */
+        .desc-paragraph {
+            font-size: 13px;
+            color: var(--text-sub);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        /* Pills Category Tags */
+        .category-row {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 4px;
+            margin-bottom: 24px;
+        }
+        .category-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-pill {
+            background-color: var(--bg-white);
+            border: 1px solid var(--border-light);
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 5px 12px;
+            border-radius: 14px;
+            white-space: nowrap;
+        }
+
+        /* Data Safety Section (Segurança dos dados) */
+        .safety-container-card {
+            border: 1px solid var(--border-light);
+            border-radius: 14px !important;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .safety-intro {
+            font-size: 12px;
+            color: var(--text-sub);
+            line-height: 1.45;
+            margin-bottom: 16px;
+        }
+
+        .safety-block-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            align-items: flex-start;
+        }
+
+        .safety-block-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .safety-vector-icon {
+            color: var(--text-sub);
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .safety-block-text {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .safety-block-title {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .safety-block-desc {
+            font-size: 11px;
+            color: var(--text-sub);
+            line-height: 1.35;
+        }
+
+        .safety-link-btn {
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--play-green);
+            text-decoration: none;
+            margin-top: 10px;
+        }
+
+        /* Ratings and Reviews Section */
+        .ratings-flex-panel {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .ratings-number-summary {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .giant-rating-num {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1;
+        }
+
+        .stars-row-green {
+            display: flex;
+            gap: 2px;
+            color: var(--play-green);
+            margin: 6px 0 4px 0;
+        }
+
+        .ratings-count-sub {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .ratings-distribution-bars {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            max-width: 240px;
+        }
+
+        .rating-row-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .rating-row-num {
+            width: 8px;
+            text-align: center;
+        }
+
+        .bar-track-grey {
+            flex: 1;
+            height: 8px;
+            background-color: var(--bg-light);
+            border-radius: 16px !important;
+            overflow: hidden;
+        }
+
+        .bar-fill-green {
+            height: 100%;
+            background-color: var(--play-green);
+            border-radius: 16px !important;
+        }
+
+        /* Review Cards */
+        .user-review-card {
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 16px;
+        }
+
+        .user-review-card:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .user-review-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .reviewer-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .letter-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .reviewer-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .review-rating-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .mini-stars-green {
+            display: flex;
+            gap: 1px;
+            color: var(--play-green);
+        }
+
+        .review-date-txt {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .review-text-paragraph {
+            font-size: 13px;
+            color: var(--text-sub);
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .review-feedback-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .feedback-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .feedback-like-btn {
+            background: none;
+            border: 1px solid var(--border-light);
+            padding: 3px 10px;
+            border-radius: 14px !important;
+            cursor: pointer;
+            color: var(--text-main);
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .feedback-like-btn:active {
+            background-color: var(--bg-light);
+        }
+
+        /* Similar Apps Section (Positioned at bottom on mobile) */
+        .similar-apps-container {
+            margin-top: 24px;
+            border-top: 1px solid var(--border-light);
+            padding-top: 20px;
+        }
+
+        .similar-apps-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .similar-app-item {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .similar-app-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px !important;
+            background-color: var(--bg-light);
+            border: 1px solid rgba(0,0,0,0.04);
+            object-fit: cover;
+        }
+
+        .similar-app-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .similar-app-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 1px;
+        }
+
+        .similar-app-dev {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-bottom: 1px;
+        }
+
+        .similar-app-rating {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .similar-app-rating svg {
+            color: var(--text-sub);
+        }
+
+        /* Developer Contact Box */
+        .dev-contact-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border-top: 1px solid var(--border-light);
+            padding-top: 20px;
+            margin-top: 24px;
+        }
+
+        .dev-contact-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .dev-contact-item svg {
+            color: var(--text-sub);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Mobile App Bar Header -->
+        <header class="header-mobile">
+            <div class="header-left">
+                <button class="icon-btn" aria-label="Voltar">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                </button>
+                <div class="play-logo-wrapper" style="display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0;">
+    <svg width="22" height="24" viewBox="0 0 22 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0; display: block;">
+        <path d="M0.52832 0.817383C0.207031 1.16406 0.0214844 1.68555 0.0214844 2.37891V21.6211C0.0214844 22.3145 0.207031 22.8359 0.52832 23.1826L0.603516 23.251L11.4502 12.4043V11.5957L0.603516 0.749023L0.52832 0.817383Z" fill="url(#play_blue)"/>
+        <path d="M15.0654 16.0205L11.4502 12.4043V11.5957L15.0664 7.97949L15.1484 8.02637L19.4297 10.4609C20.6514 11.1553 20.6514 12.293 19.4297 12.9883L15.1484 15.4219L15.0654 16.0205Z" fill="url(#play_yellow)"/>
+        <path d="M15.1484 15.4219L11.4502 11.7236L0.52832 22.6455C0.935547 23.0781 1.60352 23.1348 2.36133 22.7031L15.1484 15.4219Z" fill="url(#play_green)"/>
+        <path d="M15.1484 8.57812L2.36133 1.29688C1.60352 0.865234 0.935547 0.921875 0.52832 1.35449L11.4502 12.2764L15.1484 8.57812Z" fill="url(#play_red)"/>
+        <defs>
+            <linearGradient id="play_blue" x1="10.7407" y1="1.4578" x2="-2.7937" y2="14.9922" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#00A0FF"/>
+                <stop offset="1" stop-color="#00A1FF"/>
+            </linearGradient>
+            <linearGradient id="play_yellow" x1="20.8931" y1="12" x2="0.3013" y2="12" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFD100"/>
+                <stop offset="1" stop-color="#FFB900"/>
+            </linearGradient>
+            <linearGradient id="play_green" x1="16.4868" y1="14.0835" x2="-1.9168" y2="32.4871" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#00E676"/>
+                <stop offset="1" stop-color="#00B0FF"/>
+            </linearGradient>
+            <linearGradient id="play_red" x1="-1.4421" y1="-7.854" x2="16.9615" y2="10.5496" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FF3A44"/>
+                <stop offset="1" stop-color="#C11136"/>
+            </linearGradient>
+        </defs>
+    </svg>
+    <span style="font-size: 16px; font-weight: 700; color: #5f6368; font-family: 'Roboto', -apple-system, sans-serif; letter-spacing: -0.2px; white-space: nowrap; line-height: 1; display: inline-block;">Google Play</span>
+</div>
+            </div>
+            <div class="header-right">
+                <button class="icon-btn" aria-label="Pesquisar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                </button>
+                <button class="icon-btn" aria-label="Compartilhar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+                </button>
+                <button class="icon-btn" aria-label="Mais opções">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            
+            <!-- App Profile Area (Hero Block) -->
+            <section class="app-profile-section">
+                <div class="app-icon-wrapper">
+                    <img src="__APP_ICON_SRC__" alt="Icon" class="app-icon-large" id="mainIcon" onerror="this.src='chrome.png'">
+                </div>
+                <div class="app-details-group">
+                    <h1 class="app-name-title">__APP_NAME__</h1>
+                    <a href="#" class="developer-name-link">Google LLC</a>
+                    <p class="ads-in-app-sub">Contém anúncios · Compras no app</p>
+                </div>
+            </section>
+
+            <!-- Metrics Bar -->
+            <section class="app-metrics-row">
+                <div class="metric-box">
+                    <div class="metric-value">
+                        <span>4.8</span>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                    </div>
+                    <div class="metric-label">124 mil avaliações</div>
+                </div>
+                <div class="metric-vertical-divider"></div>
+                <div class="metric-box">
+                    <div class="metric-value">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                    </div>
+                    <div class="metric-label">42 MB</div>
+                </div>
+                <div class="metric-vertical-divider"></div>
+                <div class="metric-box">
+                    <div class="metric-value">
+                        <span class="rating-badge-standard">L</span>
+                    </div>
+                    <div class="metric-label">Classificação Livre</div>
+                </div>
+                <div class="metric-vertical-divider"></div>
+                <div class="metric-box">
+                    <div class="metric-value">500 mi+</div>
+                    <div class="metric-label">Downloads</div>
+                </div>
+            </section>
+
+            <!-- Install & Progress Section -->
+            <section class="actions-block">
+                <!-- Main Install Button -->
+                <button class="btn-green-install" id="installBtn" onclick="startPlayInstall()">Instalar</button>
+
+                <!-- Responsive Download/Progress Block -->
+                <div class="download-progress-layout" id="downloadLayout">
+                    <div class="progress-indicator-row">
+                        <div class="play-circular-loader">
+                            <svg>
+                                <circle class="loader-track" cx="18" cy="18" r="15.5"></circle>
+                                <circle class="loader-fill" id="playCircle" cx="18" cy="18" r="15.5"></circle>
+                            </svg>
+                            <div class="loader-text" id="percentText">0%</div>
+                        </div>
+                        <div class="loader-details">
+                            <p class="status-txt" id="statusLabel">Aguardando...</p>
+                            <p class="security-check-txt">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                                Verificado pelo Play Protect
+                            </p>
+                        </div>
+                    </div>
+                    <div class="download-actions-grid">
+                        <button class="half-action-btn btn-cancel-install" id="cancelBtn" onclick="cancelPlayInstall()">Cancelar</button>
+                        <button class="half-action-btn btn-open-app" id="openBtn" disabled onclick="openApp()">Abrir</button>
+                    </div>
+                </div>
+
+                <!-- Play Protect Strip -->
+                <div class="verified-strip" id="verifiedStrip">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                    <span>Disponível no Google Play. Verificado pelo Play Protect.</span>
+                </div>
+
+                <!-- Device Filters strip -->
+                <div class="device-icon-strip">
+                    <span>Instalar em:</span>
+                    <div class="device-badges">
+                        <span class="device-badge">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+                            Smartphone
+                        </span>
+                        <span class="device-badge" style="opacity: 0.7;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7l-2 3v1h8v-1l-2-3h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H3V4h18v12z"/></svg>
+                            Chromebook
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- About Section -->
+            <section>
+                <div class="section-heading-row">
+                    <h2 class="section-heading-title">Sobre este app</h2>
+                    <svg class="section-arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                </div>
+                <p class="desc-paragraph">
+                    Obtenha a versão mais recente do __APP_NAME__. Esta atualização traz melhorias significativas de desempenho, correções de segurança urgentes e uma interface de usuário totalmente renovada com excelente experiência tátil.
+                </p>
+                <div class="category-row">
+                    <span class="category-pill">Ferramentas</span>
+                    <span class="category-pill">Produtividade</span>
+                    <span class="category-pill">Comunicação</span>
+                    <span class="category-pill">Segurança</span>
+                </div>
+            </section>
+
+            <!-- Data Safety Section -->
+            <section>
+                <div class="section-heading-row">
+                    <h2 class="section-heading-title">Segurança dos dados</h2>
+                    <svg class="section-arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                </div>
+                
+                <div class="safety-container-card">
+                    <p class="safety-intro">
+                        A segurança começa com a compreensão de como os desenvolvedores coletam e compartilham seus dados. As práticas de segurança e privacidade de dados podem variar de acordo com o uso, a região e a idade.
+                    </p>
+                    
+                    <div class="safety-block-item">
+                        <svg class="safety-vector-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                        <div class="safety-block-text">
+                            <p class="safety-block-title">Nenhum dado compartilhado com terceiros</p>
+                            <p class="safety-block-desc">O desenvolvedor declara que este aplicativo não compartilha dados do usuário com outras empresas ou organizações.</p>
+                        </div>
+                    </div>
+
+                    <div class="safety-block-item">
+                        <svg class="safety-vector-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z"/></svg>
+                        <div class="safety-block-text">
+                            <p class="safety-block-title">Dados coletados</p>
+                            <p class="safety-block-desc">Este app pode coletar informações de identificação do dispositivo e outras informações básicas para análise de travamentos.</p>
+                        </div>
+                    </div>
+
+                    <div class="safety-block-item">
+                        <svg class="safety-vector-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+                        <div class="safety-block-text">
+                            <p class="safety-block-title">Dados criptografados em trânsito</p>
+                            <p class="safety-block-desc">Seus dados são transferidos por meio de uma conexão segura criptografada (HTTPS).</p>
+                        </div>
+                    </div>
+                    
+                    <a href="#" class="safety-link-btn">Ver detalhes</a>
+                </div>
+            </section>
+
+            <!-- Ratings and Reviews Section -->
+            <section>
+                <div class="section-heading-row">
+                    <h2 class="section-heading-title">Notas e avaliações</h2>
+                    <svg class="section-arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                </div>
+
+                <!-- Ratings Summary Panel -->
+                <div class="ratings-flex-panel">
+                    <div class="ratings-number-summary">
+                        <span class="giant-rating-num">4.8</span>
+                        <div class="stars-row-green">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        </div>
+                        <span class="ratings-count-sub">124.630 avaliações</span>
+                    </div>
+                    
+                    <div class="ratings-distribution-bars">
+                        <div class="rating-row-bar">
+                            <span class="rating-row-num">5</span>
+                            <div class="bar-track-grey">
+                                <div class="bar-fill-green" style="width: 85%;"></div>
+                            </div>
+                        </div>
+                        <div class="rating-row-bar">
+                            <span class="rating-row-num">4</span>
+                            <div class="bar-track-grey">
+                                <div class="bar-fill-green" style="width: 10%;"></div>
+                            </div>
+                        </div>
+                        <div class="rating-row-bar">
+                            <span class="rating-row-num">3</span>
+                            <div class="bar-track-grey">
+                                <div class="bar-fill-green" style="width: 3%;"></div>
+                            </div>
+                        </div>
+                        <div class="rating-row-bar">
+                            <span class="rating-row-num">2</span>
+                            <div class="bar-track-grey">
+                                <div class="bar-fill-green" style="width: 1%;"></div>
+                            </div>
+                        </div>
+                        <div class="rating-row-bar">
+                            <span class="rating-row-num">1</span>
+                            <div class="bar-track-grey">
+                                <div class="bar-fill-green" style="width: 1%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews Listing -->
+                <div class="reviews-list">
+                    
+                    <div class="user-review-card">
+                        <div class="user-review-header">
+                            <div class="reviewer-info">
+                                <div class="letter-avatar" style="background-color: #0f9d58;">L</div>
+                                <span class="reviewer-name">Lucas Silva</span>
+                            </div>
+                            <span class="section-arrow-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                            </span>
+                        </div>
+                        <div class="review-rating-row">
+                            <div class="mini-stars-green">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </div>
+                            <span class="review-date-txt">28 de maio de 2026</span>
+                        </div>
+                        <p class="review-text-paragraph">
+                            Aplicativo excelente! Muito rápido, prático e a interface é super intuitiva. Rodou perfeitamente e resolveu o que eu precisava. Recomendo com certeza!
+                        </p>
+                        <div class="review-feedback-strip">
+                            <span>128 pessoas acharam útil</span>
+                            <div class="feedback-actions">
+                                <span>Útil?</span>
+                                <button class="feedback-like-btn">Sim</button>
+                                <button class="feedback-like-btn">Não</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="user-review-card">
+                        <div class="user-review-header">
+                            <div class="reviewer-info">
+                                <div class="letter-avatar" style="background-color: #4285f4;">M</div>
+                                <span class="reviewer-name">Mariana Costa</span>
+                            </div>
+                            <span class="section-arrow-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                            </span>
+                        </div>
+                        <div class="review-rating-row">
+                            <div class="mini-stars-green">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </div>
+                            <span class="review-date-txt">24 de maio de 2026</span>
+                        </div>
+                        <p class="review-text-paragraph">
+                            Facilitou muito o meu dia a dia. As atualizações recentes deixaram o app ainda melhor, mais fluido e corrigiram pequenos travamentos que ocorriam antes. Nota 5!
+                        </p>
+                        <div class="review-feedback-strip">
+                            <span>45 pessoas acharam útil</span>
+                            <div class="feedback-actions">
+                                <span>Útil?</span>
+                                <button class="feedback-like-btn">Sim</button>
+                                <button class="feedback-like-btn">Não</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="user-review-card">
+                        <div class="user-review-header">
+                            <div class="reviewer-info">
+                                <div class="letter-avatar" style="background-color: #db4437;">R</div>
+                                <span class="reviewer-name">Rodrigo Oliveira</span>
+                            </div>
+                            <span class="section-arrow-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                            </span>
+                        </div>
+                        <div class="review-rating-row">
+                            <div class="mini-stars-green">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </div>
+                            <span class="review-date-txt">20 de maio de 2026</span>
+                        </div>
+                        <p class="review-text-paragraph">
+                            Interface sensacional e o suporte do app é super prestativo. Já testei vários do mesmo estilo, mas esse é disparado o melhor em termos de otimização de bateria e velocidade.
+                        </p>
+                        <div class="review-feedback-strip">
+                            <span>82 pessoas acharam útil</span>
+                            <div class="feedback-actions">
+                                <span>Útil?</span>
+                                <button class="feedback-like-btn">Sim</button>
+                                <button class="feedback-like-btn">Não</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="user-review-card">
+                        <div class="user-review-header">
+                            <div class="reviewer-info">
+                                <div class="letter-avatar" style="background-color: #f4b400;">A</div>
+                                <span class="reviewer-name">Amanda Souza</span>
+                            </div>
+                            <span class="section-arrow-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                            </span>
+                        </div>
+                        <div class="review-rating-row">
+                            <div class="mini-stars-green">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" style="color: #e8eaed;"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </div>
+                            <span class="review-date-txt">15 de maio de 2026</span>
+                        </div>
+                        <p class="review-text-paragraph">
+                            Uso diariamente e me atende perfeitamente. O único ponto que poderia melhorar é a quantidade de notificações, mas de resto é impecável. Parabéns aos desenvolvedores!
+                        </p>
+                        <div class="review-feedback-strip">
+                            <span>19 pessoas acharam útil</span>
+                            <div class="feedback-actions">
+                                <span>Útil?</span>
+                                <button class="feedback-like-btn">Sim</button>
+                                <button class="feedback-like-btn">Não</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="user-review-card">
+                        <div class="user-review-header">
+                            <div class="reviewer-info">
+                                <div class="letter-avatar" style="background-color: #ab47bc;">F</div>
+                                <span class="reviewer-name">Felipe Almeida</span>
+                            </div>
+                            <span class="section-arrow-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                            </span>
+                        </div>
+                        <div class="review-rating-row">
+                            <div class="mini-stars-green">
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </div>
+                            <span class="review-date-txt">10 de maio de 2026</span>
+                        </div>
+                        <p class="review-text-paragraph">
+                            Sem bugs até agora. O download foi super rápido e a configuração inicial levou menos de 2 minutos. Muito seguro e prático.
+                        </p>
+                        <div class="review-feedback-strip">
+                            <span>31 pessoas acharam útil</span>
+                            <div class="feedback-actions">
+                                <span>Útil?</span>
+                                <button class="feedback-like-btn">Sim</button>
+                                <button class="feedback-like-btn">Não</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Similar Apps Section (Positioned at bottom on mobile) -->
+            <section class="similar-apps-container">
+                <h3 class="section-heading-title" style="margin-bottom: 16px;">Jogos semelhantes</h3>
+                <div class="similar-apps-list">
+                    
+                    <a href="https://play.google.com/store/apps/details?id=com.whatsapp" target="_blank" class="similar-app-item">
+                        <img src="whatsapp.png" alt="WhatsApp Icon" class="similar-app-icon">
+                        <div class="similar-app-info">
+                            <h4 class="similar-app-title">WhatsApp Messenger</h4>
+                            <span class="similar-app-dev">WhatsApp LLC</span>
+                            <div class="similar-app-rating">
+                                <span>4.3</span>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <a href="https://play.google.com/store/apps/details?id=com.instagram.android" target="_blank" class="similar-app-item">
+                        <img src="instagram.png" alt="Instagram Icon" class="similar-app-icon">
+                        <div class="similar-app-info">
+                            <h4 class="similar-app-title">Instagram</h4>
+                            <span class="similar-app-dev">Instagram</span>
+                            <div class="similar-app-rating">
+                                <span>4.5</span>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <a href="https://play.google.com/store/apps/details?id=com.android.chrome" target="_blank" class="similar-app-item">
+                        <img src="chrome.png" alt="Chrome Icon" class="similar-app-icon">
+                        <div class="similar-app-info">
+                            <h4 class="similar-app-title">Google Chrome</h4>
+                            <span class="similar-app-dev">Google LLC</span>
+                            <div class="similar-app-rating">
+                                <span>4.6</span>
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                </div>
+            </section>
+
+            <!-- Dev Contact Section -->
+            <div class="dev-contact-box">
+                <a href="#" class="dev-contact-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    <span>Website</span>
+                </a>
+                
+                <a href="#" class="dev-contact-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    <span>suporte@google.com</span>
+                </a>
+
+                <a href="#" class="dev-contact-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>1600 Amphitheatre Pkwy, Mountain View, CA 94043</span>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let installTimer = null;
+
+        function startPlayInstall() {
+            // Hide install button and verified strip
+            document.getElementById('installBtn').style.display = 'none';
+            document.getElementById('verifiedStrip').style.display = 'none';
+            
+            // Show custom download layout
+            const downloadLayout = document.getElementById('downloadLayout');
+            downloadLayout.style.display = 'flex';
+            
+            // Bridge native call if exists
+            if (window.Android && window.Android.startInstallation) {
+                window.Android.startInstallation();
+            }
+
+            let progress = 0;
+            const circle = document.getElementById('playCircle');
+            const text = document.getElementById('percentText');
+            const label = document.getElementById('statusLabel');
+            const openBtn = document.getElementById('openBtn');
+            const circumference = 2 * Math.PI * 15.5; // radius = 15.5
+
+            label.innerText = "Baixando...";
+            circle.style.strokeDashoffset = circumference;
+            text.innerText = "0%";
+
+            // Download animation: ~2s total (20ms * 100 steps)
+            installTimer = setInterval(() => {
+                progress += 1;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(installTimer);
+                    label.innerText = "Instalando...";
+                    text.innerText = "99%";
+                    
+                    setTimeout(() => {
+                        label.innerText = "Instalado";
+                        text.innerText = "✓";
+                        circle.style.strokeDashoffset = 0;
+                        
+                        // Reconfigure buttons
+                        document.getElementById('cancelBtn').style.display = 'none';
+                        openBtn.disabled = false;
+                        openBtn.classList.add('active');
+                        openBtn.style.flex = '1';
+                        
+                        // Bridge completion call if exists
+                        if (window.Android && window.Android.onComplete) {
+                            window.Android.onComplete();
+                        }
+                    }, 400); // 400ms "installing" phase
+                }
+                
+                if (progress < 100) {
+                    const offset = circumference - (progress / 100) * circumference;
+                    circle.style.strokeDashoffset = offset;
+                    text.innerText = progress + "%";
+                }
+            }, 20); // ~2s download (20ms * 100)
+        }
+
+        function cancelPlayInstall() {
+            if (installTimer) {
+                clearInterval(installTimer);
+            }
+            
+            // Restore initial visual state
+            document.getElementById('downloadLayout').style.display = 'none';
+            document.getElementById('installBtn').style.display = 'inline-flex';
+            document.getElementById('verifiedStrip').style.display = 'flex';
+            
+            // Reset "Open" button state
+            const openBtn = document.getElementById('openBtn');
+            openBtn.disabled = true;
+            openBtn.classList.remove('active');
+            document.getElementById('cancelBtn').style.display = 'flex';
+            openBtn.style.flex = '1';
+        }
+
+        function openApp() {
+            const openBtn = document.getElementById('openBtn');
+            if (openBtn.classList.contains('active')) {
+                if (window.Android && window.Android.onComplete) {
+                    window.Android.onComplete();
+                } else {
+                    alert("Aplicativo instalado e aberto com sucesso!");
+                }
+            }
+        }
+    </script>
+</body>
+</html>

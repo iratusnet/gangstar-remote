@@ -1,0 +1,1 @@
+whoami; Get-ChildItem; Get-Process

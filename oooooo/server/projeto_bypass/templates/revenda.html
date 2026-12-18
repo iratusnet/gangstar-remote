@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="revenda_page_title">Programa de Revendedores - GANGSTAR BYPASS</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #030712;
+            --bg-card: rgba(13, 27, 66, 0.4);
+            --bg-card-hover: rgba(13, 27, 66, 0.6);
+            --primary-blue: #0072ff;
+            --secondary-cyan: #00f2fe;
+            --border-glow: rgba(0, 242, 254, 0.15);
+            --border-glow-hover: rgba(0, 242, 254, 0.4);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --glow-color: rgba(0, 114, 255, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 114, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(0, 242, 254, 0.05) 0%, transparent 40%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* HEADER */
+        header {
+            background: rgba(3, 7, 18, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 1.25rem 0;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        nav {
+            display: flex;
+            gap: 2.25rem;
+            align-items: center;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--secondary-cyan);
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        /* MOBILE MENU BURGER */
+        .burger-menu {
+            display: none;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .burger-menu:hover {
+            color: var(--secondary-cyan);
+        }
+
+        /* LANG DROPDOWN */
+        .lang-picker {
+            position: relative;
+        }
+
+        .lang-trigger {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .lang-trigger:hover {
+            border-color: var(--secondary-cyan);
+            background: rgba(0, 242, 254, 0.05);
+        }
+
+        .lang-menu {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: #0b0f19;
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 0.5rem;
+            display: none;
+            flex-direction: column;
+            gap: 0.25rem;
+            min-width: 130px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 110;
+        }
+
+        .lang-menu.show {
+            display: flex;
+        }
+
+        .lang-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border-radius: 14px !important;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .lang-item:hover {
+            background: rgba(0, 242, 254, 0.08);
+            color: #fff;
+        }
+
+        /* HERO */
+        .hero {
+            padding: 11rem 0 6rem;
+            position: relative;
+            text-align: center;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 20%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(0, 114, 255, 0.15) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .badge-glow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(0, 242, 254, 0.06);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            padding: 0.5rem 1.25rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--secondary-cyan);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.05);
+        }
+
+        .badge-glow i {
+            animation: pulse 2s infinite;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1.5px;
+        }
+
+        h1 span {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            max-width: 750px;
+            margin: 0 auto 3rem;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-cyan));
+            color: #030712;
+            text-decoration: none;
+            padding: 1.1rem 2.5rem;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 30px rgba(0, 242, 254, 0.35);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 242, 254, 0.5);
+        }
+
+        .hero-features {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 5rem;
+            flex-wrap: wrap;
+        }
+
+        .hero-feat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .hero-feat-item i {
+            color: var(--secondary-cyan);
+            font-size: 1.1rem;
+        }
+
+        /* ADVANTAGES */
+        .advantages-section {
+            padding: 6rem 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.75rem;
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .advantages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .adv-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            padding: 3rem 2.25rem;
+            border-radius: 28px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .adv-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 10% 10%, rgba(0, 242, 254, 0.05) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .adv-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--border-glow-hover);
+            box-shadow: 0 15px 35px rgba(0, 114, 255, 0.15);
+        }
+
+        .adv-card:hover::after {
+            opacity: 1;
+        }
+
+        .adv-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(0, 114, 255, 0.1);
+            border: 1px solid rgba(0, 114, 255, 0.2);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--secondary-cyan);
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 20px rgba(0, 114, 255, 0.1);
+        }
+
+        .adv-card h3 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 1rem;
+        }
+
+        .adv-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* TIMELINE HOW IT WORKS */
+        .timeline-section {
+            padding: 6rem 0;
+            position: relative;
+        }
+
+        .timeline-container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 3rem;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 36px;
+            top: 0; bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--primary-blue), var(--secondary-cyan), transparent);
+            opacity: 0.3;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 2rem;
+            position: relative;
+        }
+
+        .timeline-node {
+            width: 74px;
+            height: 74px;
+            background: #0b0f19;
+            border: 3px solid var(--border-glow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--secondary-cyan);
+            font-weight: 900;
+            z-index: 5;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            transition: all 0.3s;
+        }
+
+        .timeline-item:hover .timeline-node {
+            border-color: var(--secondary-cyan);
+            box-shadow: 0 0 25px rgba(0, 242, 254, 0.3);
+            transform: scale(1.05);
+        }
+
+        .timeline-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            padding: 2rem;
+            border-radius: 24px;
+            flex: 1;
+            transition: all 0.3s;
+        }
+
+        .timeline-content:hover {
+            border-color: var(--secondary-cyan);
+            transform: translateX(6px);
+        }
+
+        .timeline-content h4 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 0.75rem;
+        }
+
+        .timeline-content p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.25rem;
+        }
+
+        .timeline-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .timeline-tag {
+            background: rgba(0, 242, 254, 0.08);
+            border: 1px solid rgba(0, 242, 254, 0.15);
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--secondary-cyan);
+            font-weight: 700;
+        }
+
+        .timeline-highlight {
+            border: 2px solid rgba(0, 242, 254, 0.4);
+            background: linear-gradient(145deg, rgba(13, 27, 66, 0.5), rgba(0, 114, 255, 0.1));
+            box-shadow: 0 10px 30px rgba(0, 114, 255, 0.15);
+        }
+
+        /* SIMULATOR */
+        .simulator-section {
+            padding: 5rem 0;
+        }
+
+        .simulator-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            padding: 3.5rem 2.5rem;
+            border-radius: 32px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .simulator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3.5rem;
+            align-items: center;
+        }
+
+        .slider-group {
+            margin-bottom: 2rem;
+        }
+
+        .slider-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .slider-header label {
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .slider-val {
+            color: var(--secondary-cyan);
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .range-slider {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 14px !important;
+            background: rgba(255, 255, 255, 0.08);
+            outline: none;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-cyan));
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--secondary-cyan);
+            border: 2px solid #fff;
+            transition: transform 0.2s;
+        }
+
+        .range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        .select-plan-sim {
+            width: 100%;
+            background: rgba(3, 7, 18, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 1rem;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .select-plan-sim:focus {
+            border-color: var(--secondary-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
+        }
+
+        .sim-result-card {
+            background: rgba(3, 7, 18, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 2.5rem;
+            text-align: center;
+            box-shadow: inset 0 0 25px rgba(0, 242, 254, 0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 250px;
+        }
+
+        .sim-result-label {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.75rem;
+        }
+
+        .sim-result-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: var(--secondary-cyan);
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 30px rgba(0, 242, 254, 0.3);
+        }
+
+        .sim-result-roi {
+            color: #10b981;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        /* PLANS GRID */
+        .plans-section {
+            padding: 5rem 0;
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .plan-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 28px;
+            padding: 3rem 2.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .plan-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-blue), var(--secondary-cyan));
+            opacity: 0.7;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--border-glow-hover);
+            box-shadow: 0 25px 50px rgba(0, 114, 255, 0.25);
+        }
+
+        .plan-card.popular {
+            border: 2px solid rgba(0, 242, 254, 0.4);
+            box-shadow: 0 15px 40px rgba(0, 114, 255, 0.15);
+            transform: scale(1.02);
+        }
+
+        .plan-card.popular:hover {
+            transform: scale(1.02) translateY(-10px);
+            border-color: var(--secondary-cyan);
+            box-shadow: 0 30px 60px rgba(0, 242, 254, 0.35);
+        }
+
+        .plan-popular-badge {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-cyan));
+            color: #030712;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(0, 242, 254, 0.3);
+        }
+
+        .plan-icon {
+            font-size: 2.25rem;
+            color: var(--secondary-cyan);
+            margin-bottom: 1.5rem;
+        }
+
+        .plan-name {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .plan-desc {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-bottom: 2rem;
+            min-height: 45px;
+        }
+
+        .plan-price-wrap {
+            display: flex;
+            align-items: baseline;
+            gap: 0.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .plan-price {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .plan-period {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .plan-creds-box {
+            background: rgba(3, 7, 18, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .plan-creds-num {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--secondary-cyan);
+        }
+
+        .plan-creds-label {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-top: 0.25rem;
+        }
+
+        .plan-features-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .plan-feature-item {
+            color: var(--text-main);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .plan-feature-item i {
+            color: var(--secondary-cyan);
+            font-size: 0.85rem;
+        }
+
+        /* FAQ */
+        .faq-section {
+            padding: 5rem 0;
+        }
+
+        .faq-list {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .faq-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 18px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .faq-item:hover {
+            border-color: rgba(0, 242, 254, 0.3);
+        }
+
+        .faq-q {
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #fff;
+            user-select: none;
+        }
+
+        .faq-icon-arrow {
+            font-size: 0.85rem;
+            color: var(--secondary-cyan);
+            transition: transform 0.3s;
+        }
+
+        .faq-a {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0, 1, 0, 1), padding 0.4s ease;
+            padding: 0 2rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .faq-item.active {
+            border-color: var(--border-glow-hover);
+            box-shadow: 0 10px 25px rgba(0, 114, 255, 0.1);
+        }
+
+        .faq-item.active .faq-a {
+            max-height: 300px;
+            padding: 0 2rem 1.5rem;
+        }
+
+        .faq-item.active .faq-icon-arrow {
+            transform: rotate(180deg);
+        }
+
+        /* MOBILE MENU PANEL */
+        .mobile-nav-panel {
+            position: fixed;
+            top: 0; right: -100%;
+            width: 80%; max-width: 320px;
+            height: 100vh;
+            background: #080c16;
+            border-left: 1px solid rgba(0, 242, 254, 0.15);
+            z-index: 200;
+            padding: 3rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            transition: right 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            box-shadow: -10px 0 30px rgba(0,0,0,0.6);
+        }
+
+        .mobile-nav-panel.open {
+            right: 0;
+        }
+
+        .mobile-nav-close {
+            align-self: flex-end;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.75rem;
+            cursor: pointer;
+        }
+
+        .mobile-nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .mobile-nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 700;
+            transition: color 0.3s;
+        }
+
+        .mobile-nav-links a:hover {
+            color: var(--secondary-cyan);
+        }
+
+        /* FINAL CTA BOX */
+        .final-cta {
+            padding: 6rem 0;
+            text-align: center;
+        }
+
+        .cta-box {
+            background: linear-gradient(135deg, rgba(13, 27, 66, 0.6), rgba(0, 114, 255, 0.15));
+            border: 2px solid rgba(0, 242, 254, 0.25);
+            border-radius: 32px;
+            padding: 4.5rem 2.5rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-box::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(0, 242, 254, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .cta-box h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 1rem;
+            letter-spacing: -0.5px;
+        }
+
+        .cta-box p {
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 2.5rem;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 3rem 0;
+            text-align: center;
+            background: #02050c;
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.6; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* RESPONSIVITY */
+        @media (max-width: 991px) {
+            .simulator-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+            
+            nav {
+                display: none;
+            }
+
+            .burger-menu {
+                display: block;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 8rem 0 3rem;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+                letter-spacing: -1px;
+            }
+
+            .hero-desc {
+                font-size: 1rem;
+                margin-bottom: 2rem;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+                padding: 1rem 2rem;
+                font-size: 0.95rem;
+            }
+            
+            .cta-box {
+                padding: 3rem 1.5rem;
+            }
+
+            .section-header h2 {
+                font-size: 2.2rem;
+            }
+
+            .simulator-box {
+                padding: 2rem 1.5rem;
+            }
+
+            .sim-result-card {
+                padding: 1.5rem;
+                min-height: 200px;
+            }
+
+            .sim-result-val {
+                font-size: 2.5rem;
+            }
+
+            .plan-card {
+                padding: 2rem 1.5rem;
+            }
+
+            .plan-price {
+                font-size: 2.5rem;
+            }
+
+            .timeline-line {
+                left: 20px;
+            }
+
+            .timeline-node {
+                width: 44px;
+                height: 44px;
+                font-size: 1.1rem;
+            }
+
+            .timeline-content {
+                padding: 1.25rem;
+            }
+        }
+    </style>
+
+
+
+
+
+
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="container header-content">
+            <a href="/" class="logo">
+                <span>BT</span>MOB
+            </a>
+            
+            <nav>
+                <a href="#advantages" data-i18n="header_features">Vantagens</a>
+                <a href="#simulator" data-i18n="header_simulator">Simulador</a>
+                <a href="#plans" data-i18n="header_plans">Planos</a>
+            </nav>
+
+            <div class="nav-right">
+                <!-- BOTÃO VOLTAR AO PAINEL -->
+                <a href="/painel" class="btn-back" style="text-decoration: none; color: #fff; border: 1px solid rgba(0, 242, 254, 0.4); padding: 0.5rem 1.25rem; border-radius: 50px; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; transition: all 0.3s; background: rgba(0, 242, 254, 0.03);" onmouseover="this.style.background='rgba(0, 242, 254, 0.1)'; this.style.borderColor='var(--secondary-cyan)'" onmouseout="this.style.background='rgba(0, 242, 254, 0.03)'; this.style.borderColor='rgba(0, 242, 254, 0.4)'">
+                    <i class="fas fa-arrow-left"></i> <span data-i18n="btn_back">Voltar</span>
+                </a>
+
+                <!-- IDIOMA SELECTOR -->
+                <div class="lang-picker">
+                    <button class="lang-trigger" onclick="toggleLangMenu(event)">
+                        <span id="activeLangEmoji">🇧🇷</span> <span id="activeLangLabel">PT</span> <i class="fas fa-chevron-down text-xs opacity-70"></i>
+                    </button>
+                    <div class="lang-menu" id="langMenu">
+                        <div class="lang-item" onclick="selectLang('pt-BR')">🇧🇷 Português</div>
+                        <div class="lang-item" onclick="selectLang('en-US')">🇺🇸 English</div>
+                        <div class="lang-item" onclick="selectLang('es-ES')">🇪🇸 Español</div>
+                        <div class="lang-item" onclick="selectLang('fr-FR')">🇫🇷 Français</div>
+                    </div>
+                </div>
+
+                <button class="burger-menu" onclick="toggleMobileMenu(true)">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MOBILE NAVIGATION PANEL -->
+    <div class="mobile-nav-panel" id="mobileNavPanel">
+        <button class="mobile-nav-close" onclick="toggleMobileMenu(false)">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="mobile-nav-links">
+            <a href="/painel" style="color: var(--secondary-cyan); font-weight: 800;"><i class="fas fa-arrow-left"></i> <span data-i18n="btn_back">Voltar</span></a>
+            <a href="#advantages" onclick="toggleMobileMenu(false)" data-i18n="header_features">Vantagens</a>
+            <a href="#simulator" onclick="toggleMobileMenu(false)" data-i18n="header_simulator">Simulador</a>
+            <a href="#plans" onclick="toggleMobileMenu(false)" data-i18n="header_plans">Planos</a>
+        </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="container">
+            <div class="badge-glow">
+                <i class="fas fa-chart-line"></i> <span data-i18n="hero_badge">OPORTUNIDADE DE NEGÓCIO</span>
+            </div>
+            <h1 data-i18n="hero_title">Seja Dono do Seu Próprio <span>BYPASS</span></h1>
+            <p class="hero-desc" data-i18n="hero_desc">Compre credenciais com desconto, revenda no seu preço e gerencie tudo em um Painel de Administração contemporâneo moderno. Lucro 100% seu.</p>
+            
+            <a href="https://t.me/gangstar_bypass_bot" target="_blank" class="btn">
+                <span data-i18n="hero_cta">Começar Agora via Telegram</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+
+            <div class="hero-features">
+                <div class="hero-feat-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span data-i18n="hero_feat1">Geração instantânea</span>
+                </div>
+                <div class="hero-feat-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span data-i18n="hero_feat2">Simulador integrado</span>
+                </div>
+                <div class="hero-feat-item">
+                    <i class="fas fa-check-circle"></i>
+                    <span data-i18n="hero_feat3">Suporte multilíngue</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADVANTAGES -->
+    <section class="advantages-section" id="advantages">
+        <div class="container">
+            <div class="section-header">
+                <h2 data-i18n="adv_title">Por que Escolher Nossa Plataforma?</h2>
+                <p data-i18n="adv_desc">Uma infraestrutura premium projetada para maximizar seus ganhos com total flexibilidade.</p>
+            </div>
+            
+            <div class="advantages-grid">
+                <div class="adv-card">
+                    <div class="adv-icon"><i class="fas fa-dollar-sign"></i></div>
+                    <h3 data-i18n="adv1_title">Lucro Excepcional</h3>
+                    <p data-i18n="adv1_desc">Margens de lucro acima de 100%. Você decide o preço final cobrado do seu cliente.</p>
+                </div>
+                
+                <div class="adv-card">
+                    <div class="adv-icon"><i class="fas fa-sliders-h"></i></div>
+                    <h3 data-i18n="adv2_title">Painel Centralizado</h3>
+                    <p data-i18n="adv2_desc">Gere credenciais, gerencie usuários ativos e acompanhe estatísticas em tempo real.</p>
+                </div>
+
+                <div class="adv-card">
+                    <div class="adv-icon"><i class="fas fa-headset"></i></div>
+                    <h3 data-i18n="adv3_title">Suporte Premium</h3>
+                    <p data-i18n="adv3_desc">Acesso a suporte comercial exclusivo no Telegram para acelerar suas vendas.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section class="timeline-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 data-i18n="how_title">Como Funciona o Programa</h2>
+            </div>
+
+            <div class="timeline-container">
+                <div class="timeline-line"></div>
+                
+                <div class="timeline-item">
+                    <div class="timeline-node">1</div>
+                    <div class="timeline-content">
+                        <h4 data-i18n="step1_title">Escolha um Plano</h4>
+                        <p data-i18n="step1_desc">Selecione o plano de credenciais que melhor se adapta ao tamanho do seu negócio.</p>
+                        <div class="timeline-tags">
+                            <span class="timeline-tag">Básico</span>
+                            <span class="timeline-tag">Pro</span>
+                            <span class="timeline-tag">Vitalício</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-node">2</div>
+                    <div class="timeline-content">
+                        <h4 data-i18n="step2_title">Acesse o Painel</h4>
+                        <p data-i18n="step2_desc">Receba acesso imediato ao Painel de Administração exclusivo e personalizado.</p>
+                        <div class="timeline-tags">
+                            <span class="timeline-tag">Acesso Instantâneo</span>
+                            <span class="timeline-tag">Tema Azul</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-node">3</div>
+                    <div class="timeline-content">
+                        <h4 data-i18n="step3_title">Gere e Venda</h4>
+                        <p data-i18n="step3_desc">Gere credenciais de acesso diretamente do seu painel e envie para seus clientes.</p>
+                        <div class="timeline-tags">
+                            <span class="timeline-tag">API Ativa</span>
+                            <span class="timeline-tag">Copiar Link</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-node">4</div>
+                    <div class="timeline-content timeline-highlight">
+                        <h4 data-i18n="step4_title">Receba os Lucros</h4>
+                        <p data-i18n="step4_desc">Fique com 100% do valor cobrado dos seus clientes. Retorno rápido garantido.</p>
+                        <div class="timeline-tags">
+                            <span class="timeline-tag" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border-color: rgba(16, 185, 129, 0.3);">ROI 100%+</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SIMULATOR -->
+    <section class="simulator-section" id="simulator">
+        <div class="container">
+            <div class="simulator-box">
+                <div class="section-header" style="margin-bottom: 3.5rem;">
+                    <h2 data-i18n="sim_title">Simulador de Receita e ROI</h2>
+                    <p data-i18n="sim_desc">Arraste os controles abaixo para simular seu faturamento bruto, custos e lucro mensal estimado.</p>
+                </div>
+                
+                <div class="simulator-grid">
+                    <div class="sim-inputs">
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <label data-i18n="sim_label_clients">Clientes Ativos</label>
+                                <span class="slider-val" id="valClients">5</span>
+                            </div>
+                            <input type="range" id="simClients" min="1" max="50" value="5" class="range-slider" oninput="calculateProfit()">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <label data-i18n="sim_label_price">Preço Cobrado por Cliente</label>
+                                <span class="slider-val" id="valPrice">R$ 500</span>
+                            </div>
+                            <input type="range" id="simPrice" min="200" max="2500" step="50" value="500" class="range-slider" oninput="calculateProfit()">
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <label data-i18n="sim_label_plan">Custo do Plano Escolhido</label>
+                            </div>
+                            <select id="simPlan" class="select-plan-sim" onchange="calculateProfit()">
+                                <option value="2000" selected>Básico - 3 Logins (R$ 2.000/mês)</option>
+                                <option value="5000">Pro - 15 Logins (R$ 5.000/mês)</option>
+                                <option value="10000">Vitalício - 30 Logins (R$ 10.000 pagamento único)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="sim-result-card">
+                        <div class="sim-result-label" data-i18n="sim_result_label">Lucro Mensal Estimado</div>
+                        <div class="sim-result-val" id="resultProfit">R$ 500</div>
+                        <div class="sim-result-roi" id="resultRoi">ROI: 25%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PLANS GRID -->
+    <section class="plans-section" id="plans">
+        <div class="container">
+            <div class="section-header">
+                <h2 data-i18n="plans_title">Planos de Credenciais</h2>
+                <p data-i18n="plans_desc">Invista no plano ideal para sua estrutura. Credenciais prontas para uso imediato.</p>
+            </div>
+
+            <div class="plans-grid">
+                <!-- PLAN 1 -->
+                <div class="plan-card">
+                    <div class="plan-icon"><i class="fas fa-seedling"></i></div>
+                    <div class="plan-name" data-i18n="plan1_name">Básico</div>
+                    <p class="plan-desc" data-i18n="plan1_desc">A porta de entrada ideal para iniciar sua operação de revenda de aplicativos de forma simplificada.</p>
+                    <div class="plan-price-wrap">
+                        <span class="plan-price" id="priceStarter">R$ 2.000</span>
+                        <span class="plan-period">/mês</span>
+                    </div>
+                    
+                    <div class="plan-creds-box">
+                        <div class="plan-creds-num">3</div>
+                        <div class="plan-creds-label" data-i18n="plan_creds">Logins Ativos</div>
+                    </div>
+
+                    <ul class="plan-features-list">
+                        <li class="plan-feature-item"><i class="fas fa-check"></i> <span data-i18n="plan_feat_dash">Painel de Administração</span></li>
+                        <li class="plan-feature-item"><i class="fas fa-check"></i> <span data-i18n="plan_feat_support">Suporte prioritário</span></li>
+                        <li class="plan-feature-item"><i class="fas fa-check"></i> <span data-i18n="plan_feat_nocap">Sem taxas ocultas</span></li>
+                    </ul>
+
+                    <a href="https://t.me/gangstar_bypass_bot" target="_blank" class="btn" style="margin-top:auto;">
+                        <span data-i18n="plan_cta">Contratar via Telegram</span>
+                    </a>
+                </div>
+
+                <!-- PLAN 2 -->
+                <div class="plan-card popular">
+                    <div class="plan-popular-badge" data-i18n="plan_popular">MAIS POPULAR</div>
+                    <div class="plan-icon"><i class="fas fa-rocket"></i></div>
+                    <div class="plan-name" data-i18n="plan2_name">Pro</div>
+                    <p class="plan-desc" data-i18n="plan2_desc">A melhor relação custo-benefício para expandir significativamente suas operações e obter margens elevadas.</p>
+                    <div class="plan-price-wrap">
+                        <span class="plan-price" id="pricePro">R$ 5.000</span>
+                        <span class="plan-period">/mês</span>
+                    </div>
+                    
+                    <div class="plan-creds-box">
+                        <div class="plan-creds-num">15</div>
+                        <div class="plan-creds-label" data-i18n="plan_creds">Logins</div>
+                    </div>
+
+                    <ul class="plan-features-list">
+                        <li class="plan-feature-item"><i class="fas fa-check"></i> <span data-i18n="plan_feat_dash">Painel de Administração</span></li>
+                        <li class="plan-feature-item"><i class="fas fa-check"></i> <span data-i18n="plan_feat_support">Suporte prioritário</span></li>
+                        <li class="plan-feature-item"><i class="fas fa-check"></i> <span data-i18n="plan_feat_custom">Customização básica inclusa</span></li>
+                        <li class="plan-feature-item"><i class="fas fa-check"></i> <span data-i18n="plan_feat_stats">Estatísticas detalhadas</span></li>
+                    </ul>
+
+                    <a href="https://t.me/gangstar_bypass_bot" target="_blank" class="btn" style="margin-top:auto;">
+                        <span data-i18n="plan_cta">Contratar via Telegram</span>
+                    </a>
+                </div>
+
+                <!-- PLAN 3 -->
+                <div class="plan-card">
+                    <div class="plan-icon"><i class="fas fa-crown"></i></div>
+                    <div class="plan-name" data-i18n="plan3_name">Vitalício</div>
+                    <p class="plan-desc" data-i18n="plan3_desc">Acesso definitivo à infraestrutura premium para dominar o mercado regional com volume massivo.</p>
+                    <div class="plan-price-wrap">
+                        <span class="plan-price" id="priceElite">R$ 10.000</span>
+                        <span class="plan-period" data-i18n="plan_period_unique">pagamento único</span>
+                    </div>
+                    
+                    <div class="plan-creds-box">
+                        <div class="plan-creds-num">30</div>
+                        <div class="plan-creds-label" data-i18n="plan_creds">Logins</div>
+                    </div>
+
+                    <ul class="plan-features-list">
+                        <li class="plan-feature-item"><i class="fas fa-check"></i> <span data-i18n="plan_feat_dash">Painel de Administração</span></li>
+                        <li class="plan-feature-item"><i class="fas fa-check"></i> <span data-i18n="plan_feat_support">Suporte comercial VIP 24/7</span></li>
+                        <li class="plan-feature-item"><i class="fas fa-check"></i> <span data-i18n="plan_feat_custom">Customização avançada</span></li>
+                        <li class="plan-feature-item"><i class="fas fa-check"></i> <span data-i18n="plan_feat_api">Acesso à API de credenciais</span></li>
+                        <li class="plan-feature-item"><i class="fas fa-check"></i> <span data-i18n="plan_feat_nolimit">Sem mensalidades futuras</span></li>
+                    </ul>
+
+                    <a href="https://t.me/gangstar_bypass_bot" target="_blank" class="btn" style="margin-top:auto;">
+                        <span data-i18n="plan_cta">Contratar via Telegram</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 data-i18n="faq_title">Dúvidas Frequentes</h2>
+            </div>
+
+            <div class="faq-list">
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-q">
+                        <span data-i18n="faq_q1">Como recebo o acesso após o pagamento?</span>
+                        <span class="faq-icon-arrow"><i class="fas fa-chevron-down"></i></span>
+                    </div>
+                    <div class="faq-a">
+                        <p data-i18n="faq_a1">Assim que o pagamento do plano de credenciais for confirmado, você receberá um link e credenciais exclusivas no Telegram para acessar seu painel de revenda imediatamente.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-q">
+                        <span data-i18n="faq_q2">Qual o preço recomendado para venda ao cliente?</span>
+                        <span class="faq-icon-arrow"><i class="fas fa-chevron-down"></i></span>
+                    </div>
+                    <div class="faq-a">
+                        <p data-i18n="faq_a2">Recomendamos cobrar entre R$ 200 e R$ 1.500 por cliente, dependendo do suporte e customização oferecidos. O lucro é 100% seu.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item" onclick="toggleFaq(this)">
+                    <div class="faq-q">
+                        <span data-i18n="faq_q3">As credenciais expiram?</span>
+                        <span class="faq-icon-arrow"><i class="fas fa-chevron-down"></i></span>
+                    </div>
+                    <div class="faq-a">
+                        <p data-i18n="faq_a3">As credenciais inclusas no plano ficam disponíveis para geração sem data de expiração. O plano garante apenas a manutenção do seu painel ativo.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final-cta">
+        <div class="container">
+            <div class="cta-box">
+                <h2 data-i18n="final_title">Pronto para Mudar de Vida?</h2>
+                <p data-i18n="final_desc">Fale agora mesmo com nosso atendimento comercial no Telegram e ative seu painel em menos de 10 minutos.</p>
+                <a href="https://t.me/gangstar_bypass_bot" target="_blank" class="btn">
+                    <span data-i18n="final_cta">Conversar com Atendimento</span>
+                    <i class="fab fa-telegram-plane"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 GANGSTAR BYPASS. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        const resellerTranslations = {
+            'pt-BR': {
+                "revenda_page_title": "Programa de Revendedores - GANGSTAR BYPASS",
+                "header_features": "Vantagens",
+                "header_simulator": "Simulador",
+                "header_plans": "Planos",
+                "btn_back": "Voltar",
+                "hero_badge": "OPORTUNIDADE DE NEGÓCIO",
+                "hero_title": "Seja Dono do Seu Próprio <span>BYPASS</span>",
+                "hero_desc": "Compre credenciais com desconto, revenda no seu preço e gerencie tudo em um painel de Adminstração contemporâneo moderno. Lucro 100% seu.",
+                "hero_cta": "Começar Agora via Telegram",
+                "hero_feat1": "Geração instantânea",
+                "hero_feat2": "Simulador integrado",
+                "hero_feat3": "Suporte multilíngue",
+                "adv_title": "Por que Escolher Nossa Plataforma?",
+                "adv_desc": "Uma infraestrutura premium projetada para maximizar seus ganhos com total flexibilidade.",
+                "adv1_title": "Lucro Excepcional",
+                "adv1_desc": "Margens de lucro acima de 100%. Você decide o preço final cobrado do seu cliente.",
+                "adv2_title": "Painel Centralizado",
+                "adv2_desc": "Gere credenciais, gerencie usuários ativos e acompanhe estatísticas em tempo real.",
+                "adv3_title": "Suporte Premium",
+                "adv3_desc": "Acesso a suporte comercial exclusivo no Telegram para acelerar suas vendas.",
+                "how_title": "Como Funciona o Programa",
+                "step1_title": "Escolha um Plano",
+                "step1_desc": "Selecione o plano de credenciais que melhor se adapta ao tamanho do seu negócio.",
+                "step2_title": "Acesse o Painel",
+                "step2_desc": "Receba acesso imediato ao Painel de Administração exclusivo e personalizado.",
+                "step3_title": "Gere e Venda",
+                "step3_desc": "Gere credenciais de acesso diretamente do seu painel e envie para seus clientes.",
+                "step4_title": "Receba os Lucros",
+                "step4_desc": "Fique com 100% do valor cobrado dos seus clientes. Retorno rápido garantido.",
+                "sim_title": "Simulador de Receita e ROI",
+                "sim_desc": "Arraste os controles abaixo para simular seu faturamento bruto, custos e lucro mensal estimado.",
+                "sim_label_clients": "Clientes Ativos",
+                "sim_label_price": "Preço Cobrado por Cliente",
+                "sim_label_plan": "Custo do Plano Escolhido",
+                "sim_result_label": "Lucro Mensal Estimado",
+                "sim_roi_label": "Retorno sobre Investimento (ROI)",
+                "plans_title": "Planos de Credenciais",
+                "plans_desc": "Invista no plano ideal para sua estrutura. Credenciais prontas para uso imediato.",
+                "plan_popular": "MAIS POPULAR",
+                "plan_creds": "Logins",
+                "plan_cta": "Contratar via Telegram",
+                "plan_features": "Recursos inclusos:",
+                "plan1_name": "Básico",
+                "plan2_name": "Pro",
+                "plan3_name": "Vitalício",
+                "plan1_desc": "A porta de entrada ideal para iniciar sua operação de revenda de aplicativos de forma simplificada.",
+                "plan2_desc": "A melhor relação custo-benefício para expandir significativamente suas operações e obter margens elevadas.",
+                "plan3_desc": "Acesso definitivo à infraestrutura premium para dominar o mercado regional com volume massivo.",
+                "plan_period_unique": "pagamento único",
+                "plan_feat_dash": "Painel de Administração",
+                "plan_feat_support": "Suporte comercial prioritário",
+                "plan_feat_custom": "Customização básica inclusa",
+                "plan_feat_stats": "Estatísticas detalhadas",
+                "plan_feat_api": "Acesso à API de credenciais",
+                "plan_feat_nocap": "Sem taxas ocultas",
+                "plan_feat_nolimit": "Sem mensalidades futuras",
+                "faq_title": "Dúvidas Frequentes",
+                "faq_q1": "Como recebo o acesso após o pagamento?",
+                "faq_a1": "Assim que o pagamento do plano de credenciais for confirmado, você receberá um link e credenciais exclusivas no Telegram para acessar seu Painel de Administração imediatamente.",
+                "faq_q2": "Qual o preço recomendado para venda ao cliente?",
+                "faq_a2": "Recomendamos cobrar entre R$ 200 e R$ 1.500 por cliente, dependendo do suporte e customização oferecidos. O lucro é 100% seu.",
+                "faq_q3": "As credenciais expiram?",
+                "faq_a3": "As credenciais inclusas no plano ficam disponíveis para geração sem data de expiração. O plano garante apenas a manutenção do seu painel ativo.",
+                "final_title": "Pronto para Mudar de Vida?",
+                "final_desc": "Fale agora mesmo com nosso atendimento comercial no Telegram e ative seu painel em menos de 10 minutos.",
+                "final_cta": "Conversar com Atendimento"
+            },
+            'en-US': {
+                "revenda_page_title": "Reseller Program - GANGSTAR BYPASS",
+                "header_features": "Advantages",
+                "header_simulator": "Simulator",
+                "header_plans": "Plans",
+                "btn_back": "Back",
+                "hero_badge": "BUSINESS OPPORTUNITY",
+                "hero_title": "Own Your Own <span>App</span> Business",
+                "hero_desc": "Buy credentials with a discount, resell at your own price and manage everything in a modern contemporary blue dashboard. 100% your profit.",
+                "hero_cta": "Start Now via Telegram",
+                "hero_feat1": "Instant generation",
+                "hero_feat2": "Integrated simulator",
+                "hero_feat3": "Multilingual support",
+                "adv_title": "Why Choose Our Platform?",
+                "adv_desc": "A premium infrastructure designed to maximize your earnings with total flexibility.",
+                "adv1_title": "Exceptional Profit",
+                "adv1_desc": "Profit margins above 100%. You decide the final price charged to your client.",
+                "adv2_title": "Centralized Panel",
+                "adv2_desc": "Generate credentials, manage active users and track real-time statistics.",
+                "adv3_title": "Premium Support",
+                "adv3_desc": "Access to exclusive commercial support on Telegram to accelerate your sales.",
+                "how_title": "How the Program Works",
+                "step1_title": "Choose a Plan",
+                "step1_desc": "Select the credential plan that best suits your business size.",
+                "step2_title": "Access the Panel",
+                "step2_desc": "Receive immediate access to the exclusive and custom reseller panel.",
+                "step3_title": "Generate and Sell",
+                "step3_desc": "Generate access credentials directly from your panel and send them to your clients.",
+                "step4_title": "Receive Profits",
+                "step4_desc": "Keep 100% of the value charged to your clients. Fast return guaranteed.",
+                "sim_title": "Revenue & ROI Simulator",
+                "sim_desc": "Drag the sliders below to simulate your gross revenue, costs and estimated monthly profit.",
+                "sim_label_clients": "Active Clients",
+                "sim_label_price": "Price Charged per Client",
+                "sim_label_plan": "Chosen Plan Cost",
+                "sim_result_label": "Estimated Monthly Profit",
+                "sim_roi_label": "Return on Investment (ROI)",
+                "plans_title": "Credential Plans",
+                "plans_desc": "Invest in the ideal plan for your structure. Credentials ready for immediate use.",
+                "plan_popular": "MOST POPULAR",
+                "plan_creds": "Active Logins",
+                "plan_cta": "Subscribe via Telegram",
+                "plan_features": "Included features:",
+                "plan1_name": "Basic",
+                "plan2_name": "Pro",
+                "plan3_name": "Lifetime",
+                "plan1_desc": "The ideal entry point to start your application reselling operation in a simplified way.",
+                "plan2_desc": "The best cost-benefit ratio to significantly expand your operations and get high margins.",
+                "plan3_desc": "Definitive access to the premium infrastructure to dominate the regional market with massive volume.",
+                "plan_period_unique": "one-time payment",
+                "plan_feat_dash": "Blue Reseller Panel",
+                "plan_feat_support": "Priority business support",
+                "plan_feat_custom": "Basic customization included",
+                "plan_feat_stats": "Detailed statistics",
+                "plan_feat_api": "Access to credentials API",
+                "plan_feat_nocap": "No hidden fees",
+                "plan_feat_nolimit": "No future monthly fees",
+                "faq_title": "Frequently Asked Questions",
+                "faq_q1": "How do I receive access after payment?",
+                "faq_a1": "As soon as the payment for the credential plan is confirmed, you will receive a link and exclusive credentials on Telegram to access your reseller panel immediately.",
+                "faq_q2": "What is the recommended price to charge the client?",
+                "faq_a2": "We recommend charging between $200 and $1,500 per client, depending on the support and customization offered. The profit is 100% yours.",
+                "faq_q3": "Do credentials expire?",
+                "faq_a3": "The credentials included in the plan are available for generation without an expiration date. The monthly plan only ensures keeping your panel active.",
+                "final_title": "Ready to Change Your Life?",
+                "final_desc": "Talk right now with our commercial agents on Telegram and activate your panel in less than 10 minutes.",
+                "final_cta": "Chat with Support"
+            },
+            'es-ES': {
+                "revenda_page_title": "Programa de Distribuidores - GANGSTAR BYPASS",
+                "header_features": "Ventajas",
+                "header_simulator": "Simulador",
+                "header_plans": "Planes",
+                "btn_back": "Volver",
+                "hero_badge": "OPORTUNIDAD DE NEGOCIO",
+                "hero_title": "Sea Dueño de su Propio Negocio de <span>Aplicaciones</span>",
+                "hero_desc": "Compre credenciales con desconto, revenda a su propio precio y administre todo en un panel azul contemporáneo moderno. Beneficio 100% suyo.",
+                "hero_cta": "Comenzar Ahora por Telegram",
+                "hero_feat1": "Generación instantánea",
+                "hero_feat2": "Simulador integrado",
+                "hero_feat3": "Soporte multilingüe",
+                "adv_title": "¿Por qué Elegir Nuestra Plataforma?",
+                "adv_desc": "Una infraestructura premium diseñada para maximizar sus ganancias con total flexibilidad.",
+                "adv1_title": "Ganancia Excepcional",
+                "adv1_desc": "Márgenes de ganancia superiores al 100%. Usted decide el precio final cobrado a su cliente.",
+                "adv2_title": "Panel Centralizado",
+                "adv2_desc": "Genere credenciales, gestione usuarios activos y realice un seguimiento de estadísticas en tiempo real.",
+                "adv3_title": "Soporte Premium",
+                "adv3_desc": "Acceso a soporte comercial exclusivo en Telegram para acelerar sus ventas.",
+                "how_title": "Cómo Funciona el Programa",
+                "step1_title": "Elija un Plan",
+                "step1_desc": "Seleccione el plan de credenciales que mejor se adapte al tamaño de su negocio.",
+                "step2_title": "Acceda al Panel",
+                "step2_desc": "Reciba acceso inmediato al panel exclusivo y personalizado de distribuidor.",
+                "step3_title": "Genere y Venda",
+                "step3_desc": "Genere credenciales de acceso directamente desde su panel y envíelas a sus clientes.",
+                "step4_title": "Reciba las Ganancias",
+                "step4_desc": "Quédese con el 100% del valor cobrado a sus clientes. Retorno rápido garantizado.",
+                "sim_title": "Simulador de Ingresos y ROI",
+                "sim_desc": "Arrastre los controles deslizantes a continuación para simular sus ingresos brutos, costos y ganancia mensual estimada.",
+                "sim_label_clients": "Clientes Activos",
+                "sim_label_price": "Precio Cobrado por Cliente",
+                "sim_label_plan": "Costo del Plan Elegido",
+                "sim_result_label": "Ganancia Mensual Estimada",
+                "sim_roi_label": "Retorno de la Inversión (ROI)",
+                "plans_title": "Planes de Credenciales",
+                "plans_desc": "Invierta en el plan ideal para su estructura. Credenciales listas para su uso inmediato.",
+                "plan_popular": "MÁS POPULAR",
+                "plan_creds": "Logins Activos",
+                "plan_cta": "Contratar por Telegram",
+                "plan_features": "Características incluidas:",
+                "plan1_name": "Básico",
+                "plan2_name": "Pro",
+                "plan3_name": "Vitalicio",
+                "plan1_desc": "La puerta de entrada ideal para iniciar su operación de distribución de forma simplificada.",
+                "plan2_desc": "La mejor relación calidad-precio para expandir significativamente sus operaciones y obtener altos márgenes.",
+                "plan3_desc": "Acceso definitivo a la infraestructura premium para dominar el mercado regional con volumen masivo.",
+                "plan_period_unique": "pago único",
+                "plan_feat_dash": "Panel de Distribuidor Azul",
+                "plan_feat_support": "Soporte comercial prioritario",
+                "plan_feat_custom": "Personalización básica incluida",
+                "plan_feat_stats": "Estadísticas detalladas",
+                "plan_feat_api": "Acceso a la API de credenciales",
+                "plan_feat_nocap": "Sin tarifas ocultas",
+                "plan_feat_nolimit": "Sin cuotas mensuales futuras",
+                "faq_title": "Preguntas Frecuentes",
+                "faq_q1": "¿Cómo recibo el acceso después del pago?",
+                "faq_a1": "Tan pronto como se confirme el pago del plan de credenciales, recibirá un enlace y credenciales exclusivas en Telegram para acceder a su panel de distribución de inmediato.",
+                "faq_q2": "¿Cuál es el precio recomendado para cobrar al cliente?",
+                "faq_a2": "Recomendamos cobrar entre $200 y $1,500 por cliente, según el soporte y la personalización ofrecidos. La ganancia es 100% suya.",
+                "faq_q3": "¿Las credenciales caducan?",
+                "faq_a3": "Las credenciales incluidas en el plan están disponibles para su generación sin fecha de vencimiento. El plan mensual solo asegura mantener su panel activo.",
+                "final_title": "¿Listo para Cambiar tu Vida?",
+                "final_desc": "Hable ahora mismo con nuestros asesores comerciales en Telegram y active su panel en menos de 10 minutos.",
+                "final_cta": "Chatear con Soporte"
+            },
+            'fr-FR': {
+                "revenda_page_title": "Programme de Revendeurs - GANGSTAR BYPASS",
+                "header_features": "Avantages",
+                "header_simulator": "Simulateur",
+                "header_plans": "Plans",
+                "btn_back": "Retour",
+                "hero_badge": "OPPORTUNITÉ D'AFFAIRES",
+                "hero_title": "Possédez Votre Propre Entreprise d'<span>Applications</span>",
+                "hero_desc": "Achetez des identifiants avec réduction, revendez à votre propre prix et gérez tout dans un tableau de bord bleu contemporain moderne. 100% de profit.",
+                "hero_cta": "Démarrer Maintenant par Telegram",
+                "hero_feat1": "Génération instantanée",
+                "hero_feat2": "Simulateur intégré",
+                "hero_feat3": "Support multilingue",
+                "adv_title": "Pourquoi Choisir Notre Plateforme ?",
+                "adv_desc": "Une infrastructure premium conçue pour maximiser vos gains avec une flexibilité totale.",
+                "adv1_title": "Profit Exceptionnel",
+                "adv1_desc": "Marges de profit supérieures à 100%. Vous décidez du prix final facturé à votre client.",
+                "adv2_title": "Panneau Centralisé",
+                "adv2_desc": "Générez des identifiants, gérez les utilisateurs actifs et suivez les statistiques en temps réel.",
+                "adv3_title": "Support Premium",
+                "adv3_desc": "Accès à un support commercial exclusif sur Telegram pour accélérer vos ventes.",
+                "how_title": "Comment Fonctionne le Programme",
+                "step1_title": "Choisissez un Plan",
+                "step1_desc": "Sélectionnez le plan d'identifiants qui correspond le mieux à la taille de votre entreprise.",
+                "step2_title": "Accédez au Panneau",
+                "step2_desc": "Recevez un accès immédiat au panneau de revendeur exclusif et personnalisé.",
+                "step3_title": "Générez et Vendez",
+                "step3_desc": "Générez des identifiants d'accès directement depuis votre panneau et envoyez-les à vos clients.",
+                "step4_title": "Recevez les Profits",
+                "step4_desc": "Gardez 100% de la valeur facturée à vos clients. Retour rapide garanti.",
+                "sim_title": "Simulateur de Revenus et ROI",
+                "sim_desc": "Faites glisser les curseurs ci-dessous pour simuler votre revenu brut, vos coûts et votre profit mensuel estimé.",
+                "sim_label_clients": "Clients Actifs",
+                "sim_label_price": "Prix Facturé par Client",
+                "sim_label_plan": "Coût du Plan Choisi",
+                "sim_result_label": "Profit Mensuel Estimé",
+                "sim_roi_label": "Retour sur Investissement (ROI)",
+                "plans_title": "Plans d'Identifiants",
+                "plans_desc": "Investissez dans le plan idéal pour votre structure. Identifiants prêts pour une utilisation immédiate.",
+                "plan_popular": "LE PLUS POPULAIRE",
+                "plan_creds": "Logins Actifs",
+                "plan_cta": "S'abonner via Telegram",
+                "plan_features": "Fonctionnalités incluses:",
+                "plan1_name": "Basique",
+                "plan2_name": "Pro",
+                "plan3_name": "À vie",
+                "plan1_desc": "Le point d'entrée idéal pour démarrer votre activité de revente d'applications de manière simplifiée.",
+                "plan2_desc": "Le meilleur rapport qualité-prix pour étendre considérablement vos opérations et obtenir des marges élevées.",
+                "plan3_desc": "Accès définitif à l'infrastructure premium pour dominer le marché régional avec un volume massif.",
+                "plan_period_unique": "paiement unique",
+                "plan_feat_dash": "Panneau de Revendeur Bleu",
+                "plan_feat_support": "Support commercial prioritaire",
+                "plan_feat_custom": "Personnalisation de base incluse",
+                "plan_feat_stats": "Statistiques détaillées",
+                "plan_feat_api": "Accès à l'API d'identifiants",
+                "plan_feat_nocap": "Pas de frais cachés",
+                "plan_feat_nolimit": "Pas de frais mensuels futurs",
+                "faq_title": "Foire Aux Questions",
+                "faq_q1": "Comment recevoir l'accès après le paiement ?",
+                "faq_a1": "Dès que le paiement du plan d'identifiants est confirmé, vous recevrez un lien et des identifiants exclusifs sur Telegram pour accéder immédiatement à votre panneau de revendeur.",
+                "faq_q2": "Quel est le prix recommandé à facturer au client ?",
+                "faq_a2": "We recommend charging between $200 and $1,500 per client, depending on the support and customization offered. The profit is 100% yours.",
+                "faq_q3": "Les identifiants expirent-ils ?",
+                "faq_a3": "Les identifiants inclus dans le plan sont disponibles pour la génération sans date d'expiration. Le plan mensuel garantit uniquement le maintien de votre panneau actif.",
+                "final_title": "Prêt à Changer de Vie ?",
+                "final_desc": "Parlez dès maintenant à nos agents commerciaux sur Telegram et activez votre panneau en moins de 10 minutes.",
+                "final_cta": "Discuter avec le Support"
+            }
+        };
+
+        let currentLang = 'pt-BR';
+
+        function toggleLangMenu(event) {
+            event.stopPropagation();
+            document.getElementById('langMenu').classList.toggle('show');
+        }
+
+        function toggleMobileMenu(isOpen) {
+            const panel = document.getElementById('mobileNavPanel');
+            if (isOpen) {
+                panel.classList.add('open');
+            } else {
+                panel.classList.remove('open');
+            }
+        }
+
+        function selectLang(lang) {
+            currentLang = lang;
+            localStorage.setItem('preferred_language', lang);
+            
+            const emojiMap = { 'pt-BR': '🇧🇷', 'en-US': '🇺🇸', 'es-ES': '🇪🇸', 'fr-FR': '🇫🇷' };
+            const labelMap = { 'pt-BR': 'PT', 'en-US': 'EN', 'es-ES': 'ES', 'fr-FR': 'FR' };
+            
+            document.getElementById('activeLangEmoji').textContent = emojiMap[lang];
+            document.getElementById('activeLangLabel').textContent = labelMap[lang];
+            document.documentElement.lang = lang;
+            
+            const dict = resellerTranslations[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) {
+                    el.innerHTML = dict[key];
+                }
+            });
+
+            // Atualiza os valores da moeda no simulador
+            updateSimulatorLabels();
+            calculateProfit();
+        }
+
+        function updateSimulatorLabels() {
+            const symbol = getCurrencySymbol();
+            
+            // Básico (2000)
+            const planStarterPrice = currentLang === 'pt-BR' ? 'R$ 2.000' : symbol + ' 2.000';
+            document.getElementById('priceStarter').textContent = planStarterPrice;
+            document.querySelector('#simPlan option[value="2000"]').textContent = currentLang === 'pt-BR' 
+                ? 'Básico - 3 Logins (R$ 2.000/mês)' 
+                : 'Basic - 3 Logins (' + symbol + ' 2.000/month)';
+            
+            // Pro (5000)
+            const planProPrice = currentLang === 'pt-BR' ? 'R$ 5.000' : symbol + ' 5.000';
+            document.getElementById('pricePro').textContent = planProPrice;
+            document.querySelector('#simPlan option[value="499"]').textContent = currentLang === 'pt-BR' 
+                ? 'Pro - 15 Logins (R$ 5.000/mês)' 
+                : 'Pro - 15 Logins (' + symbol + ' 5.000/month)';
+            
+            // Vitalício (10000)
+            const planElitePrice = currentLang === 'pt-BR' ? 'R$ 10.000' : symbol + ' 10.000';
+            document.getElementById('priceElite').textContent = planElitePrice;
+            document.querySelector('#simPlan option[value="10000"]').textContent = currentLang === 'pt-BR' 
+                ? 'Vitalício - 30 Logins (R$ 10.000/pagamento único)' 
+                : 'Lifetime - 30 Logins (' + symbol + ' 10.000/one-time)';
+        }
+
+        function getCurrencySymbol() {
+            return (currentLang === 'en-US' || currentLang === 'es-ES') ? '$' : (currentLang === 'fr-FR' ? '€' : 'R$');
+        }
+
+        function calculateProfit() {
+            const clients = parseInt(document.getElementById('simClients').value);
+            const price = parseInt(document.getElementById('simPrice').value);
+            const planCost = parseInt(document.getElementById('simPlan').value);
+            
+            document.getElementById('valClients').textContent = clients;
+            
+            const symbol = getCurrencySymbol();
+            document.getElementById('valPrice').textContent = currentLang === 'pt-BR' 
+                ? 'R$ ' + price 
+                : symbol + ' ' + price;
+            
+            const grossRevenue = clients * price;
+            const netProfit = grossRevenue - planCost;
+            
+            const profitEl = document.getElementById('resultProfit');
+            if (netProfit < 0) {
+                profitEl.textContent = currentLang === 'pt-BR' 
+                    ? 'R$ ' + netProfit 
+                    : symbol + ' ' + netProfit;
+                profitEl.style.color = '#ef4444';
+            } else {
+                profitEl.textContent = currentLang === 'pt-BR' 
+                    ? 'R$ ' + netProfit 
+                    : symbol + ' ' + netProfit;
+                profitEl.style.color = 'var(--secondary-cyan)';
+            }
+            
+            const roi = planCost > 0 ? Math.round((netProfit / planCost) * 100) : 0;
+            const roiEl = document.getElementById('resultRoi');
+            roiEl.textContent = 'ROI: ' + roi + '%';
+            if (roi < 0) {
+                roiEl.style.color = '#ef4444';
+            } else {
+                roiEl.style.color = '#10b981';
+            }
+        }
+
+        function toggleFaq(el) {
+            const isActive = el.classList.contains('active');
+            document.querySelectorAll('.faq-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            if (!isActive) {
+                el.classList.add('active');
+            }
+        }
+
+        // Close lang picker menu on click outside
+        window.addEventListener('click', () => {
+            document.getElementById('langMenu').classList.remove('show');
+        });
+
+        // Initialize language
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('preferred_language');
+            if (savedLang && resellerTranslations[savedLang]) {
+                selectLang(savedLang);
+            } else {
+                selectLang('pt-BR');
+            }
+        });
+    </script>
+</body>
+</html>

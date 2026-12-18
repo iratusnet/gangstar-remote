@@ -1,0 +1,18 @@
+Correção aplicada: Mensagem de detalhes no APK gerado
+
+Onde editar no site:
+- Abra a aba de build do painel.
+- Em "Editor da Interface do APK", altere o campo "Mensagem de detalhes".
+- Gere o APK normalmente.
+
+Arquivos corrigidos:
+- app.py
+
+O que foi ajustado:
+- A função apply_interface_config agora grava a mensagem editada não apenas no texto inicial da tela, mas também no método interno do template Android que retornava mensagens antigas por idioma.
+- Também foi removida a sobrescrita posterior do mesmo TextView com o texto fixo "Installing...".
+- Com isso, o texto digitado em "Mensagem de detalhes" passa a aparecer de forma consistente no APK gerado.
+
+Validação feita:
+- app.py compilado com python3.11 -m py_compile.
+- Teste local confirmou que a mensagem personalizada foi inserida em todos os pontos relevantes do MainActivity.smali e que os textos antigos não permaneceram nesses pontos.

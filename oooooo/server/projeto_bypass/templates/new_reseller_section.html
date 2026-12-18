@@ -1,0 +1,1012 @@
+
+
+
+
+
+
+<div id="tab-reseller" class="tab-content hidden">
+<style>
+/* === CORE RESELLER THEME === */
+:root {
+  --rs-primary: #0055ff;
+  --rs-secondary: #00bfff;
+  --rs-accent: #0066ff;
+  --rs-glow: rgba(0,191,255,0.4);
+  --rs-bg: rgba(10,14,39,0.85);
+  --rs-card: rgba(0,85,255,0.08);
+  --rs-border: rgba(0,191,255,0.18);
+  --rs-text: #e0e7ff;
+  --rs-muted: #7b88b6;
+}
+
+@keyframes rsFloat {
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-10px);}
+}
+@keyframes rsPulseGlow {
+  0%,100%{box-shadow:0 0 20px rgba(0,191,255,0.2);}
+  50%{box-shadow:0 0 40px rgba(0,191,255,0.5);}
+}
+@keyframes rsShimmer {
+  0%{background-position:0% center;}
+  100%{background-position:200% center;}
+}
+@keyframes rsFadeInUp {
+  from{opacity:0;transform:translateY(30px);}
+  to{opacity:1;transform:translateY(0);}
+}
+@keyframes rsSpin {
+  from{transform:rotate(0deg);}
+  to{transform:rotate(360deg);}
+}
+@keyframes rsCountUp {
+  from{opacity:0;transform:scale(0.5);}
+  to{opacity:1;transform:scale(1);}
+}
+
+.rs-anim { animation: rsFadeInUp 0.7s ease-out both; }
+.rs-anim-d1 { animation-delay:0.1s; }
+.rs-anim-d2 { animation-delay:0.2s; }
+.rs-anim-d3 { animation-delay:0.3s; }
+.rs-anim-d4 { animation-delay:0.4s; }
+.rs-anim-d5 { animation-delay:0.5s; }
+
+/* Glass morphism card */
+.rs-glass {
+  background: linear-gradient(145deg, rgba(0,85,255,0.10), rgba(0,191,255,0.04));
+  border: 1px solid var(--rs-border);
+  border-radius: 24px;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.rs-glass::before {
+  content: '';
+  position: absolute;
+  top: -50%; right: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(0,191,255,0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+.rs-glass:hover {
+  transform: translateY(-8px);
+  border-color: rgba(0,191,255,0.45);
+  box-shadow: 0 25px 60px rgba(0,136,255,0.18);
+}
+
+.rs-icon-box {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, var(--rs-primary), var(--rs-secondary));
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 10px 30px rgba(0,136,255,0.4);
+  position: relative; z-index: 1;
+}
+
+.rs-section-title {
+  text-align: center; margin-bottom: 2.5rem;
+}
+.rs-section-title .rs-label {
+  font-size: 0.8rem; color: var(--rs-secondary); font-weight: 800;
+  letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 0.75rem;
+  display: inline-block;
+  background: linear-gradient(90deg, transparent, rgba(0,191,255,0.15), transparent);
+  padding: 0.25rem 1.5rem; border-radius: 20px;
+}
+.rs-section-title h2 {
+  font-size: 2.2rem; font-weight: 900; color: #fff; margin: 0 0 0.75rem;
+  letter-spacing: -1px;
+}
+.rs-section-title p {
+  color: var(--rs-muted); font-size: 1.05rem; max-width: 600px; margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* Hero */
+.rs-hero {
+  background: linear-gradient(135deg, #050d1a 0%, #0f1f3a 40%, #0a1628 100%);
+  border-radius: 32px; padding: 5rem 3rem; text-align: center;
+  position: relative; overflow: hidden; margin-bottom: 4rem;
+  border: 2px solid rgba(0,191,255,0.25);
+  box-shadow: 0 30px 80px rgba(0,136,255,0.15);
+}
+.rs-hero .rs-orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(60px); pointer-events: none;
+}
+.rs-hero .rs-orb-1 {
+  width: 400px; height: 400px; top: -100px; left: -100px;
+  background: radial-gradient(circle, rgba(0,191,255,0.18) 0%, transparent 70%);
+  animation: rsSpin 25s linear infinite;
+}
+.rs-hero .rs-orb-2 {
+  width: 300px; height: 300px; bottom: -80px; right: -60px;
+  background: radial-gradient(circle, rgba(0,85,255,0.15) 0%, transparent 70%);
+  animation: rsSpin 30s linear infinite reverse;
+}
+.rs-hero .rs-orb-3 {
+  width: 200px; height: 200px; top: 40%; left: 50%;
+  background: radial-gradient(circle, rgba(0,191,255,0.12) 0%, transparent 70%);
+  animation: rsPulseGlow 4s ease-in-out infinite;
+}
+
+.rs-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: linear-gradient(135deg, rgba(0,191,255,0.2), rgba(0,136,255,0.1));
+  border: 1px solid rgba(0,191,255,0.4); border-radius: 50px;
+  padding: 0.5rem 1.5rem; font-size: 0.8rem; font-weight: 800;
+  color: var(--rs-secondary); letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 2rem; box-shadow: 0 4px 20px rgba(0,191,255,0.2);
+  animation: rsFloat 3s ease-in-out infinite;
+  position: relative; z-index: 1;
+}
+.rs-badge .rs-dot {
+  width: 8px; height: 8px; background: var(--rs-secondary); border-radius: 50%;
+  animation: rsPulseGlow 1.5s ease-in-out infinite;
+}
+
+.rs-hero h1 {
+  font-size: clamp(2.5rem, 5.5vw, 4rem); font-weight: 900; color: #fff;
+  line-height: 1.1; margin-bottom: 1.5rem; letter-spacing: -2px;
+  position: relative; z-index: 1;
+}
+.rs-hero h1 .rs-gradient-text {
+  background: linear-gradient(135deg, #00bfff, #0055ff, #00bfff);
+  background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  animation: rsShimmer 3s linear infinite;
+}
+
+.rs-hero p.rs-lead {
+  color: #a0b4d4; font-size: 1.15rem; max-width: 650px; margin: 0 auto 2.5rem;
+  line-height: 1.8; position: relative; z-index: 1;
+}
+
+.rs-stats-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem; margin-bottom: 3rem; max-width: 900px; margin-left: auto; margin-right: auto;
+  position: relative; z-index: 1;
+}
+.rs-stat-card {
+  background: linear-gradient(145deg, rgba(0,191,255,0.12), rgba(0,136,255,0.05));
+  border: 1px solid rgba(0,191,255,0.25); border-radius: 20px; padding: 1.5rem 1rem;
+  transition: all 0.3s; text-align: center;
+}
+.rs-stat-card:hover {
+  transform: translateY(-5px); border-color: rgba(0,191,255,0.5);
+  box-shadow: 0 15px 40px rgba(0,136,255,0.2);
+}
+.rs-stat-card .rs-num {
+  font-size: 2.5rem; font-weight: 900; color: var(--rs-secondary); margin-bottom: 0.25rem;
+}
+.rs-stat-card .rs-label-stat {
+  font-size: 0.85rem; color: var(--rs-muted); font-weight: 600;
+}
+
+.rs-btn {
+  padding: 1.2rem 3rem; border: none; border-radius: 16px; font-size: 1.1rem;
+  font-weight: 900; cursor: pointer; transition: all 0.3s; position: relative; z-index: 1;
+}
+.rs-btn-primary {
+  background: linear-gradient(135deg, var(--rs-primary), var(--rs-secondary));
+  color: #fff; box-shadow: 0 10px 40px rgba(0,136,255,0.5);
+}
+.rs-btn-primary:hover {
+  transform: translateY(-3px); box-shadow: 0 15px 50px rgba(0,136,255,0.6);
+}
+.rs-btn-outline {
+  background: transparent; border: 2px solid rgba(0,191,255,0.4); color: var(--rs-secondary);
+}
+.rs-btn-outline:hover {
+  border-color: rgba(0,191,255,0.7); background: rgba(0,191,255,0.12);
+  transform: translateY(-3px);
+}
+
+/* Features */
+.rs-features-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem; margin-bottom: 4rem;
+}
+
+/* Plans */
+.rs-plans-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.75rem; margin-bottom: 4rem; align-items: start;
+}
+.rs-plan-card {
+  background: linear-gradient(145deg, rgba(0,85,255,0.10), rgba(0,191,255,0.04));
+  border: 2px solid rgba(0,191,255,0.25); border-radius: 28px; padding: 2.5rem 2rem;
+  position: relative; overflow: hidden; transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  cursor: pointer;
+}
+.rs-plan-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+  background: linear-gradient(90deg, var(--rs-primary), var(--rs-secondary));
+}
+.rs-plan-card:hover {
+  transform: translateY(-10px); border-color: rgba(0,191,255,0.55);
+  box-shadow: 0 25px 70px rgba(0,136,255,0.25);
+}
+.rs-plan-card.featured {
+  background: linear-gradient(145deg, rgba(0,191,255,0.15), rgba(0,136,255,0.08));
+  border-color: rgba(0,191,255,0.55);
+  transform: scale(1.03);
+  box-shadow: 0 20px 60px rgba(0,191,255,0.25);
+  animation: rsPulseGlow 4s ease-in-out infinite;
+}
+.rs-plan-card.featured:hover {
+  transform: scale(1.06) translateY(-10px);
+  border-color: rgba(0,191,255,0.85);
+  box-shadow: 0 30px 80px rgba(0,191,255,0.35);
+}
+.rs-plan-badge {
+  position: absolute; top: 1.25rem; right: 1.25rem;
+  background: linear-gradient(135deg, var(--rs-secondary), var(--rs-primary));
+  color: #fff; font-size: 0.7rem; font-weight: 900; padding: 6px 16px;
+  border-radius: 25px; letter-spacing: 1px; box-shadow: 0 6px 20px rgba(0,191,255,0.4);
+}
+.rs-plan-icon {
+  width: 72px; height: 72px; border-radius: 20px; display: flex; align-items: center;
+  justify-content: center; font-size: 2rem; margin-bottom: 1.5rem;
+  box-shadow: 0 10px 30px rgba(0,136,255,0.45);
+  position: relative; z-index: 1;
+}
+.rs-plan-name {
+  font-size: 0.8rem; color: var(--rs-secondary); font-weight: 800;
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.75rem;
+}
+.rs-plan-price {
+  font-size: 2.6rem; font-weight: 900; color: #fff; margin-bottom: 0.25rem;
+}
+.rs-plan-price span { color: var(--rs-secondary); }
+.rs-plan-period { font-size: 0.95rem; color: var(--rs-muted); margin-bottom: 2rem; }
+.rs-plan-creds {
+  background: linear-gradient(135deg, rgba(0,191,255,0.15), rgba(0,136,255,0.08));
+  border: 1px solid rgba(0,191,255,0.25); border-radius: 16px; padding: 1.25rem;
+  margin-bottom: 2rem; text-align: center;
+}
+.rs-plan-creds .rs-creds-num { font-size: 2.2rem; font-weight: 900; color: var(--rs-secondary); }
+.rs-plan-creds .rs-creds-label { font-size: 0.8rem; color: var(--rs-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+.rs-plan-list { display: flex; flex-direction: column; gap: 0.85rem; text-align: left; }
+.rs-plan-list-item { font-size: 0.9rem; color: #a0b4d4; display: flex; gap: 0.75rem; align-items: center; }
+.rs-plan-list-item .rs-check { color: var(--rs-secondary); font-size: 1.2rem; }
+
+/* Steps */
+.rs-steps-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem; margin-bottom: 4rem;
+}
+.rs-step-card {
+  background: linear-gradient(145deg, rgba(0,85,255,0.10), rgba(0,191,255,0.04));
+  border: 1px solid rgba(0,191,255,0.25); border-radius: 24px; padding: 2rem;
+  position: relative; overflow: hidden; transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.rs-step-card:hover {
+  transform: translateY(-8px); border-color: rgba(0,191,255,0.5);
+  box-shadow: 0 20px 50px rgba(0,136,255,0.2);
+}
+.rs-step-card .rs-step-num {
+  width: 56px; height: 56px; background: linear-gradient(135deg, var(--rs-primary), var(--rs-secondary));
+  border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; font-weight: 900; color: #fff; margin-bottom: 1.25rem;
+  box-shadow: 0 8px 25px rgba(0,136,255,0.4);
+}
+.rs-step-card h4 { font-size: 1.15rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem; }
+.rs-step-card p { font-size: 0.9rem; color: var(--rs-muted); line-height: 1.6; }
+
+/* CTA */
+.rs-cta-box {
+  background: linear-gradient(135deg, rgba(0,85,255,0.15), rgba(0,191,255,0.08));
+  border: 2px solid rgba(0,191,255,0.3); border-radius: 28px; padding: 3.5rem 2.5rem;
+  text-align: center; position: relative; overflow: hidden; margin-bottom: 4rem;
+}
+.rs-cta-box .rs-cta-orb {
+  position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(circle at 30% 30%, rgba(0,191,255,0.1) 0%, transparent 50%);
+  animation: rsSpin 30s linear infinite; pointer-events: none;
+}
+
+/* FAQ */
+.rs-faq-item {
+  background: linear-gradient(145deg, rgba(0,85,255,0.08), rgba(0,191,255,0.03));
+  border: 1px solid rgba(0,191,255,0.15); border-radius: 16px; margin-bottom: 0.75rem;
+  overflow: hidden; transition: all 0.3s;
+}
+.rs-faq-item:hover { border-color: rgba(0,191,255,0.35); }
+.rs-faq-q {
+  padding: 1.25rem 1.5rem; display: flex; justify-content: space-between; align-items: center;
+  cursor: pointer; font-weight: 700; color: #e0e7ff; font-size: 1rem;
+}
+.rs-faq-a {
+  max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.4s ease;
+  padding: 0 1.5rem; color: var(--rs-muted); font-size: 0.95rem; line-height: 1.7;
+}
+.rs-faq-item.active .rs-faq-a { max-height: 300px; padding: 0 1.5rem 1.25rem; }
+.rs-faq-item.active .rs-faq-icon { transform: rotate(180deg); }
+.rs-faq-icon { transition: transform 0.3s; color: var(--rs-secondary); font-size: 0.9rem; }
+
+/* Testimonials */
+.rs-testimonials {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem; margin-bottom: 4rem;
+}
+.rs-testimonial-card {
+  background: linear-gradient(145deg, rgba(0,85,255,0.08), rgba(0,191,255,0.03));
+  border: 1px solid rgba(0,191,255,0.15); border-radius: 20px; padding: 1.75rem;
+  transition: all 0.3s;
+}
+.rs-testimonial-card:hover {
+  border-color: rgba(0,191,255,0.35); transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0,136,255,0.15);
+}
+.rs-testimonial-stars { color: #f9c74f; font-size: 0.9rem; margin-bottom: 1rem; }
+.rs-testimonial-text { color: #a0b4d4; font-size: 0.95rem; line-height: 1.7; margin-bottom: 1.25rem; font-style: italic; }
+.rs-testimonial-author { display: flex; align-items: center; gap: 0.75rem; }
+.rs-testimonial-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--rs-primary), var(--rs-secondary));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; color: #fff; font-size: 0.9rem;
+}
+.rs-testimonial-name { font-weight: 700; color: #fff; font-size: 0.9rem; }
+.rs-testimonial-role { color: var(--rs-muted); font-size: 0.8rem; }
+
+/* Simulator */
+.rs-simulator {
+  background: linear-gradient(145deg, rgba(0,85,255,0.12), rgba(0,191,255,0.06));
+  border: 1px solid rgba(0,191,255,0.25); border-radius: 24px; padding: 2.5rem;
+  margin-bottom: 4rem; position: relative; overflow: hidden;
+}
+.rs-simulator-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center;
+}
+.rs-slider-wrap { margin-bottom: 1.5rem; }
+.rs-slider-wrap label { display: block; color: var(--rs-muted); font-size: 0.85rem; margin-bottom: 0.5rem; font-weight: 600; }
+.rs-slider-wrap input[type="range"] {
+  width: 100%; -webkit-appearance: none; height: 8px; border-radius: 14px !important;
+  background: rgba(0,191,255,0.15); outline: none;
+}
+.rs-slider-wrap input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--rs-primary), var(--rs-secondary));
+  cursor: pointer; box-shadow: 0 4px 15px rgba(0,136,255,0.5); border: 2px solid #fff;
+}
+.rs-sim-result {
+  background: linear-gradient(145deg, rgba(0,0,0,0.3), rgba(0,0,0,0.2));
+  border: 1px solid rgba(0,191,255,0.2); border-radius: 20px; padding: 2rem; text-align: center;
+}
+.rs-sim-result .rs-sim-num { font-size: 3.5rem; font-weight: 900; color: var(--rs-secondary); }
+.rs-sim-result .rs-sim-label { color: var(--rs-muted); font-size: 0.95rem; margin-bottom: 1rem; }
+
+/* DASHBOARD STYLES */
+.rs-dash-header {
+  background: linear-gradient(135deg, rgba(0,191,255,0.1), rgba(10,14,39,0.5));
+  border: 1px solid rgba(0,191,255,0.2); border-radius: 24px; padding: 2rem; margin-bottom: 2rem;
+}
+.rs-dash-header-top {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;
+}
+.rs-dash-header-top h2 { color: #fff; font-size: 1.5rem; font-weight: 900; margin: 0; }
+.rs-dash-header-top p { color: var(--rs-muted); font-size: 0.9rem; margin-top: 0.25rem; }
+.rs-plan-badge {
+  background: rgba(249,199,79,0.15); border: 1px solid rgba(249,199,79,0.3); border-radius: 12px;
+  padding: 0.75rem 1.5rem; display: inline-block;
+}
+.rs-plan-badge .rs-badge-label { color: #f9c74f; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; display: block; }
+.rs-plan-badge .rs-badge-value { color: #fff; font-weight: 900; font-size: 1.1rem; }
+
+.rs-dash-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;
+}
+.rs-dash-stat {
+  background: linear-gradient(145deg, rgba(0,85,255,0.10), rgba(0,191,255,0.05));
+  border: 1px solid rgba(0,191,255,0.18); border-radius: 16px; padding: 1.25rem;
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+.rs-dash-stat:hover { border-color: rgba(0,191,255,0.4); transform: translateY(-3px); }
+.rs-dash-stat .rs-stat-label { color: var(--rs-muted); font-size: 0.75rem; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+.rs-dash-stat .rs-stat-value { font-size: 2rem; font-weight: 900; }
+.rs-dash-stat .rs-stat-sub { color: var(--rs-muted); font-size: 0.75rem; margin-top: 0.25rem; }
+
+.rs-dash-panel {
+  background: linear-gradient(145deg, rgba(0,85,255,0.08), rgba(0,191,255,0.03));
+  border: 1px solid rgba(0,191,255,0.15); border-radius: 24px; padding: 2rem; margin-bottom: 2rem;
+}
+.rs-dash-panel h3 { color: #fff; font-size: 1.3rem; font-weight: 900; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.75rem; }
+.rs-dash-panel h3 .rs-panel-icon {
+  width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, var(--rs-primary), var(--rs-secondary));
+  display: flex; align-items: center; justify-content: center; font-size: 1rem; color: #fff;
+}
+
+.rs-form-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;
+}
+.rs-form-group label { display: block; color: var(--rs-muted); font-size: 0.85rem; margin-bottom: 0.5rem; font-weight: 600; }
+.rs-form-group input, .rs-form-group select {
+  width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
+  padding: 0.85rem; color: #fff; font-size: 0.9rem; transition: all 0.3s;
+}
+.rs-form-group input:focus, .rs-form-group select:focus {
+  outline: none; border-color: rgba(0,191,255,0.5); box-shadow: 0 0 15px rgba(0,191,255,0.15);
+}
+
+.rs-chart-bar {
+  display: flex; align-items: flex-end; gap: 0.5rem; height: 120px; padding: 1rem 0;
+}
+.rs-chart-col {
+  flex: 1; background: linear-gradient(180deg, var(--rs-secondary), var(--rs-primary));
+  border-radius: 8px 8px 4px 4px; min-height: 20px; opacity: 0.7; transition: all 0.3s;
+  position: relative;
+}
+.rs-chart-col:hover { opacity: 1; transform: scaleY(1.05); }
+.rs-chart-col .rs-tooltip {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,0.9); border: 1px solid rgba(0,191,255,0.3); border-radius: 14px !important;
+  padding: 0.4rem 0.8rem; font-size: 0.75rem; color: #fff; white-space: nowrap; opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+.rs-chart-col:hover .rs-tooltip { opacity: 1; }
+
+.rs-cred-card {
+  background: linear-gradient(145deg, rgba(0,0,0,0.25), rgba(0,0,0,0.15));
+  border: 1px solid rgba(0,191,255,0.12); border-radius: 16px; padding: 1.25rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  transition: all 0.3s; margin-bottom: 0.75rem;
+}
+.rs-cred-card:hover { border-color: rgba(0,191,255,0.3); transform: translateX(5px); }
+.rs-cred-info { display: flex; align-items: center; gap: 1rem; flex: 1; }
+.rs-cred-avatar {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--rs-primary), var(--rs-secondary));
+  display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; font-size: 1rem;
+  flex-shrink: 0;
+}
+.rs-cred-details { flex: 1; min-width: 0; }
+.rs-cred-name { color: #fff; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.2rem; }
+.rs-cred-meta { color: var(--rs-muted); font-size: 0.8rem; }
+.rs-cred-status { padding: 0.35rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.rs-status-active { background: rgba(34,197,94,0.15); color: #22c55e; border: 1px solid rgba(34,197,94,0.25); }
+.rs-status-expired { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.25); }
+.rs-status-pending { background: rgba(249,199,79,0.15); color: #f9c74f; border: 1px solid rgba(249,199,79,0.25); }
+
+.rs-progress-ring {
+  width: 80px; height: 80px; position: relative;
+}
+.rs-progress-ring svg { transform: rotate(-90deg); }
+.rs-progress-ring .rs-ring-bg { fill: none; stroke: rgba(0,191,255,0.1); stroke-width: 6; }
+.rs-progress-ring .rs-ring-fill { fill: none; stroke: url(#rsRingGradient); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 220; stroke-dashoffset: 220; transition: stroke-dashoffset 1.5s ease-out; }
+.rs-progress-ring .rs-ring-text {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  font-weight: 900; color: #fff; font-size: 1.1rem;
+}
+
+/* Quick Actions */
+.rs-quick-actions {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin-bottom: 2rem;
+}
+.rs-quick-action {
+  background: linear-gradient(145deg, rgba(0,85,255,0.10), rgba(0,191,255,0.05));
+  border: 1px solid rgba(0,191,255,0.15); border-radius: 16px; padding: 1.25rem;
+  text-align: center; cursor: pointer; transition: all 0.3s;
+}
+.rs-quick-action:hover { border-color: rgba(0,191,255,0.4); transform: translateY(-5px); box-shadow: 0 15px 35px rgba(0,136,255,0.15); }
+.rs-quick-action .rs-qa-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+.rs-quick-action .rs-qa-label { color: #e0e7ff; font-size: 0.85rem; font-weight: 700; }
+
+/* Mobile */
+@media (max-width: 768px) {
+  .rs-hero { padding: 3rem 1.5rem; }
+  .rs-simulator-grid { grid-template-columns: 1fr; }
+  .rs-plan-card.featured { transform: scale(1); }
+  .rs-plan-card.featured:hover { transform: scale(1) translateY(-10px); }
+  .rs-dash-header-top { flex-direction: column; align-items: flex-start; }
+}
+</style>
+
+<!-- ==================== PUBLIC RESELLER PAGE ==================== -->
+<div id="resellerPublicPage">
+
+  <!-- HERO -->
+  <div class="rs-hero rs-anim">
+    <div class="rs-orb rs-orb-1"></div>
+    <div class="rs-orb rs-orb-2"></div>
+    <div class="rs-orb rs-orb-3"></div>
+    
+    <div class="rs-badge">
+      <span class="rs-dot"></span>
+      Programa de Revendedores
+    </div>
+    
+    <h1>
+      Transforme em<br>
+      <span class="rs-gradient-text">Seu Negócio Digital</span>
+    </h1>
+    <p class="rs-lead">Adquira seu painel administrativo e gere credenciais de acesso para revenda. Você define o preço, controla os prazos e lucra com 100% de autonomia sobre seus clientes.</p>
+    
+    <div class="rs-stats-row rs-anim rs-anim-d1">
+      <div class="rs-stat-card">
+        <div class="rs-num">3</div>
+        <div class="rs-label-stat">Credenciais Starter</div>
+      </div>
+      <div class="rs-stat-card">
+        <div class="rs-num">100%</div>
+        <div class="rs-label-stat">Seu Preço</div>
+      </div>
+      <div class="rs-stat-card">
+        <div class="rs-num">24h</div>
+        <div class="rs-label-stat">Ativação</div>
+      </div>
+      <div class="rs-stat-card">
+        <div class="rs-num">∞</div>
+        <div class="rs-label-stat">Builds/mês</div>
+      </div>
+    </div>
+    
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; position:relative; z-index:1;" class="rs-anim rs-anim-d2">
+      <button onclick="openResellerModal('starter')" class="rs-btn rs-btn-primary">
+        🚀 Começar Agora — R$2.000/mês
+      </button>
+      <button onclick="document.getElementById('rsHowItWorks').scrollIntoView({behavior:'smooth'})" class="rs-btn rs-btn-outline">
+        Saiba Mais
+      </button>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <div style="margin-bottom:4rem;">
+    <div class="rs-section-title rs-anim">
+      <div class="rs-label">Vantagens Exclusivas</div>
+      <h2>Por que ser revendedor?</h2>
+      <p>Benefícios que vão transformar seu negócio digital</p>
+    </div>
+    <div class="rs-features-grid">
+      <div class="rs-glass rs-anim rs-anim-d1">
+        <div class="rs-icon-box">💰</div>
+        <h3 style="font-size:1.25rem;font-weight:800;color:#fff;margin-bottom:0.75rem;">Lucro Garantido</h3>
+        <p style="color:#a0b4d4;font-size:0.95rem;line-height:1.7;">Com apenas 4 clientes a R$500 você já paga o plano e ainda lucra. O potencial é ilimitado.</p>
+      </div>
+      <div class="rs-glass rs-anim rs-anim-d2">
+        <div class="rs-icon-box">⚡</div>
+        <h3 style="font-size:1.25rem;font-weight:800;color:#fff;margin-bottom:0.75rem;">Ativação Instantânea</h3>
+        <p style="color:#a0b4d4;font-size:0.95rem;line-height:1.7;">Confirme o PIX e tenha seu painel funcionando em menos de 24 horas. Sem burocracia.</p>
+      </div>
+      <div class="rs-glass rs-anim rs-anim-d3">
+        <div class="rs-icon-box">🔧</div>
+        <h3 style="font-size:1.25rem;font-weight:800;color:#fff;margin-bottom:0.75rem;">Zero Técnico</h3>
+        <p style="color:#a0b4d4;font-size:0.95rem;line-height:1.7;">Nenhum servidor para configurar. Tudo já está pronto, testado e funcionando para você.</p>
+      </div>
+      <div class="rs-glass rs-anim rs-anim-d1">
+        <div class="rs-icon-box">🛡️</div>
+        <h3 style="font-size:1.25rem;font-weight:800;color:#fff;margin-bottom:0.75rem;">Motor Atualizado</h3>
+        <p style="color:#a0b4d4;font-size:0.95rem;line-height:1.7;">As atualizações de bypass chegam automaticamente para você e todos os seus clientes.</p>
+      </div>
+      <div class="rs-glass rs-anim rs-anim-d2">
+        <div class="rs-icon-box">📊</div>
+        <h3 style="font-size:1.25rem;font-weight:800;color:#fff;margin-bottom:0.75rem;">Painel Admin</h3>
+        <p style="color:#a0b4d4;font-size:0.95rem;line-height:1.7;">Gerencie builds, atividade e status de todos os seus clientes em tempo real.</p>
+      </div>
+      <div class="rs-glass rs-anim rs-anim-d3">
+        <div class="rs-icon-box">🤝</div>
+        <h3 style="font-size:1.25rem;font-weight:800;color:#fff;margin-bottom:0.75rem;">Suporte VIP</h3>
+        <p style="color:#a0b4d4;font-size:0.95rem;line-height:1.7;">Canal exclusivo no Telegram com acesso direto à equipe técnica especializada.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIMULATOR -->
+  <div class="rs-simulator rs-anim">
+    <div class="rs-section-title" style="margin-bottom:2rem;">
+      <div class="rs-label">Simulador de Lucro</div>
+      <h2>Quanto você pode ganhar?</h2>
+      <p>Arraste os controles e veja seu potencial de receita</p>
+    </div>
+    <div class="rs-simulator-grid">
+      <div>
+        <div class="rs-slider-wrap">
+          <label>Clientes ativos: <span id="rsSimClientsVal" style="color:#00bfff;font-weight:900;">5</span></label>
+          <input type="range" id="rsSimClients" min="1" max="50" value="5" oninput="updateResellerSimulator()">
+        </div>
+        <div class="rs-slider-wrap">
+          <label>Preço por cliente: R$ <span id="rsSimPriceVal" style="color:#00bfff;font-weight:900;">500</span></label>
+          <input type="range" id="rsSimPrice" min="200" max="2000" step="50" value="500" oninput="updateResellerSimulator()">
+        </div>
+        <div class="rs-slider-wrap">
+          <label>Plano: <span id="rsSimPlanVal" style="color:#00bfff;font-weight:900;">Starter</span></label>
+          <select id="rsSimPlan" onchange="updateResellerSimulator()" style="width:100%;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:0.85rem;color:#fff;font-size:0.9rem;">
+            <option value="2000">Starter (R$2.000/mês)</option>
+            <option value="3500">Pro (R$3.500/mês)</option>
+            <option value="6000">Elite (R$6.000/mês)</option>
+          </select>
+        </div>
+      </div>
+      <div class="rs-sim-result">
+        <div class="rs-sim-label">Seu lucro estimado/mês</div>
+        <div class="rs-sim-num" id="rsSimProfit">R$ 500</div>
+        <div style="color:#7b88b6;font-size:0.85rem;margin-top:0.5rem;" id="rsSimRoi">ROI: 25%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLANS -->
+  <div style="margin-bottom:4rem;">
+    <div class="rs-section-title rs-anim">
+      <div class="rs-label">Planos Flexíveis</div>
+      <h2>Escolha seu plano</h2>
+      <p>Comece pequeno e escale seu negócio de revenda</p>
+    </div>
+    <div class="rs-plans-grid">
+      <div class="rs-plan-card rs-anim rs-anim-d1" onclick="openResellerModal('starter')">
+        <div class="rs-plan-icon" style="background:linear-gradient(135deg,#0055ff,#00bfff);">🚀</div>
+        <div class="rs-plan-name">Starter</div>
+        <div class="rs-plan-price">R$ <span>2.000</span></div>
+        <div class="rs-plan-period">/mês</div>
+        <div class="rs-plan-creds">
+          <div class="rs-creds-num">3</div>
+          <div class="rs-creds-label">Credenciais</div>
+        </div>
+        <div class="rs-plan-list">
+          <div class="rs-plan-list-item"><span class="rs-check">✓</span> Preço de revenda livre</div>
+          <div class="rs-plan-list-item"><span class="rs-check">✓</span> Painel admin completo</div>
+          <div class="rs-plan-list-item"><span class="rs-check">✓</span> Builds ilimitados</div>
+          <div class="rs-plan-list-item"><span class="rs-check">✓</span> Suporte via Telegram</div>
+          <div class="rs-plan-list-item"><span class="rs-check">✓</span> Gestão de credenciais</div>
+        </div>
+        <button class="rs-btn rs-btn-primary" style="width:100%;margin-top:2rem;font-size:1rem;padding:1.1rem;">Começar Agora</button>
+      </div>
+      <div class="rs-plan-card featured rs-anim rs-anim-d2" onclick="openResellerModal('pro')">
+        <div class="rs-plan-badge">MAIS POPULAR</div>
+        <div class="rs-plan-icon" style="background:linear-gradient(135deg,#00bfff,#0055ff);">👑</div>
+        <div class="rs-plan-name">Pro</div>
+        <div class="rs-plan-price">R$ <span style="background:linear-gradient(135deg,#00bfff,#0055ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">3.500</span></div>
+        <div class="rs-plan-period">/mês</div>
+        <div class="rs-plan-creds">
+          <div class="rs-creds-num">15</div>
+          <div class="rs-creds-label">Credenciais</div>
+        </div>
+        <div class="rs-plan-list">
+          <div class="rs-plan-list-item"><span class="rs-check">✓</span> Tudo do Starter +</div>
+          <div class="rs-plan-list-item"><span class="rs-check">✓</span> <strong style="color:#00bfff;">White-label</strong> completo</div>
+          <div class="rs-plan-list-item"><span class="rs-check">✓</span> Relatórios de receita</div>
+          <div class="rs-plan-list-item"><span class="rs-check">✓</span> Notificações automáticas</div>
+          <div class="rs-plan-list-item"><span class="rs-check">✓</span> Suporte VIP 24/7</div>
+        </div>
+        <button class="rs-btn rs-btn-primary" style="width:100%;margin-top:2rem;font-size:1rem;padding:1.1rem;background:linear-gradient(135deg,#00bfff,#0055ff);box-shadow:0 10px 30px rgba(0,191,255,0.5);">Assinar Pro 👑</button>
+      </div>
+      <div class="rs-plan-card rs-anim rs-anim-d3" onclick="openResellerModal('elite')">
+        <div class="rs-plan-icon" style="background:linear-gradient(135deg,#0066ff,#003366);">💎</div>
+        <div class="rs-plan-name" style="color:#0066ff;">Elite</div>
+        <div class="rs-plan-price">R$ <span style="color:#0066ff;">6.000</span></div>
+        <div class="rs-plan-period">/mês</div>
+        <div class="rs-plan-creds">
+          <div class="rs-creds-num" style="color:#0066ff;">∞</div>
+          <div class="rs-creds-label">Ilimitado</div>
+        </div>
+        <div class="rs-plan-list">
+          <div class="rs-plan-list-item"><span class="rs-check" style="color:#0066ff;">✓</span> Tudo do Pro +</div>
+          <div class="rs-plan-list-item"><span class="rs-check" style="color:#0066ff;">✓</span> <strong style="color:#0066ff;">API exclusiva</strong></div>
+          <div class="rs-plan-list-item"><span class="rs-check" style="color:#0066ff;">✓</span> Bot Telegram personalizado</div>
+          <div class="rs-plan-list-item"><span class="rs-check" style="color:#0066ff;">✓</span> Cobrança automática</div>
+          <div class="rs-plan-list-item"><span class="rs-check" style="color:#0066ff;">✓</span> Onboarding 1-a-1</div>
+        </div>
+        <button class="rs-btn rs-btn-primary" style="width:100%;margin-top:2rem;font-size:1rem;padding:1.1rem;background:linear-gradient(135deg,#0066ff,#003366);box-shadow:0 10px 30px rgba(0,85,255,0.5);">Assinar Elite 💎</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div id="rsHowItWorks" style="margin-bottom:4rem;">
+    <div class="rs-section-title rs-anim">
+      <div class="rs-label">Simples assim</div>
+      <h2>Como funciona em 4 passos</h2>
+      <p>Do cadastro ao lucro em menos de 24 horas</p>
+    </div>
+    <div class="rs-steps-grid">
+      <div class="rs-step-card rs-anim rs-anim-d1">
+        <div class="rs-step-num">1</div>
+        <h4>Assine o plano</h4>
+        <p>Pague via PIX e aguarde a confirmação automática. Ativação em até 24h.</p>
+      </div>
+      <div class="rs-step-card rs-anim rs-anim-d2">
+        <div class="rs-step-num">2</div>
+        <h4>Crie credenciais</h4>
+        <p>No painel admin, crie usuários com um clique. Defina preço e prazo.</p>
+      </div>
+      <div class="rs-step-card rs-anim rs-anim-d3">
+        <div class="rs-step-num">3</div>
+        <h4>Cliente usa o sistema</h4>
+        <p>Seu cliente acessa o painel completo. Ele vê só a sua marca.</p>
+      </div>
+      <div class="rs-step-card rs-anim rs-anim-d4" style="background:linear-gradient(145deg,rgba(0,191,255,0.15),rgba(0,136,255,0.08));border:2px solid rgba(0,191,255,0.35);">
+        <div class="rs-step-num" style="background:linear-gradient(135deg,#00bfff,#0055ff);box-shadow:0 8px 25px rgba(0,191,255,0.5);">4</div>
+        <h4>Você lucra 💰</h4>
+        <p>5 clientes a R$500 = <strong style="color:#00bfff;">R$2.500/mês</strong>. Com Pro: <strong style="color:#00bfff;">R$7.500/mês</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div style="margin-bottom:4rem;">
+    <div class="rs-section-title rs-anim">
+      <div class="rs-label">Quem já está lucrando</div>
+      <h2>Depoimentos de revendedores</h2>
+      <p>A história de quem transformou o GANGSTAR BYPASS em renda</p>
+    </div>
+    <div class="rs-testimonials">
+      <div class="rs-testimonial-card rs-anim rs-anim-d1">
+        <div class="rs-testimonial-stars">★★★★★</div>
+        <div class="rs-testimonial-text">"Comecei com o Starter e em 2 semanas já tinha 5 clientes. Hoje estou no Pro e faturei mais de R$12.000 no primeiro mês."</div>
+        <div class="rs-testimonial-author">
+          <div class="rs-testimonial-avatar">MR</div>
+          <div>
+            <div class="rs-testimonial-name">Marcos R.</div>
+            <div class="rs-testimonial-role">Revendedor Pro · São Paulo</div>
+          </div>
+        </div>
+      </div>
+      <div class="rs-testimonial-card rs-anim rs-anim-d2">
+        <div class="rs-testimonial-stars">★★★★★</div>
+        <div class="rs-testimonial-text">"O painel admin é muito intuitivo. Consigo gerar credenciais em segundos e meus clientes nunca tiveram problemas."</div>
+        <div class="rs-testimonial-author">
+          <div class="rs-testimonial-avatar">AL</div>
+          <div>
+            <div class="rs-testimonial-name">Ana L.</div>
+            <div class="rs-testimonial-role">Revendedora Starter · Rio de Janeiro</div>
+          </div>
+        </div>
+      </div>
+      <div class="rs-testimonial-card rs-anim rs-anim-d3">
+        <div class="rs-testimonial-stars">★★★★★</div>
+        <div class="rs-testimonial-text">"Migrei para o Elite porque a demanda explodiu. A API me permitiu integrar com meu sistema de cobrança. Já são 40+ clientes ativos."</div>
+        <div class="rs-testimonial-author">
+          <div class="rs-testimonial-avatar">FS</div>
+          <div>
+            <div class="rs-testimonial-name">Felipe S.</div>
+            <div class="rs-testimonial-role">Revendedor Elite · Minas Gerais</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div style="margin-bottom:4rem;">
+    <div class="rs-section-title rs-anim">
+      <div class="rs-label">Dúvidas comuns</div>
+      <h2>Perguntas Frequentes</h2>
+      <p>Tudo o que você precisa saber antes de começar</p>
+    </div>
+    <div class="rs-anim rs-anim-d1">
+      <div class="rs-faq-item">
+        <div class="rs-faq-q" onclick="this.parentElement.classList.toggle('active')">
+          <span>Posso definir meu próprio preço de revenda?</span>
+          <i class="fas fa-chevron-down rs-faq-icon"></i>
+        </div>
+        <div class="rs-faq-a">Sim! Você tem total autonomia para definir o preço que cobrará de seus clientes. Não há limites ou interferências.</div>
+      </div>
+      <div class="rs-faq-item">
+        <div class="rs-faq-q" onclick="this.parentElement.classList.toggle('active')">
+          <span>Quanto tempo leva para ativar minha conta?</span>
+          <i class="fas fa-chevron-down rs-faq-icon"></i>
+        </div>
+        <div class="rs-faq-a">Após a confirmação do pagamento via PIX, sua conta de revendedor é ativada em até 24 horas, geralmente muito menos.</div>
+      </div>
+      <div class="rs-faq-item">
+        <div class="rs-faq-q" onclick="this.parentElement.classList.toggle('active')">
+          <span>Preciso ter conhecimento técnico?</span>
+          <i class="fas fa-chevron-down rs-faq-icon"></i>
+        </div>
+        <div class="rs-faq-a">Não. Nosso painel é 100% visual e intuitivo. Criar credenciais para clientes leva menos de 1 minuto e não exige nenhuma configuração técnica.</div>
+      </div>
+      <div class="rs-faq-item">
+        <div class="rs-faq-q" onclick="this.parentElement.classList.toggle('active')">
+          <span>Posso fazer upgrade de plano depois?</span>
+          <i class="fas fa-chevron-down rs-faq-icon"></i>
+        </div>
+        <div class="rs-faq-a">Sim, você pode fazer upgrade a qualquer momento. A diferença de valor é calculada proporcionalmente ao tempo restante do seu ciclo.</div>
+      </div>
+      <div class="rs-faq-item">
+        <div class="rs-faq-q" onclick="this.parentElement.classList.toggle('active')">
+          <span>O que acontece se eu não pagar a mensalidade?</span>
+          <i class="fas fa-chevron-down rs-faq-icon"></i>
+        </div>
+        <div class="rs-faq-a">Seu painel será temporariamente suspenso, mas os dados dos seus clientes ficam preservados por 30 dias. Basta regularizar para reativar tudo.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL CTA -->
+  <div class="rs-cta-box rs-anim">
+    <div class="rs-cta-orb"></div>
+    <div style="position:relative; z-index:1;">
+      <h2 style="font-size:2rem;font-weight:900;color:#fff;margin:0;margin-bottom:1rem;">Pronto para começar?</h2>
+      <p style="color:#a0b4d4;font-size:1.1rem;max-width:600px;margin:0 auto 2rem;line-height:1.7;">Junte-se a centenas de revendedores que já estão lucrando com o GANGSTAR BYPASS</p>
+      <button onclick="openResellerModal('starter')" class="rs-btn rs-btn-primary">
+        🚀 Começar Agora — R$2.000/mês
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== RESELLER DASHBOARD ==================== -->
+<div id="resellerDashboard" style="display:none;">
+
+  <!-- SVG Gradient for ring chart -->
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <linearGradient id="rsRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#00bfff"/>
+        <stop offset="100%" style="stop-color:#0055ff"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Header -->
+  <div class="rs-dash-header">
+    <div class="rs-dash-header-top">
+      <div>
+        <h2>Painel de Revendedor</h2>
+        <p>Gerencie suas credenciais, receita e preços de revenda</p>
+      </div>
+      <div class="rs-plan-badge">
+        <span class="rs-badge-label">Plano</span>
+        <div id="resellerPlanBadge" class="rs-badge-value">Starter</div>
+      </div>
+    </div>
+    <div class="rs-dash-stats">
+      <div class="rs-dash-stat">
+        <div class="rs-stat-label">Credenciais Disponíveis</div>
+        <div id="resellerAvailableCreds" class="rs-stat-value" style="color:#00bfff;">0</div>
+        <div class="rs-stat-sub">de <span id="resellerMaxCreds">0</span> totais</div>
+      </div>
+      <div class="rs-dash-stat">
+        <div class="rs-stat-label">Credenciais Ativas</div>
+        <div id="resellerActiveCreds" class="rs-stat-value" style="color:#f9c74f;">0</div>
+        <div class="rs-stat-sub">em uso</div>
+      </div>
+      <div class="rs-dash-stat">
+        <div class="rs-stat-label">Status da Assinatura</div>
+        <div id="resellerStatusBadge" class="rs-stat-value" style="color:#22c55e;">Ativo</div>
+        <div class="rs-stat-sub" id="resellerExpiryDate">-</div>
+      </div>
+      <div class="rs-dash-stat">
+        <div class="rs-stat-label">Receita Estimada</div>
+        <div class="rs-stat-value" style="color:#22c55e;">R$ <span id="resellerRevenue">0</span></div>
+        <div class="rs-stat-sub">com base nos preços definidos</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="rs-quick-actions">
+    <div class="rs-quick-action" onclick="document.getElementById('resellerClientUsername').focus()">
+      <div class="rs-qa-icon" style="color:#00bfff;">➕</div>
+      <div class="rs-qa-label">Nova Credencial</div>
+    </div>
+    <div class="rs-quick-action" onclick="loadResellerCredentials()">
+      <div class="rs-qa-icon" style="color:#f9c74f;">🔄</div>
+      <div class="rs-qa-label">Atualizar Lista</div>
+    </div>
+    <div class="rs-quick-action" onclick="alert('Funcionalidade em breve!')">
+      <div class="rs-qa-icon" style="color:#a78bfa;">📈</div>
+      <div class="rs-qa-label">Relatório</div>
+    </div>
+    <div class="rs-quick-action" onclick="alert('Funcionalidade em breve!')">
+      <div class="rs-qa-icon" style="color:#22c55e;">💬</div>
+      <div class="rs-qa-label">Suporte</div>
+    </div>
+  </div>
+
+  <!-- Charts & Activity Row -->
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+    <div class="rs-dash-panel">
+      <h3><div class="rs-panel-icon">📊</div> Uso de Credenciais</h3>
+      <div style="display:flex; align-items:center; gap:2rem; justify-content:center; padding:1rem 0;">
+        <div class="rs-progress-ring">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle class="rs-ring-bg" cx="40" cy="40" r="35"/>
+            <circle class="rs-ring-fill" id="resellerRingFill" cx="40" cy="40" r="35"/>
+          </svg>
+          <div class="rs-ring-text" id="resellerRingText">0%</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:0.75rem;">
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <div style="width:12px;height:12px;border-radius: 16px !important;background:#00bfff;"></div>
+            <span style="color:#a0b4d4;font-size:0.85rem;">Disponíveis</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <div style="width:12px;height:12px;border-radius: 16px !important;background:#f9c74f;"></div>
+            <span style="color:#a0b4d4;font-size:0.85rem;">Ativas</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <div style="width:12px;height:12px;border-radius: 16px !important;background:rgba(255,255,255,0.15);"></div>
+            <span style="color:#a0b4d4;font-size:0.85rem;">Inativas</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="rs-dash-panel">
+      <h3><div class="rs-panel-icon">📈</div> Crescimento Mensal</h3>
+      <div class="rs-chart-bar">
+        <div class="rs-chart-col" style="height:30%;"><div class="rs-tooltip">Jan: 1</div></div>
+        <div class="rs-chart-col" style="height:45%;"><div class="rs-tooltip">Fev: 2</div></div>
+        <div class="rs-chart-col" style="height:35%;"><div class="rs-tooltip">Mar: 1</div></div>
+        <div class="rs-chart-col" style="height:60%;"><div class="rs-tooltip">Abr: 3</div></div>
+        <div class="rs-chart-col" style="height:75%;"><div class="rs-tooltip">Mai: 4</div></div>
+        <div class="rs-chart-col" style="height:55%;"><div class="rs-tooltip">Jun: 3</div></div>
+        <div class="rs-chart-col" style="height:90%;"><div class="rs-tooltip">Jul: 5</div></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; color:#7b88b6; font-size:0.7rem; margin-top:0.5rem;">
+        <span>Jan</span><span>Fev</span><span>Mar</span><span>Abr</span><span>Mai</span><span>Jun</span><span>Jul</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generate Form -->
+  <div class="rs-dash-panel">
+    <h3><div class="rs-panel-icon">⚡</div> Gerar Nova Credencial</h3>
+    <div class="rs-form-grid">
+      <div class="rs-form-group">
+        <label>Nome de Usuário do Cliente</label>
+        <input type="text" id="resellerClientUsername" placeholder="ex: cliente123">
+      </div>
+      <div class="rs-form-group">
+        <label>Preço de Revenda (R$)</label>
+        <input type="number" id="resellerClientPrice" placeholder="ex: 500">
+      </div>
+      <div class="rs-form-group">
+        <label>Dias de Acesso</label>
+        <select id="resellerAccessDays">
+          <option value="7">7 dias</option>
+          <option value="15">15 dias</option>
+          <option value="30" selected>30 dias</option>
+          <option value="60">60 dias</option>
+          <option value="90">90 dias</option>
+        </select>
+      </div>
+    </div>
+    <button onclick="generateResellerCredential()" class="rs-btn rs-btn-primary" style="font-size:1rem; padding:0.9rem 2.5rem;">
+      <span id="resellerGenBtnText">Gerar Credencial</span>
+      <span id="resellerGenBtnLoader" style="display:none;"><i class="fas fa-spinner fa-spin"></i> Gerando...</span>
+    </button>
+    <div id="resellerGenError" style="display:none;margin-top:1rem;padding:1rem;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);border-radius:12px;color:#fca5a5;font-size:0.85rem;"></div>
+  </div>
+
+  <!-- Credentials List -->
+  <div class="rs-dash-panel">
+    <h3><div class="rs-panel-icon">🔑</div> Credenciais Geradas</h3>
+    <div id="resellerCredentialsList" style="display:flex; flex-direction:column; gap:0.75rem;">
+      <div style="color:#7b88b6;font-size:0.9rem;text-align:center;padding:3rem 1rem;">
+        <i class="fas fa-spinner fa-spin" style="font-size:1.5rem;margin-bottom:1rem;display:block;color:#00bfff;"></i>
+        Carregando credenciais...
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Reseller Simulator
+function updateResellerSimulator() {
+  const clients = parseInt(document.getElementById('rsSimClients').value);
+  const price = parseInt(document.getElementById('rsSimPrice').value);
+  const planCost = parseInt(document.getElementById('rsSimPlan').value);
+  const planNames = {2000:'Starter',3500:'Pro',6000:'Elite'};
+  
+  document.getElementById('rsSimClientsVal').textContent = clients;
+  document.getElementById('rsSimPriceVal').textContent = price;
+  document.getElementById('rsSimPlanVal').textContent = planNames[planCost] || 'Starter';
+  
+  const revenue = clients * price;
+  const profit = revenue - planCost;
+  const roi = planCost > 0 ? Math.round((profit / planCost) * 100) : 0;
+  
+  document.getElementById('rsSimProfit').textContent = 'R$ ' + profit.toLocaleString('pt-BR');
+  document.getElementById('rsSimRoi').textContent = 'ROI: ' + roi + '%' + (profit >= 0 ? ' ✅' : ' ⚠️');
+  document.getElementById('rsSimRoi').style.color = profit >= 0 ? '#22c55e' : '#fca5a5';
+}
+if(document.getElementById('rsSimClients')) updateResellerSimulator();
+</script>
+</div>

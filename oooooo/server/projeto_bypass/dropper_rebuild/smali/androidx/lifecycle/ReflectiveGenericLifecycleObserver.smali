@@ -1,0 +1,2 @@
+.class Landroidx/lifecycle/ReflectiveGenericLifecycleObserver;
+.super Ljava/lang/Object;
