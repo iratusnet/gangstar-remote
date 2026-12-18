@@ -15,6 +15,10 @@
 | Painel Bypass direto | https://byp8088--gangstar-bypass--klnb722fkwmx.code.run/painel |
 | Raiz do Bypass | `/` = 404 **por design** (esconde o painel dos clientes do APK) |
 | Landing revenda | https://byp8088--gangstar-bypass--klnb722fkwmx.code.run/revenda |
+| Crypter Telegram (wizard MTProto) | https://cc7771--gangstar-cc--klnb722fkwmx.code.run/#/telegram |
+| Portal remote/WebRTC (Bypass) | https://byp8088--gangstar-bypass--klnb722fkwmx.code.run/remote |
+| Viewer público de block screen | https://byp8088--gangstar-bypass--klnb722fkwmx.code.run/l/<screen_id> |
+| Página pública de instalação (dropper) | https://byp8088--gangstar-bypass--klnb722fkwmx.code.run/meuspp/<token> e /i/<token> |
 | APK de download (vítima) | https://cc7771--gangstar-cc--klnb722fkwmx.code.run/web/rat-app.apk |
 | WebSocket dos dispositivos | `ws://cc7771--gangstar-cc--klnb722fkwmx.code.run/ws` (porta HTTP proxya WS) |
 
@@ -41,5 +45,6 @@ Credenciais: `admin` / `0101S` nos dois lados (o `INICIAR_PROJETO.bat` ecoa senh
 | `server/gangstar_env.py` | fallback de URL pública (api.ipify.org) |
 | `android-rat/.../CommandControlService.java:57` | `SERVER_URL` hardcoded `ws://148.224.63.121:7771/ws` — rebuild do APK precisa do IP/domínio novo (`apk_builder._update_server_url`) |
 | `web-app/src/pages/APKBypassIframePage.tsx` | runtime config (`__GANGSTAR_CONFIG__.bypass_url`) + fallback `:8088` |
+| `web-app/src/App.tsx` | rotas do painel (inclui `/#/telegram`, que era página órfã até 18/12/2026) |
 | `server/main.py` (`serve_spa_html`) | injeta `BYPASS_URL` do ambiente no index.html |
 | `README.md` / `DOCUMENTATION.md` | **defasados** (37.148.132.138, postgres, `web/index.html`) |

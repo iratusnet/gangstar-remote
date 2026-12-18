@@ -8,6 +8,7 @@ import APKBuilderSelect from './pages/APKBuilderSelect';
 import APKBuilderVisual from './pages/APKBuilderVisual';
 import APKStudio from './pages/APKStudio';
 import APKBypassIframePage from './pages/APKBypassIframePage';
+import TelegramConfig from './pages/TelegramConfig';
 import AdminLogin from './pages/AdminLogin';
 import AdminPanel from './pages/AdminPanel';
 import WinBuilder from './pages/WinBuilder';
@@ -339,6 +340,16 @@ function App() {
           element={
             isAuthenticated ? 
             <APKBypassIframePage /> : 
+            <Navigate to="/login" />
+          } 
+        />
+
+        {/* Crypter Telegram - wizard MTProto (era pagina orfa sem rota) */}
+        <Route 
+          path="/telegram" 
+          element={
+            isAuthenticated ? 
+            <TelegramConfig /> : 
             <Navigate to="/login" />
           } 
         />
