@@ -107,6 +107,7 @@ function App() {
             localStorage.setItem('role', 'admin');
             setAdminInfo(info);
             setIsAdminAuthenticated(true);
+            setIsAuthenticated(true); // admin também é usuário: rota de usuário não pode jogá-lo no /login
           }
         } catch (err: any) {
           // Se falhar mesmo após refresh, remove tokens
@@ -116,6 +117,7 @@ function App() {
           } else {
             // Erro de rede - mantém autenticado
             setIsAdminAuthenticated(true);
+            setIsAuthenticated(true);
           }
         }
         
