@@ -9,7 +9,7 @@
 |---|---|
 | Painel C&C (React) | https://cc7771--gangstar-cc--klnb722fkwmx.code.run/ |
 | Login do operador | https://cc7771--gangstar-cc--klnb722fkwmx.code.run/#/login |
-| Login do admin | https://cc7771--gangstar-cc--klnb722fkwmx.code.run/#/admin |
+| Login do admin | https://cc7771--gangstar-cc--klnb722fkwmx.code.run/#/admin (porta na sidebar: botão ShieldCheck, desktop e mobile) |
 | Gerador Bypass (iframe dentro do painel) | rota `/#/apk-bypass` do painel |
 | Painel Bypass/Builder (Flask) | https://byp8088--gangstar-bypass--klnb722fkwmx.code.run/login |
 | Painel Bypass direto | https://byp8088--gangstar-bypass--klnb722fkwmx.code.run/painel |
