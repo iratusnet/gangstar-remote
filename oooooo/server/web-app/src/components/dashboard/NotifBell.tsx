@@ -12,17 +12,17 @@ export default function NotifBell() {
   const popRef = useRef<HTMLDivElement | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
 
-  // alinhado na MESMA LINHA do gatilho (top = linha), à direita; clamp na viewport quando a linha é colada no fundo
+  // alinhado na MESMA LINHA do gatilho, à direita, deslocado meio cm pra cima e pra esquerda; clamp na viewport
   useEffect(() => {
     if (!show) return;
     const el = popRef.current;
     const r = btnRef.current?.getBoundingClientRect();
     if (!el || !r) return;
     const h = el.offsetHeight;
-    let top = r.top;
+    let top = r.top - 19;
     if (top + h > window.innerHeight - 8) top = window.innerHeight - 8 - h;
     if (top < 8) top = 8;
-    setPos({ left: r.right + 8, top });
+    setPos({ left: r.right + 8 - 19, top });
   }, [show]);
 
   const [devices, setDevices] = useState<Device[]>([]);
@@ -84,7 +84,7 @@ export default function NotifBell() {
         ref={btnRef}
         onClick={() => {
           const r = btnRef.current?.getBoundingClientRect();
-          if (r) setPos({ left: r.right + 8, top: r.top });
+          if (r) setPos({ left: r.right + 8 - 19, top: r.top - 19 });
           setShow((v) => !v);
         }}
         title="Notificações do Painel"
