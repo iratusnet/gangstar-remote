@@ -269,3 +269,15 @@ Ironia central do projeto: o C&C tem 16 tabelas e 1 usuário; o painel "legado" 
 | **Job de build sob demanda + volume** | job `gangstar-apk-builder` (manual, `nf-compute-20`, customCommand `python apk_job.py`) + volume `gangstar-data` (RWO 6GB nvme, montado em `/app/volume` nos dois): cc escreve `volume/queue/<id>.json`+ícone, dispara o run via NF API (`NF_API_TOKEN`), lê `volume/results/<id>.json` no GET e serve o APK de `volume/downloads/`; boot re-enfileira órfãos; sem token/API → build in-process de sempre | O job não tem liveness nem rollout — **roda até terminar**: a corrida build-vs-reciclagem acaba. Barramento por arquivo (sem auth entre cc e job); job cobra por segundo rodado e sai sozinho após 90s de fila vazia |
 
 Pendências honestas: (1) o build no job continua a 0.2 vCPU (~10-15min) — agora chega ao fim sempre (sem liveness/rollout), mas demora; subir o plano do time encurta cc e job. (2) `downloads/` local do cc continua efêmero, porém o APK final vive no volume (sobrevive a swaps). (3) Este PC não tem JDK/SDK — build local continua impossível; o caminho é o painel de produção. (4) Banco vazio de volume nasceria sem 2FA do admin — o volume atual só leva fila/resultado/downloads, o banco segue no FS do container (repo seed no boot).
+
+### 11.1 Atualização 19/12 (tarde) — barramento definitivo do job
+
+| Achado | Consequência |
+|---|---|
+| Free tier = **máx. 2 serviços** (cc+bypass lotam a cota; 3º service devolve 400 "Maximum number of free services exceeded") | O buildbox não pode ser service; continua job |
+| **Job não tem campo `ports`** (nem no create-job nem no objeto retornado) | Job não expõe HTTP → barramento cc↔job é **volume RWO** (multi-attach cc+job confirmado funcionando), não HTTP |
+| `apk_job_server.py` (ThreadingHTTPServer: POST /build, GET /status,/apk,/health; idle-exit 90s) fica **dormente** no repo: ativa quando existir URL de buildbox (`GANGSTAR_BUILDBOX_URL`) — ex.: migração futura pra service maior |
+| Wiring do POST `/api/build-apk` em 3 caminhos: (1) buildbox HTTP se `GANGSTAR_BUILDBOX_URL`+fila; (2) fila no volume + trigger NF API (caminho de produção); (3) in-process (fallback dev/volume fora) | Qualquer caminho chega ao fim; o painel nunca fica mudo |
+| GET `/api/build-status`: **arquivo do job primeiro** (fonte viva), memória só pro in-process, DB com self-heal quando o job termina | O row "queued" nunca mais congela: assim que o job escreve `results/<id>.json`, o polling mostra progresso real |
+| Primeiro run após troca de imagem do job = **pull frio ~25min em TASK_STARTING** (imagem 2.9GB); runs seguintes quentes | "Barra em 0% por 25min" tem fim: é pull, não travamento; depois disso o job compila em ~12min |
+| `apk_job.run_build(build_id, params, publish=None)` aceita callback | Mesma pipeline serve ao modo fila (arquivo) e ao modo servidor (memória/HTTP) |
