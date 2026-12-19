@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  ChevronsLeft,
-  ChevronsRight,
+  PanelLeft,
   LayoutGrid,
   Monitor,
   Smartphone,
@@ -85,22 +84,26 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
 
   return (
     <aside className={`${collapsed ? 'w-14 p-2' : 'w-56 p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0a0a0a] flex flex-col justify-between z-30 overflow-y-auto hide-scrollbar`}>
-      {/* Encolher/expandir a própria sidebar — botão mora nela */}
-      <button
-        type="button"
-        onClick={() => setCollapsed((v) => !v)}
-        title={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
-        className={`w-full flex items-center gap-3 rounded-lg p-2 text-[#8a8a8a] hover:bg-white/5 hover:text-white transition-colors cursor-pointer mb-2 ${collapsed ? 'justify-center' : 'px-3'}`}
-      >
-        {collapsed ? (
-          <ChevronsRight className="w-5 h-5 flex-shrink-0" />
-        ) : (
-          <>
-            <ChevronsLeft className="w-5 h-5 flex-shrink-0" />
-            <span className="truncate text-[13px] font-medium">Encolher</span>
-          </>
+      {/* LogoRow — mesma estrutura da ref: logo à esquerda, controle de recolher quadrado à direita */}
+      <div className={`w-full flex items-center justify-between gap-2 mb-2 ${collapsed ? 'justify-center' : 'px-1'}`}>
+        {!collapsed && (
+          <img
+            src="/gangastar-logo.svg"
+            alt="Gangstar"
+            className="w-7 h-7 flex-shrink-0 select-none"
+            draggable={false}
+          />
         )}
-      </button>
+        <button
+          type="button"
+          onClick={() => setCollapsed((v) => !v)}
+          title={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
+          aria-label={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
+          className="w-9 h-9 rounded-lg flex items-center justify-center text-[#8a8a8a] hover:bg-white/5 hover:text-white transition-colors cursor-pointer flex-shrink-0"
+        >
+          <PanelLeft className="w-5 h-5" />
+        </button>
+      </div>
 
       {/* Lista plana — mesmo padrão do nav do admin: linha ícone + label, ativo = fundo preenchido */}
       <div className="flex flex-col gap-1 w-full">
