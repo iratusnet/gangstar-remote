@@ -80,7 +80,13 @@ def run_optimize_db() -> None:
 # ---------- helpers exclusivos do modo northflank ----------
 
 def pids_running_main_py() -> list:
-    """PIDs de processos python com main.py no cmdline, via /proc (sem psutil)."""
+    """PIDs do processo main.py via /proc (sem psutil).
+
+    Casa argv de verdade: argv[0] começa com 'python' E argv[1] == 'main.py'.
+    Sem isso, o cmdline do supervisor (sh -c "python watchdog.py & while true;
+    do python main.py; ...") também contém as duas strings — e o SIGTERM
+    matava o PID 1, derrubando o container em 2s (bug visto em 19/12).
+    """
     me = os.getpid()
     pids = []
     for entry in os.listdir("/proc"):
@@ -91,10 +97,10 @@ def pids_running_main_py() -> list:
             continue
         try:
             with open(f"/proc/{entry}/cmdline", "rb") as fh:
-                cmd = fh.read().decode("utf-8", "replace")
+                argv = [a for a in fh.read().decode("utf-8", "replace").split("\x00") if a]
         except Exception:
             continue
-        if "main.py" in cmd and "python" in cmd:
+        if len(argv) >= 2 and argv[0].split("/")[-1].startswith("python") and argv[1] == "main.py":
             pids.append(pid)
     return pids
 
