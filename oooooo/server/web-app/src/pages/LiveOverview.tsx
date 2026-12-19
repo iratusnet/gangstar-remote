@@ -395,12 +395,12 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-slate-100 flex font-sans antialiased selection:bg-cyan-500 selection:text-black relative z-10 overflow-x-hidden">
+    <div className="h-screen w-screen overflow-hidden bg-transparent text-slate-100 flex font-sans antialiased selection:bg-cyan-500 selection:text-black relative z-10">
       {/* Sidebar Lateral Padrão do Painel */}
       <DashboardSidebar onLogout={onLogout} isMobile={isMobile} />
 
       {/* ÁREA PRINCIPAL DA PÁGINA */}
-      <div className={`flex-1 flex flex-col min-w-0 overflow-y-auto bg-transparent relative z-10 ${isMobile ? 'pb-16' : ''}`}>
+      <div className={`flex-1 flex flex-col h-full min-w-0 overflow-hidden bg-transparent relative z-10 ${isMobile ? 'pb-16' : ''}`}>
         {/* Header Superior com Botão de Voltar ao Dashboard */}
         <PanelTopBar
           online={onlineCount}
@@ -415,7 +415,7 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
         />
 
         {/* Grid dos Cards dos Aparelhos em Tempo Real */}
-        <main className="flex-1 p-6 bg-transparent">
+        <main className="flex-1 p-6 bg-transparent overflow-auto">
           {/* Identidade da página — a navbar compartilhada é a mesma do painel */}
           <div className="flex items-center gap-3 mb-4">
             <button
