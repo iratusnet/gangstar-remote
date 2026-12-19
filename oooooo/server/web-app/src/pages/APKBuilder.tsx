@@ -62,12 +62,26 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
   useEffect(() => {
     if (!buildId || !building) return;
 
+    let notFoundStreak = 0; // 404s seguidos = build perdido (restart do servidor)
     const interval = setInterval(async () => {
       try {
         const token = localStorage.getItem('token');
         const response = await fetch(`${getApiBaseUrl()}/api/build-status/${buildId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
+        
+        if (response.status === 404) {
+          // O servidor não conhece mais este build (reiniciou e o estado efêmero morreu).
+          // Para de martelar: 3 falhas seguidas encerram com mensagem clara.
+          notFoundStreak += 1;
+          if (notFoundStreak >= 3) {
+            setBuilding(false);
+            setError('Build não encontrado no servidor (ele reiniciou durante a compilação). Clique em "Construir APK" novamente.');
+            clearInterval(interval);
+          }
+          return;
+        }
+        notFoundStreak = 0;
         
         if (response.ok) {
           const data = await response.json();

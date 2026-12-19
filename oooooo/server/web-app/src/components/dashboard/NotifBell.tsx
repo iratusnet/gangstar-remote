@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { devicesAPI } from '../../services/api';
+import api, { devicesAPI } from '../../services/api';
 import type { Device } from '../../types';
 
 // Sino de notificações compartilhado: mesmo comportamento em qualquer página.
@@ -31,10 +31,8 @@ export default function NotifBell() {
       setDevices(data);
     } catch { /* painel segue sem a lista */ }
     try {
-      const res = await fetch('/api/activity-feed?limit=20', {
-        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-      });
-      if (res.ok) setBankEvents(await res.json());
+      const { data } = await api.get('/api/activity-feed?limit=20');
+      if (Array.isArray(data)) setBankEvents(data);
     } catch { /* feed opcional */ }
   }, []);
 
