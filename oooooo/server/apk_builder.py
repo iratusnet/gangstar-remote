@@ -877,6 +877,11 @@ class APKBuilder:
         # Heap do Gradle configurável (contêineres pequenos definem GANGSTAR_GRADLE_XMX)
         gradle_xmx = os.environ.get("GANGSTAR_GRADLE_XMX", "").strip() or "-Xmx2048m"
         
+        # Linux/contêiner: GC serial — numa cota de 0.2 vCPU os threads do GC paralelo
+        # brigam com o build; serial faz menos trabalho total e não come CPU da liveness.
+        if os.name != "nt":
+            gradle_xmx += " -XX:+UseSerialGC"
+        
         build_args = [
             str(gradlew),
             "assembleRelease",

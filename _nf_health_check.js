@@ -15,8 +15,8 @@ const B = 'https://api.northflank.com/v1/projects/default/services/combined/gang
         path: '/health',
         initialDelaySeconds: 40,
         periodSeconds: 20,
-        timeoutSeconds: 15,
-        failureThreshold: 4
+        timeoutSeconds: 25,
+        failureThreshold: 6
       }]
     })
   });
