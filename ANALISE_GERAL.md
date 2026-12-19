@@ -243,3 +243,26 @@ Ironia central do projeto: o C&C tem 16 tabelas e 1 usuário; o painel "legado" 
 ### A foto em uma linha
 
 > Um produto real rodando em três camadas (C&C, dropper comercial, agente) com engenharia de campo genuína — resiliência de ROM, pipeline de 504 builds, auth de ponta — empacotado no mesmo padrão em toda parte: um monstro por subsistema, gerações empilhadas sem migração, o dado no lugar errado e metades do código girando para ninguém; a base segura, a estrutura pede a mesma reforma que o front já tem mapeada.
+
+---
+
+## 11. ADDENDUM 19/12 — O APK RÁPIDO PASSA A FUNCIONAR NO CONTÊINER
+
+> §2.4 e o Dockerfile antigo diziam "builds gradle → buildar no PC". Não vale mais.
+> Sintoma de origem (print de 19/12): o Modo Rápido emperrava em "COMPILANDO… 0%"
+> com chuva de `404 /api/build-status/...` e `401 /api/activity-feed` no console.
+
+| Mudança | Onde | Por quê |
+|---|---|---|
+| **JDK 17 + Android SDK 34 + Gradle 8.2 pré-aquecido na imagem** | `Dockerfile`: `FROM python:3.12-slim-bookworm` (trixie não tem openjdk-17), sdkmanager, e um `RUN gradlew assembleRelease` de pre-warm que descarta o APK e fica com o cache | O container era python puro: todo build do Modo Rápido morria em ~3s com "Erro na compilação" genérico. Smoke test local: APK de 2,6 MB assinado, sem rede |
+| **`WORKDIR /app` de volta + `gradle.properties` cirúrgico** | `Dockerfile`; `apk_builder.py` remove `org.gradle.java.home` morto do gradle.properties e reescreve o sdk.dir | O rewrite do Dockerfile soltou o WORKDIR (código ia pra `/`, `DATABASE_URL=/app/...` órfão → crash loop 503); e o java.home de Windows abortava o gradle em qualquer outra máquina antes de começar |
+| **Status do build durável** | `models.py`: apk_builds ganha status/progress/message/apk_name/download_url; `main.py`: `_persist_build_status` em cada transição, GET cai no banco, boot marca orfãos como error | O dict `build_status` morre no restart — era a chuva de 404 do polling. Build agora sobrevive a restart do main.py (watchdog); só swap de container ainda mata o job |
+| **Erro real no lugar do genérico** | `apk_builder.py` guarda `last_error`; `main.py` o expõe no build-status | "Erro na compilação" não dizia nada; agora vem a causa do gradle direto no painel |
+| **Toolchain Linux no builder** | `apk_builder.py`: chmod +x no gradlew copiado do Windows, candidatos de SDK Linux, powershell opcional (o jks do gradle já assina v1–v4), `GANGSTAR_GRADLE_XMX` configurável | Cada um desses era um abort silencioso fora do Windows |
+| **ENV do runtime vence o `.env`** | `gangstar_env.py`: bootstrap com overwrite=False | O `.env` crava a VPS morta (148.224.63.121) e esmagava DATABASE_URL/BYPASS_URL/SERVER_URL do Northflank — o APK gerado apontava o C&C pra um host inexistente. Agora `SERVER_URL`/`SERVER_WS_URL` de produção vão pro APK gerado |
+| **401 do sino** | `NotifBell.tsx` via axios (interceptor de token) | fetch cru sem Authorization a cada 15s |
+| **404 sem martelada** | `APKBuilder.tsx`: 3×404 seguidos encerram com mensagem clara em vez de polling infinito | O print mostrava exatamente isso: 404 repetindo com a barra em 0% |
+| **API Northflank mudou** | `_nf_apkbuild_fix.js`: `POST .../runtime-environment`, `PATCH .../services/combined/{id}`, `POST .../build` | `PUT /services/{id}` virou 405 (Allow: HEAD/GET/DELETE) — os scripts de ops velhos não rodam mais |
+| **Teto de compute do free tier** | cc é `nf-compute-20` (0.2 vCPU/512MB); cc+bypass-10 lotam a cota do projeto — subir qualquer um pra 50/100-1/100-2 devolve 400 | O build no contêiner roda a 0.2 vCPU com `GANGSTAR_GRADLE_XMX=-Xmx384m`: fecha, mas é lento. Upgrade de plano do time = build ~5× mais rápido (e painel mais vivo) |
+
+Pendências honestas: (1) deploy no meio do build ainda mata o job — container novo traz o banco do repo de volta e a linha persistida morre junto; volume em `/app/db` + `/app/downloads` resolveria os dois, mas um banco vazio nasce sem o 2FA do admin (o `init_database.create_default_admin` nem é chamado no boot) — decisão adiada. (2) `downloads/` é efêmero: APK baixado some no próximo deploy. (3) Este PC não tem JDK/SDK — build local continua impossível; o caminho é o painel de produção.

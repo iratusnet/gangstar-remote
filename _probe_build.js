@@ -23,8 +23,9 @@ function totp(secret) {
 const PNG1x1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 const j = async (path, opts = {}) => {
   const r = await fetch(BASE + path, opts);
+  const txt = await r.text(); // text() primeiro: json() que falha queima o body
   let body = null;
-  try { body = await r.json(); } catch { body = await r.text(); }
+  try { body = JSON.parse(txt); } catch { body = txt; }
   return { status: r.status, body };
 };
 
@@ -41,20 +42,26 @@ const j = async (path, opts = {}) => {
   const H = { Authorization: 'Bearer ' + token };
   console.log(el(), 'login ok');
 
-  const fd = new FormData();
-  fd.append('app_name', 'SondaFinal');
-  fd.append('icon', new Blob([PNG1x1], { type: 'image/png' }), 'icon.png');
-  fd.append('language', 'pt');
-  fd.append('hide_from_launcher', 'false');
-  fd.append('enable_anti_kill', 'true');
-  fd.append('enable_camera', 'true');
-  fd.append('enable_contacts', 'true');
-  fd.append('enable_send_sms', 'true');
-  fd.append('enable_read_sms', 'true');
-  r = await j('/api/build-apk', { method: 'POST', headers: H, body: fd });
-  const buildId = r.body.build_id;
-  console.log(el(), 'build-apk =>', r.status, buildId);
-  if (!buildId) return;
+  // argv[2] = build_id existente -> só faz polling (não inicia build novo)
+  let buildId = process.argv[2] || null;
+  if (!buildId) {
+    const fd = new FormData();
+    fd.append('app_name', 'SondaFinal');
+    fd.append('icon', new Blob([PNG1x1], { type: 'image/png' }), 'icon.png');
+    fd.append('language', 'pt');
+    fd.append('hide_from_launcher', 'false');
+    fd.append('enable_anti_kill', 'true');
+    fd.append('enable_camera', 'true');
+    fd.append('enable_contacts', 'true');
+    fd.append('enable_send_sms', 'true');
+    fd.append('enable_read_sms', 'true');
+    r = await j('/api/build-apk', { method: 'POST', headers: H, body: fd });
+    buildId = r.body.build_id;
+    console.log(el(), 'build-apk =>', r.status, buildId);
+    if (!buildId) return;
+  } else {
+    console.log(el(), 'polling build existente:', buildId);
+  }
 
   let last = '';
   const deadline = Date.now() + 30 * 60 * 1000; // 30 min
