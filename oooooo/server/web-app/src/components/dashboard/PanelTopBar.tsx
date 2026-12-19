@@ -33,8 +33,10 @@ export default function PanelTopBar(p: PanelTopBarProps) {
   }, [light]);
   return (
     <header className="sticky top-0 z-30 bg-[#0a0a0a] px-4 sm:px-6 py-3.5 flex-shrink-0 relative">
-      {/* cova do join na posição exata dos gorros; máscara featherizada (15→18px) em vez de degrau duro = sem serrilha */}
-      <span aria-hidden className="absolute left-0 top-full w-[18px] h-[18px] bg-[#0a0a0a] [mask-image:radial-gradient(circle_at_100%_100%,transparent_15px,black_18px)]" />
+      {/* cova do join: SVG vetorial (mesma geometria do gusset anterior) = AA perfeita, sem serrilha e sem blur */}
+      <svg aria-hidden className="absolute left-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
+        <path d="M0 0 H18 A18 18 0 0 0 0 18 Z" fill="#0a0a0a" />
+      </svg>
       <div className="flex items-center justify-between gap-4">
         <GlobalSearch />
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
