@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   PanelLeft,
@@ -38,6 +38,8 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }, [collapsed]);
 
   const [accountOpen, setAccountOpen] = useState(false);
+  const accountRowRef = useRef<HTMLDivElement | null>(null);
+  const [accountPos, setAccountPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
 
   const navItems: { id: string; icon: any; label: string; path: string | null; disabled: boolean; hint?: string }[] = [
     { id: 'overview', icon: LayoutGrid, label: t('sidebar.overview'), path: '/overview', disabled: false },
@@ -217,7 +219,12 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           {/* Conta do operador + sino de notificações na mesma linha, em frente ao usuário */}
           <div className="relative flex items-center gap-1.5 w-full">
           <div
-            onClick={() => setAccountOpen((v) => !v)}
+            ref={accountRowRef}
+            onClick={(e) => {
+              const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+              setAccountPos({ left: r.right + 8, top: r.top });
+              setAccountOpen((v) => !v);
+            }}
             title={`Perfil do Usuário: ${username}`}
             className={`flex-1 min-w-0 flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-left cursor-pointer transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
           >
@@ -231,7 +238,10 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           {accountOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setAccountOpen(false)} />
-              <div className="absolute bottom-full left-0 mb-2 w-60 rounded-xl bg-[#1a1a1a] border border-white/10 shadow-2xl z-50 p-1.5">
+              <div
+                className="fixed w-60 rounded-xl bg-[#1a1a1a] border border-white/10 shadow-2xl z-50 p-1.5"
+                style={{ left: accountPos.left, top: accountPos.top }}
+              >
                 <div className="flex items-center gap-3 px-3 py-2">
                   <div className="w-8 h-8 rounded-lg bg-[#2e2e2e] flex items-center justify-center flex-shrink-0">
                     <User className="w-4 h-4 text-[#e1e1e1]" />
