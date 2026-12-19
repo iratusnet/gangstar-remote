@@ -10,7 +10,6 @@ import {
   Zap,
   User,
 } from 'lucide-react';
-import { SidebarRobotKick } from '../RobotAssistant';
 import { useTranslation } from '../../utils/i18n';
 
 interface DashboardSidebarProps {
@@ -122,9 +121,6 @@ export default function DashboardSidebar({ onLogout, isMobile }: DashboardSideba
             );
           })}
         </div>
-
-        {/* 🥋 ANIMAÇÃO DO ROBÔ KICK NA BARRA LATERAL (APENAS O ROBÔ E AS LOGOS) */}
-        <SidebarRobotKick />
       </div>
 
       {/* Ferramentas Secundárias Limpas (APK Studio, APK Builder, APK Bypass, Sair) */}
