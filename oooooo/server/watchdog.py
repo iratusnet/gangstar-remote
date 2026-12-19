@@ -22,6 +22,8 @@ Env:  WATCHDOG_MODE=windows|northflank (auto por sys.platform)
       WATCHDOG_INTERVAL (s, default 15)
       WATCHDOG_HEALTH_URL (default http://127.0.0.1:7771/health)
       WATCHDOG_COMPACT_LOOPS (default 5760 = 24h a 15s)
+      WATCHDOG_GRACE_LOOPS (default 8 = 2min no boot: uvicorn demora a subir e
+                          health early mataria o main.py no meio do import)
       WATCHDOG_HEARTBEAT_LOOPS (default 960 = 4h; 0 desliga)
 """
 
@@ -39,6 +41,7 @@ MODE = os.getenv("WATCHDOG_MODE") or ("northflank" if sys.platform.startswith("l
 INTERVAL = int(os.getenv("WATCHDOG_INTERVAL", "15"))
 HEALTH_URL = os.getenv("WATCHDOG_HEALTH_URL", "http://127.0.0.1:7771/health")
 COMPACT_EVERY = int(os.getenv("WATCHDOG_COMPACT_LOOPS", "5760"))
+GRACE_LOOPS = int(os.getenv("WATCHDOG_GRACE_LOOPS", "8"))
 HEARTBEAT_EVERY = int(os.getenv("WATCHDOG_HEARTBEAT_LOOPS", "960"))
 SERVER_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -159,6 +162,11 @@ def windows_loop(counter: int) -> None:
 
 
 def northflank_loop(counter: int) -> None:
+    if counter <= GRACE_LOOPS:
+        # boot do container: uvicorn leva ~30-40s em 0.2 CPU; health early = falso positivo
+        if counter == GRACE_LOOPS:
+            log.info("grace period encerrado — vigiando o C&C a cada %ss", INTERVAL)
+        return
     if not is_server_healthy():
         # HTTP falhou com a porta aberta = app travado; porta fechada = morto
         # (nesse ultimo caso o container inteiro cai e a plataforma religa).
