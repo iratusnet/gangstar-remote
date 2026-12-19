@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Eye, EyeOff, RefreshCw, User, Smartphone, Activity, Sun, Moon } from 'lucide-react';
+import { Eye, EyeOff, RefreshCw, User, Smartphone, Activity, Sun, Moon, ChevronUp, ChevronDown } from 'lucide-react';
 import LanguageSelector from '../LanguageSelector';
 import NotifBell from './NotifBell';
 import { useTranslation } from '../../utils/i18n';
@@ -26,15 +26,33 @@ interface PanelTopBarProps {
 export default function PanelTopBar(p: PanelTopBarProps) {
   const { t } = useTranslation();
   const [light, setLight] = useState(() => localStorage.getItem('gangstar_theme') === 'light');
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('gangstar_topbar_collapsed') === '1');
+
+  useEffect(() => {
+    localStorage.setItem('gangstar_topbar_collapsed', collapsed ? '1' : '0');
+  }, [collapsed]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('theme-invert', light);
     localStorage.setItem('gangstar_theme', light ? 'light' : 'dark');
   }, [light]);
   return (
-    <header className="sticky top-0 z-30 bg-[#030919]/70 px-4 sm:px-6 py-3.5 flex-shrink-0 backdrop-blur-2xl relative">
+    <header className={`sticky top-0 z-30 bg-[#030919]/70 px-4 sm:px-6 flex-shrink-0 backdrop-blur-2xl relative ${collapsed ? 'py-1' : 'py-3.5'}`}>
       {/* ombro curvo no join: cova côncava virada pra dentro — arco cava o canto em vez de empurrar Bunda pra fora */}
       <span aria-hidden className="absolute left-0 top-full w-[18px] h-[18px] bg-[#030919]/70 backdrop-blur-2xl [mask-image:radial-gradient(circle_at_100%_100%,transparent_17px,black_18px)]" />
+      {collapsed ? (
+        <div className="flex items-center justify-center">
+          <button
+            type="button"
+            onClick={() => setCollapsed(false)}
+            title="Expandir navbar"
+            className="flex items-center gap-1.5 px-3 py-0.5 rounded-lg border border-cyan-500/20 text-[10px] font-mono font-bold text-slate-400 hover:text-cyan-300 hover:border-cyan-400/40 transition-all cursor-pointer"
+          >
+            <ChevronDown className="w-3.5 h-3.5" />
+            EXPANDIR NAVBAR
+          </button>
+        </div>
+      ) : (
       <div className="flex items-center justify-end gap-4">
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <div className="flex items-center gap-2 text-xs font-mono">
@@ -123,9 +141,19 @@ export default function PanelTopBar(p: PanelTopBarProps) {
             </button>
           )}
 
+          <button
+            type="button"
+            onClick={() => setCollapsed(true)}
+            title="Encolher navbar"
+            className="p-2 rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all cursor-pointer"
+          >
+            <ChevronUp className="w-4 h-4" />
+          </button>
+
           <NotifBell />
         </div>
       </div>
+      )}
     </header>
   );
 }
