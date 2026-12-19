@@ -6,6 +6,7 @@ import {
   Activity, Server, Eye, ShieldCheck
 } from 'lucide-react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
+import PanelTopBar from '../components/dashboard/PanelTopBar';
 import { devicesAPI, winBuilderAPI } from '../services/api';
 import type { Device } from '../types';
 
@@ -29,6 +30,7 @@ export default function WinBuilder({ onLogout }: WinBuilderProps) {
   const [buildResult, setBuildResult] = useState<{ success: boolean; url?: string; message?: string } | null>(null);
 
   const [devices, setDevices] = useState<Device[]>([]);
+  const [hideIps, setHideIps] = useState<boolean>(() => localStorage.getItem('hide_ips') !== 'false');
   const [loadingDevices, setLoadingDevices] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const [cmdInput, setCmdInput] = useState('');
@@ -144,7 +146,19 @@ export default function WinBuilder({ onLogout }: WinBuilderProps) {
       <DashboardSidebar onLogout={onLogout} />
 
       {/* Conteúdo Principal com tema Azul Elétrico & Sapphire Neon */}
-      <div className="flex-1 flex flex-col h-full overflow-y-auto bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#071330] via-[#030919] to-[#02050e] p-6 space-y-6">
+      <div className="flex-1 flex flex-col h-full overflow-hidden bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#071330] via-[#030919] to-[#02050e]">
+        <PanelTopBar
+          online={devices.filter((d) => d.is_online).length}
+          offline={devices.filter((d) => !d.is_online).length}
+          onRefresh={fetchDevices}
+          hideIps={hideIps}
+          onToggleIps={() => {
+            const next = !hideIps;
+            setHideIps(next);
+            localStorage.setItem('hide_ips', String(next));
+          }}
+        />
+        <main className="flex-1 overflow-auto p-6 space-y-6">
         
         {/* Header Ultra-Moderno Azul Elétrico */}
         <div className="bg-[#081535]/80 backdrop-blur-xl border border-blue-500/30 rounded-2xl p-5 shadow-[0_4px_30px_rgba(14,165,233,0.15)] flex flex-col md:flex-row items-center justify-between gap-4 relative overflow-hidden">
@@ -588,6 +602,8 @@ export default function WinBuilder({ onLogout }: WinBuilderProps) {
           </div>
 
         </div>
+
+      </main>
 
       </div>
     </div>
