@@ -24,7 +24,7 @@ const BASE = 'https://cc7771--gangstar-cc--klnb722fkwmx.code.run';
     r = await fetch(BASE + '/api/auth/verify-2fa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ two_factor_token: r.two_factor_token, code: totp('JASLBBTVEVZYPZLGI2MIQJVQ7QKX3FBW') }) }).then(x => x.json());
   }
   const H = { Authorization: 'Bearer ' + r.access_token };
-  for (const id of ['E464E76F', '49D36AF0', 'AF727285', '465D790D', '4C69854F', 'BC4FCC66', '9CA07E4F']) {
+  for (const id of ['5C672463', 'C13C7C83', '51F1B75C', 'E464E76F']) {
     const s = await fetch(BASE + '/api/build-status/' + id, { headers: H });
     const t = await s.text();
     console.log(id, '=>', s.status, t.slice(0, 130));

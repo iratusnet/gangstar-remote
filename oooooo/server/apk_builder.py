@@ -891,6 +891,12 @@ class APKBuilder:
             "--stacktrace"
         ]
 
+        # GANGSTAR_NO_MINIFY=1 desliga o R8 (contêineres pequenos: o pico de CPU+heap
+        # do R8 derrubava a liveness no meio do build). VPS/PC não definem -> R8 ligado.
+        if os.environ.get("GANGSTAR_NO_MINIFY", "").strip() in ("1", "true", "True"):
+            build_args.insert(2, "-PgangstarNoMinify=true")
+            print("[BUILD] GANGSTAR_NO_MINIFY ativo — R8 desligado (APK maior, build mais leve)")
+
         # Linux: roda o gradle com nice alto — dentro da cota de CPU do contêiner,
         # o uvicorn continua vencendo a disputa e o /health da liveness probe
         # (timeout 8s) responde no lugar de virar restart de container a cada build.

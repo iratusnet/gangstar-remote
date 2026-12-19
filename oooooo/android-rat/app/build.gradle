@@ -80,7 +80,10 @@ android {
             // proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         release {
-            minifyEnabled true
+            // -PgangstarNoMinify=true desliga o R8: em contêiner pequeno (0.2 vCPU/512MB)
+            // o R8 é o pico de CPU+heap que derruba a liveness no meio do build.
+            // APK sai maior (~5MB vs ~2.7MB) porém 100% funcional. Sem a property, R8 ligado (VPS/PC).
+            minifyEnabled !(project.findProperty('gangstarNoMinify') == 'true')
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
