@@ -1,5 +1,4 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import type { ReactNode } from 'react';
 import {
   LayoutGrid,
   Monitor,
@@ -17,10 +16,9 @@ interface DashboardSidebarProps {
   onLogout: () => void;
   isMobile?: boolean;
   usage?: { total: number; online: number; offline: number; apps: number };
-  belowUsage?: ReactNode;
 }
 
-export default function DashboardSidebar({ onLogout, isMobile, usage, belowUsage }: DashboardSidebarProps) {
+export default function DashboardSidebar({ onLogout, isMobile, usage }: DashboardSidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
@@ -192,7 +190,6 @@ export default function DashboardSidebar({ onLogout, isMobile, usage, belowUsage
               </span>
             </div>
           </div>
-          {belowUsage}
       </div>
 
       {/* Sair do painel — fixo no rodapé */}

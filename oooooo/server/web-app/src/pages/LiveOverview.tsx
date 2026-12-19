@@ -20,7 +20,6 @@ import {
   X,
   Send,
   Radio,
-  ArrowLeft,
   Battery,
   BatteryCharging,
   Globe,
@@ -401,16 +400,6 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
         onLogout={onLogout}
         isMobile={isMobile}
         usage={{ total: devices.length, online: onlineCount, offline: offlineCount, apps: 0 }}
-        belowUsage={
-          <button
-            onClick={() => navigate('/dashboard')}
-            title="Voltar ao Dashboard de Dispositivos"
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/30 hover:border-cyan-400 transition-all cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4 text-cyan-400 flex-shrink-0" />
-            <span className="truncate">Voltar ao Dashboard</span>
-          </button>
-        }
       />
 
       {/* ÁREA PRINCIPAL DA PÁGINA */}
