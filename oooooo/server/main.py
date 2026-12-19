@@ -146,7 +146,109 @@ def _trigger_apk_job() -> bool:
         return ok
     except Exception as e:
         logger.warning(f"[BUILD-JOB] trigger falhou: {e}")
-        return False  # Apenas warnings e erros
+        return False
+
+
+def _buildbox_url() -> str:
+    """URL pública do job HTTP (gangstar-apk-builder, porta bld7771)."""
+    return os.environ.get("GANGSTAR_BUILDBOX_URL", "").strip()
+
+
+def _buildbox_watch(build_id: str, params: dict, icon_data: bytes = None) -> None:
+    """Fala com o buildbox (job HTTP): espera o servidor subir, entrega o pedido,
+    espelha o progresso no painel e baixa o APK quando terminar."""
+    import base64 as _b64
+    import requests as _rq
+    url = _buildbox_url()
+    if not url:
+        return
+    payload = dict(params)
+    if icon_data:
+        payload["icon_b64"] = _b64.b64encode(icon_data).decode("ascii")
+
+    # 1) espera o servidor subir (run novo leva ~1-3min; cold pull mais)
+    ok = False
+    for _ in range(60):  # até ~5min
+        try:
+            r = _rq.post(f"{url}/build", json=payload, timeout=15)
+            if r.status_code in (200, 201, 202):
+                ok = True
+                break
+        except Exception:
+            pass
+        time.sleep(5)
+    if not ok:
+        msg = "Buildbox não respondeu ao pedido"
+        build_status[build_id] = {"status": "error", "progress": 0, "message": msg}
+        _persist_build_status(build_id, status="error", progress=0, message=msg)
+        return
+
+    # 2) espelha progresso enquanto compila
+    deadline = time.time() + 30 * 60
+    final = None
+    while time.time() < deadline:
+        time.sleep(5)
+        try:
+            r = _rq.get(f"{url}/status/{build_id}", timeout=6)
+            if r.status_code != 200:
+                continue
+            st = r.json()
+        except Exception:
+            continue
+        status = st.get("status", "building")
+        build_status[build_id] = {"status": status, "progress": st.get("progress", 5), "message": st.get("message", "")}
+        if status in ("done", "error"):
+            final = st
+            break
+    if final is None:
+        _persist_build_status(build_id, status="error", progress=0, message="Buildbox parou de responder (timeout)")
+        return
+
+    # 3) APK final -> downloads locais + volume (persistência entre swaps)
+    apk_name = final.get("apk_name")
+    if final.get("status") == "done" and apk_name:
+        try:
+            r = _rq.get(f"{url}/apk/{apk_name}", timeout=60)
+            r.raise_for_status()
+            server_dir = os.path.dirname(os.path.abspath(__file__))
+            for d in (os.path.join(server_dir, "downloads"), str(JOB_DOWNLOADS_DIR)):
+                try:
+                    os.makedirs(d, exist_ok=True)
+                    with open(os.path.join(d, apk_name), "wb") as f:
+                        f.write(r.content)
+                except Exception:
+                    pass
+        except Exception as e:
+            logger.warning(f"[BUILD-JOB] download do APK falhou: {e}")
+            final = {**final, "status": "error", "message": f"APK não chegou do buildbox: {e}"}
+    build_status[build_id] = {
+        "status": final.get("status", "done"),
+        "progress": final.get("progress", 100),
+        "message": final.get("message", ""),
+    }
+    _persist_build_status(
+        build_id,
+        status="done" if final.get("status") == "done" else "error",
+        progress=final.get("progress", 100),
+        message=final.get("message", ""),
+        apk_name=final.get("apk_name"),
+        download_url=final.get("download_url"),
+    )
+
+
+def _buildbox_resume(build_id: str) -> None:
+    """Re-enfileira build órfão depois de restart/redeploy (pedido mora no volume)."""
+    qf = JOB_QUEUE_DIR / f"{build_id}.json"
+    if not qf.exists():
+        return
+    try:
+        params = json.loads(qf.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    icon_path = JOB_QUEUE_DIR / f"icon_{build_id}.png"
+    icon_data = icon_path.read_bytes() if icon_path.exists() else None
+    _trigger_apk_job()
+    threading.Thread(target=_buildbox_watch, args=(build_id, params, icon_data), daemon=True).start()  # Apenas warnings e erros
 
 
 def _android_rat_root() -> str:
@@ -318,6 +420,7 @@ try:
                     continue  # resultado do job já existe — GET prioriza o arquivo
                 elif qf.exists():
                     requeue += 1
+                    _buildbox_resume(bid)
                 else:
                     lost += 1
                     conn.execute(text(
@@ -325,7 +428,6 @@ try:
                     ), {"b": bid})
             if requeue:
                 print(f"♻️ {requeue} build(s) re-enfileirados para o job após restart")
-                _trigger_apk_job()
             if lost:
                 print(f"♻️ {lost} build(s) órfão(s) marcados como error (fila ausente)")
         except Exception as e:
@@ -6290,10 +6392,14 @@ async def build_custom_apk(
             "server_ws_url": gangstar_env.public_ws_url(f"build_id={build_id}"),
         }
         queued = _write_build_queue_file(build_id, queue_params, icon_data)
-        triggered = queued and _trigger_apk_job()
+        buildbox = _buildbox_url()
 
-        if triggered:
+        if buildbox and queued:
+            # Job HTTP (buildbox): liga o run e espelha progresso/APK num thread.
+            # Sem liveness nem rollout do lado do job — o build chega ao fim.
+            _trigger_apk_job()
             _persist_build_status(build_id, status="queued", progress=5, message="Na fila do job de build...")
+            threading.Thread(target=_buildbox_watch, args=(build_id, queue_params, icon_data), daemon=True).start()
         else:
             # Fallback in-process — comportamento de sempre (dev local / NF API fora)
             build_status[build_id] = {

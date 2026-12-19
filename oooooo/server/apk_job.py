@@ -51,8 +51,9 @@ def write_result(build_id: str, **kw) -> None:
     os.replace(tmp, path)
 
 
-def _start_ticker(build_id: str, stop: threading.Event) -> None:
+def _start_ticker(build_id: str, stop: threading.Event, emit=None) -> None:
     """Mesma ideia do ticker do main.py: barra 30->88% suave enquanto o gradle roda."""
+    emit = emit or write_result
     messages = [
         (35, "Processando manifestos e empacotando assets..."),
         (45, "Compilando recursos Android e bytecode DEX..."),
@@ -72,9 +73,9 @@ def _start_ticker(build_id: str, stop: threading.Event) -> None:
                 break
             pct += 2
             if idx < len(messages) and pct >= messages[idx][0]:
-                write_result(build_id, message=messages[idx][1])
+                emit(build_id, message=messages[idx][1])
                 idx = min(idx + 1, len(messages) - 1)
-            write_result(build_id, progress=min(pct, 88))
+            emit(build_id, progress=min(pct, 88))
 
     t = threading.Thread(target=run, daemon=True)
     t.start()
@@ -89,10 +90,13 @@ def _android_rat_root() -> str:
     return os.path.join(here, "android-rat")
 
 
-def run_build(build_id: str, params: dict) -> None:
+def run_build(build_id: str, params: dict, publish=None) -> None:
+    """Compila o APK e publica o resultado. `publish` default = arquivo no volume;
+    o modo servidor (apk_job_server) passa um callback em memória."""
+    emit = publish or write_result
     from apk_builder import APKBuilder
 
-    write_result(build_id, status="building", progress=10, message="Iniciando build no job...")
+    emit(build_id, status="building", progress=10, message="Iniciando build no job...")
 
     temp_dir = tempfile.mkdtemp()
     icon_src = QUEUE / f"icon_{build_id}.png"
@@ -101,14 +105,14 @@ def run_build(build_id: str, params: dict) -> None:
         icon_path = os.path.join(temp_dir, "icon.png")
         shutil.copyfile(icon_src, icon_path)
 
-    write_result(build_id, progress=20, message="Preparando projeto...")
+    emit(build_id, progress=20, message="Preparando projeto...")
 
     safe_name = re.sub(r"[^a-zA-Z0-9_-]", "_", (params.get("app_name") or "app").strip()) or "app"
     builder = APKBuilder(_android_rat_root(), params.get("server_ws_url") or "wss://localhost/ws")
     output_apk = os.path.join(temp_dir, f"{safe_name}.apk")
 
     stop = threading.Event()
-    _start_ticker(build_id, stop)
+    _start_ticker(build_id, stop, emit)
     try:
         success = builder.build_custom_apk(
             app_name=params.get("app_name") or "app",
@@ -127,8 +131,8 @@ def run_build(build_id: str, params: dict) -> None:
         stop.set()
 
     if not success:
-        write_result(build_id, status="error", progress=0,
-                     message=getattr(builder, "last_error", "") or "Erro na compilação")
+        emit(build_id, status="error", progress=0,
+             message=getattr(builder, "last_error", "") or "Erro na compilação")
         return
 
     DOWNLOADS.mkdir(parents=True, exist_ok=True)
@@ -137,9 +141,9 @@ def run_build(build_id: str, params: dict) -> None:
     shutil.copyfile(output_apk, final_apk)
     shutil.rmtree(temp_dir, ignore_errors=True)
 
-    write_result(build_id, status="done", progress=100, message="Concluído!",
-                 apk_name=apk_filename,
-                 download_url=f"/api/download-apk/{apk_filename}")
+    emit(build_id, status="done", progress=100, message="Concluído!",
+         apk_name=apk_filename,
+         download_url=f"/api/download-apk/{apk_filename}")
 
 
 def main() -> None:
