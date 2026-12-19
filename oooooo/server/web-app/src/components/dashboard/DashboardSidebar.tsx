@@ -83,7 +83,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }
 
   return (
-    <aside className={`${collapsed ? 'w-14 p-2' : 'w-56 p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0a0a0a] flex flex-col justify-between z-30 overflow-y-auto hide-scrollbar`}>
+    <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0a0a0a] flex flex-col justify-between z-30 overflow-y-auto hide-scrollbar`}>
       {/* LogoRow — mesma estrutura da ref: logo à esquerda, controle de recolher quadrado à direita */}
       <div className={`w-full flex items-center justify-between gap-2 mb-2 ${collapsed ? 'justify-center' : 'px-1'}`}>
         {!collapsed && (
@@ -220,13 +220,11 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             title={`Perfil do Usuário: ${username}`}
             className={`flex-1 min-w-0 flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-left cursor-pointer transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
           >
-            <div className="w-8 h-8 rounded-full bg-[#2e2e2e] flex items-center justify-center flex-shrink-0 relative">
+            <div className="w-8 h-8 rounded-lg bg-[#2e2e2e] flex items-center justify-center flex-shrink-0">
               <User className="w-4 h-4 text-[#e1e1e1]" />
-              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0a0a0a]" />
             </div>
             <div className={`min-w-0 ${collapsed ? 'hidden' : ''}`}>
-              <span className="block text-[13px] font-semibold text-[#e1e1e1] truncate">{username}</span>
-              <span className="block text-xs text-[#8a8a8a] truncate">● {t('sidebar.connected')}</span>
+              <span className="block text-[13px] font-semibold text-[#e1e1e1] truncate">{username.charAt(0).toUpperCase() + username.slice(1)}</span>
             </div>
           </div>
           <div className={collapsed ? 'hidden' : ''}>
