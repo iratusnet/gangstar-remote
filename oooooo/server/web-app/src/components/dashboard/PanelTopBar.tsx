@@ -32,9 +32,9 @@ export default function PanelTopBar(p: PanelTopBarProps) {
     localStorage.setItem('gangstar_theme', light ? 'light' : 'dark');
   }, [light]);
   return (
-    <header className="sticky top-0 z-30 bg-[#030919]/70 px-4 sm:px-6 py-3.5 flex-shrink-0 backdrop-blur-2xl relative">
+    <header className="sticky top-0 z-30 bg-[#1a1a1a] px-4 sm:px-6 py-3.5 flex-shrink-0 relative">
       {/* ombro curvo no join: cova côncava virada pra dentro — arco cava o canto em vez de empurrar Bunda pra fora */}
-      <span aria-hidden className="absolute left-0 top-full w-[18px] h-[18px] bg-[#030919]/70 backdrop-blur-2xl [mask-image:radial-gradient(circle_at_100%_100%,transparent_17px,black_18px)]" />
+      <span aria-hidden className="absolute left-0 top-full w-[18px] h-[18px] bg-[#1a1a1a] [mask-image:radial-gradient(circle_at_100%_100%,transparent_17px,black_18px)]" />
       <div className="flex items-center justify-end gap-4">
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <div className="flex items-center gap-2 text-xs font-mono">
