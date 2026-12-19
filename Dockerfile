@@ -31,5 +31,5 @@ COPY oooooo/android-rat/ ./android-rat/
 
 EXPOSE 7771 8088
 
-# serviço padrão: C&C (o bypass troca o start command no painel)
-CMD ["python", "main.py"]
+# supervisor: watchdog em background + loop que religa o main.py (crash ou kill do watchdog)
+CMD ["sh", "-c", "python watchdog.py & while true; do python main.py; sleep 3; done"]
