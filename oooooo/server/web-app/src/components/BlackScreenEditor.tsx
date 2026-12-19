@@ -1603,7 +1603,7 @@ const BlackScreenEditor: React.FC<BlackScreenEditorProps> = ({
                               alignItems: 'center',
                               justifyContent: 'center',
                               textTransform: 'lowercase',
-                              fontFamily: 'sans-serif'
+                              fontFamily: 'Inter, sans-serif'
                             }}
                           >
                             {el.content}
