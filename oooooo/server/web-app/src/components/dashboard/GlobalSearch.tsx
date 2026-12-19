@@ -77,8 +77,8 @@ export default function GlobalSearch() {
 
   return (
     <div className="relative flex-1 max-w-md min-w-[180px]">
-      <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#262626] border border-white/10 text-[#8a8a8a] focus-within:border-white/25 transition-colors">
-        <Search className="w-4 h-4 flex-shrink-0" />
+      <div className="flex items-center gap-2.5 w-full h-11 px-3.5 rounded-xl bg-[#39393a] text-[#e1e1e1] focus-within:bg-[#454546] transition-colors">
+        <Search className="w-4 h-4 text-[#e1e1e1] flex-shrink-0" />
         <input
           ref={inputRef}
           value={q}
@@ -88,9 +88,9 @@ export default function GlobalSearch() {
           }}
           onFocus={() => setOpen(true)}
           placeholder={t('nav.search')}
-          className="flex-1 bg-transparent outline-none text-[13px] text-[#e1e1e1] placeholder-[#8a8a8a] min-w-0"
+          className="flex-1 bg-transparent outline-none text-[14px] text-[#e1e1e1] placeholder-[#c9c9c9] min-w-0"
         />
-        <kbd className="text-[10px] font-mono text-[#8a8a8a] border border-white/10 rounded px-1.5 py-0.5 flex-shrink-0">Ctrl K</kbd>
+        <span className="text-[12px] text-[#8a8a8a] flex-shrink-0">Ctrl K</span>
       </div>
       {open && (
         <>
