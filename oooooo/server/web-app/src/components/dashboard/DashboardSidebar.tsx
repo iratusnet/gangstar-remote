@@ -29,7 +29,6 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
     { id: 'overview', icon: LayoutGrid, label: t('sidebar.overview'), path: '/overview', disabled: false },
     { id: 'devices', icon: Smartphone, label: t('sidebar.devices'), path: '/dashboard', disabled: false },
     { id: 'windows', icon: Monitor, label: t('sidebar.windows'), path: '/win-builder', disabled: false },
-    { id: 'logs', icon: ScrollText, label: t('sidebar.logs'), path: null, disabled: true, hint: t('sidebar.soon') },
   ];
 
   if (isMobile) {
@@ -59,6 +58,15 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               </button>
             );
           })}
+          <button
+            type="button"
+            disabled
+            title={t('sidebar.soon')}
+            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-600 cursor-not-allowed"
+          >
+            <ScrollText className="w-5 h-5 text-slate-600" />
+            <span>{t('sidebar.logs').split(' ')[0]}</span>
+          </button>
           <button
             type="button"
             onClick={onLogout}
@@ -187,6 +195,15 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
 
       {/* Sair do painel — fixo no rodapé */}
       <div className="flex flex-col gap-2 w-full pt-3.5 border-t border-cyan-500/20">
+        <button
+          type="button"
+          disabled
+          title={t('sidebar.soon')}
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 border-slate-800/40 bg-slate-950/40 cursor-not-allowed"
+        >
+          <ScrollText className="w-4 h-4 flex-shrink-0" />
+          <span className="truncate">{t('sidebar.logs')}</span>
+        </button>
         <button
           type="button"
           onClick={onLogout}
