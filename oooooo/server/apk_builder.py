@@ -891,6 +891,12 @@ class APKBuilder:
             "--stacktrace"
         ]
 
+        # Linux: roda o gradle com nice alto — dentro da cota de CPU do contêiner,
+        # o uvicorn continua vencendo a disputa e o /health da liveness probe
+        # (timeout 8s) responde no lugar de virar restart de container a cada build.
+        if os.name != "nt" and shutil.which("nice"):
+            build_args = ["nice", "-n", "15"] + build_args
+
         env = os.environ.copy()
         env["GANGSTAR REMOTE_SKIP_PARANOID"] = "1"
         # Injeta ANDROID_HOME no subprocesso para o Gradle também encontrar via env
