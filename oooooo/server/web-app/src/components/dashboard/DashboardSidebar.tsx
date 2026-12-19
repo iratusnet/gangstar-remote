@@ -6,7 +6,6 @@ import {
   LayoutGrid,
   Monitor,
   Smartphone,
-  ScrollText,
   Palette,
   Package,
   LogOut,
@@ -67,15 +66,6 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               </button>
             );
           })}
-          <button
-            type="button"
-            disabled
-            title={t('sidebar.soon')}
-            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-600 cursor-not-allowed"
-          >
-            <ScrollText className="w-5 h-5 text-slate-600" />
-            <span>{t('sidebar.logs').split(' ')[0]}</span>
-          </button>
           <button
             type="button"
             onClick={onLogout}
@@ -219,15 +209,6 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
 
       {/* Sair do painel — fixo no rodapé */}
       <div className="flex flex-col gap-2 w-full pt-3.5">
-        <button
-          type="button"
-          disabled
-          title={t('sidebar.soon')}
-          className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 border-slate-800/40 bg-slate-950/40 cursor-not-allowed ${collapsed ? 'justify-center px-0' : ''}`}
-        >
-          <ScrollText className="w-4 h-4 flex-shrink-0" />
-          <span className={`truncate ${collapsed ? 'hidden' : ''}`}>{t('sidebar.logs')}</span>
-        </button>
         <button
           type="button"
           onClick={onLogout}
