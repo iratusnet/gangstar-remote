@@ -281,3 +281,17 @@ Pendências honestas: (1) o build no job continua a 0.2 vCPU (~10-15min) — ago
 | GET `/api/build-status`: **arquivo do job primeiro** (fonte viva), memória só pro in-process, DB com self-heal quando o job termina | O row "queued" nunca mais congela: assim que o job escreve `results/<id>.json`, o polling mostra progresso real |
 | Primeiro run após troca de imagem do job = **pull frio ~25min em TASK_STARTING** (imagem 2.9GB); runs seguintes quentes | "Barra em 0% por 25min" tem fim: é pull, não travamento; depois disso o job compila em ~12min |
 | `apk_job.run_build(build_id, params, publish=None)` aceita callback | Mesma pipeline serve ao modo fila (arquivo) e ao modo servidor (memória/HTTP) |
+
+### 11.2 Atualização 19/12 (noite) — o veredito do volume e o caminho final
+
+O experimento do `MARK.json` (job escreve, cc lê via route existente) fechou a dúvida: **pods cc e job do Northflank NÃO compartilham o volume RWO** — cada um monta (ou não) o seu; o barramento por volume nunca funcionou entre eles.
+
+| Decisão | Onde | Por quê |
+|---|---|---|
+| **In-process volta a ser o caminho padrão** do POST `/api/build-apk` | `main.py`: fila/job só com `GANGSTAR_USE_JOB_QUEUE=1`; buildbox só com `GANGSTAR_BUILDBOX_URL` | Único caminho que funciona hoje: memory+DB+downloads no mesmo contêiner; ticker vivo no painel; zero gargalo de coordenação |
+| **params+ícone na linha do banco** (`params_json`, `icon_b64`) | `models.py` + migração ALTER + POST grava os dois | Sobrevive a swap de contêiner: o boot consegue refazer o build sem depender de arquivo |
+| **Boot re-envia órfãos in-process** (`_resubmit_orphan` via `threading.Timer(20)`) | `main.py` bloco de recuperação | Reciclagem no meio do build deixa a linha `building`; 20s após o boot ela recomeça sozinha — o painel nunca congela em 0% |
+| **Liveness folgada** 40s inicial / 30s período / 30s timeout / 8 falhas | NF `PATCH /services/combined/gangstar-cc` | Build in-process a 0.2 vCPU com `nice -n 15` + SerialGC + sem R8 precisa de ~5-10min; a sonda antiga (25s/6) matava o contêiner no meio |
+| Job `gangstar-apk-builder` + `apk_job_server.py` + fila no volume ficam **dormindo** (custo $0 sem run) | repo | Servem se um dia existir service HTTP ou volume compartilhado; o wiring já os prefere quando as envs vêm ligadas |
+
+Conclusão honesta do gargalo: com free tier (2 serviços, cc a 0.2 vCPU) o build vive no contêiner do cc e demora ~5-10min por APK; o resto do painel (login, dashboards, downloads, C&C) não sente nada. Upgrade de plano derruba esse tempo pela metade ou menos.

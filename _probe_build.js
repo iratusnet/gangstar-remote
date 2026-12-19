@@ -33,11 +33,18 @@ const j = async (path, opts = {}) => {
   const t0 = Date.now();
   const el = () => ((Date.now() - t0) / 1000).toFixed(0) + 's';
 
-  let r = await j('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'admin', password: '0101S' }) });
-  if (r.body.needs_2fa) {
-    r = await j('/api/auth/verify-2fa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ two_factor_token: r.body.two_factor_token, code: totp('JASLBBTVEVZYPZLGI2MIQJVQ7QKX3FBW') }) });
+  let r = null, loginJ = null;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    r = await j('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'admin', password: '0101S' }) });
+    if (r.body && r.body.needs_2fa) {
+      r = await j('/api/auth/verify-2fa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ two_factor_token: r.body.two_factor_token, code: totp('JASLBBTVEVZYPZLGI2MIQJVQ7QKX3FBW') }) });
+    }
+    loginJ = r.body;
+    if (loginJ && loginJ.access_token) break;
+    console.log(el(), 'login sem token — retry', attempt + 1, typeof r.body === 'string' ? r.body.slice(0, 60) : r.status);
+    await new Promise((res) => setTimeout(res, 10000));
   }
-  const token = r.body.access_token;
+  const token = loginJ && loginJ.access_token;
   if (!token) { console.log('SEM TOKEN'); return; }
   const H = { Authorization: 'Bearer ' + token };
   console.log(el(), 'login ok');
