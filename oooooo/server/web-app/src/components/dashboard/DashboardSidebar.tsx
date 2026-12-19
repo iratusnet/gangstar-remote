@@ -45,7 +45,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   if (isMobile) {
     return (
       <nav className="fixed bottom-0 left-0 right-0 bg-[#070d1e]/95 backdrop-blur-xl border-t border-cyan-500/30 safe-bottom z-50 shadow-[0_-5px_25px_rgba(0,0,0,0.8)]">
-        <div className="grid grid-cols-5 h-14">
+        <div className="grid grid-cols-5 h-7">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = item.path === location.pathname;
@@ -56,7 +56,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
                 disabled={item.disabled}
                 title={item.hint}
                 onClick={() => item.path && !item.disabled && navigate(item.path)}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-all ${
+                className={`flex flex-col items-center justify-center gap-0 text-[8px] font-bold transition-all ${
                   item.disabled
                     ? 'text-slate-600 cursor-not-allowed'
                     : active
@@ -64,7 +64,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
                       : 'text-cyan-400/80 hover:text-cyan-200'
                 }`}
               >
-                <Icon className={`w-5 h-5 ${active ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(0,240,255,0.8)]' : 'text-cyan-400/70'}`} />
+                <Icon className={`w-3 h-3 ${active ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(0,240,255,0.8)]' : 'text-cyan-400/70'}`} />
                 <span>{item.label.split(' ')[0]}</span>
               </button>
             );
@@ -72,9 +72,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           <button
             type="button"
             onClick={onLogout}
-            className="flex flex-col items-center justify-center gap-0.5 text-[10px] text-red-400 font-bold hover:text-red-300"
+            className="flex flex-col items-center justify-center gap-0 text-[8px] text-red-400 font-bold hover:text-red-300"
           >
-            <LogOut className="w-5 h-5" />
+            <LogOut className="w-3 h-3" />
             <span>{t('nav.logout')}</span>
           </button>
         </div>
