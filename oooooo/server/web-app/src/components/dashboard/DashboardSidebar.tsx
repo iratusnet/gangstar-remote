@@ -84,7 +84,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }
 
   return (
-    <aside className={`${collapsed ? 'w-14 p-2' : 'w-56 p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#1a1a1a] flex flex-col justify-between z-30 overflow-y-auto hide-scrollbar`}>
+    <aside className={`${collapsed ? 'w-14 p-2' : 'w-56 p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0a0a0a] flex flex-col justify-between z-30 overflow-y-auto hide-scrollbar`}>
       {/* Encolher/expandir a própria sidebar — botão mora nela */}
       <button
         type="button"
@@ -219,7 +219,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           >
             <div className="w-8 h-8 rounded-full bg-[#2e2e2e] flex items-center justify-center flex-shrink-0 relative">
               <User className="w-4 h-4 text-[#e1e1e1]" />
-              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#1a1a1a]" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0a0a0a]" />
             </div>
             <div className={`min-w-0 ${collapsed ? 'hidden' : ''}`}>
               <span className="block text-[13px] font-semibold text-[#e1e1e1] truncate">{username}</span>
