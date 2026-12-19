@@ -270,7 +270,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             </>
           )}
           <div className={collapsed ? 'hidden' : ''}>
-            <NotifBell dropUp />
+            <NotifBell />
           </div>
           </div>
       </div>
