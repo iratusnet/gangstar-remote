@@ -4,6 +4,8 @@ import type { Device } from '../../types';
 
 // Sino de notificações compartilhado: mesmo comportamento em qualquer página.
 // Sinais reais: dispositivos offline, bateria crítica e bancos abertos (activity-feed).
+// Popover espelhando o código de referência Polaris (Alerts): Box 12/8/12/12 +
+// InlineStack space-between + heading + controls terciários + feed scroll com onboarding.
 export default function NotifBell() {
   const [show, setShow] = useState(false);
   const btnRef = useRef<HTMLButtonElement | null>(null);
@@ -22,8 +24,11 @@ export default function NotifBell() {
     if (top < 8) top = 8;
     setPos({ left: r.right + 8, top });
   }, [show]);
+
   const [devices, setDevices] = useState<Device[]>([]);
   const [bankEvents, setBankEvents] = useState<any[]>([]);
+  const [readIds, setReadIds] = useState<Set<string>>(new Set());
+  const [unreadOnly, setUnreadOnly] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -70,6 +75,9 @@ export default function NotifBell() {
     return out;
   }, [devices, bankEvents]);
 
+  const unread = useMemo(() => notifs.filter((n) => !readIds.has(n.id)), [notifs, readIds]);
+  const list = unreadOnly ? unread : notifs;
+
   return (
     <div className="relative">
       <button
@@ -96,14 +104,14 @@ export default function NotifBell() {
           </svg>
           <g transform="translate(5.31836 10.75)">
             <path
-              d="M4.48926 0.75C4.50624 0.83121 4.52166 0.919096 4.53613 1.01074C4.58832 1.34113 4.61426 1.67011 4.61426 1.84961C4.61423 2.85179 3.77009 3.70215 2.68164 3.70215C1.59342 3.7019 0.750024 2.85165 0.75 1.84961C0.75 1.67011 0.775937 1.34113 0.828125 1.01074C0.842603 0.919093 0.858015 0.831212 0.875 0.75H4.48926Z"
+              d="M4.48926 0.75C4.50624 0.83121 4.52166 0.919096 4.53613 1.01074C4.58832 1.34113 4.61426 1.67011 4.61426 1.84961C4.61423 2.85179 3.77009 3.70215 2.68164 3.70215C1.59342 3.7019 0.750024 2.85165 0.75 1.84961C0.75 1.67011 0.775937 1.34113 0.828125 1.01074C0.842603 0.919093 0.858015 0.75 0.875 0.75H4.48926Z"
               fill="none"
               stroke="currentColor"
               strokeWidth="1.5"
             />
           </g>
         </svg>
-        {notifs.length > 0 && (
+        {unread.length > 0 && (
           <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-cyan-400" />
         )}
       </button>
@@ -112,28 +120,56 @@ export default function NotifBell() {
           <div className="fixed inset-0 z-40" onClick={() => setShow(false)} />
           <div
             ref={popRef}
-            className="fixed w-80 max-h-96 overflow-y-auto rounded-2xl bg-[#060a17]/95 border border-cyan-500/25 shadow-2xl backdrop-blur-xl z-50 p-3"
+            className="fixed w-[400px] max-w-[calc(100vw-16px)] rounded-xl bg-[#1a1a1a] border border-white/10 shadow-2xl z-50"
             style={{ left: pos.left, top: pos.top }}
           >
-            <div className="flex items-center justify-between mb-2 px-1">
-              <span className="text-[11px] font-black text-cyan-300 uppercase tracking-wider font-mono">Notificações do Painel</span>
-              <span className="text-[10px] font-mono text-slate-500">{notifs.length}</span>
-            </div>
-            {notifs.length === 0 ? (
-              <p className="text-xs text-slate-500 text-center py-6">Nenhuma notificação por aqui.</p>
-            ) : (
-              <div className="flex flex-col gap-1.5">
-                {notifs.map((n) => (
-                  <div key={n.id} className="flex items-start gap-2 p-2 rounded-xl bg-slate-900/60 border border-slate-800/80">
-                    <span className="text-sm leading-none mt-0.5">{n.kind === 'offline' ? '📴' : n.kind === 'battery' ? '🔋' : '🚨'}</span>
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-bold text-slate-200 truncate">{n.title}</p>
-                      <p className="text-[10px] text-slate-500 truncate">{n.desc}</p>
-                    </div>
-                  </div>
-                ))}
+            {/* header Polaris da ref: Box padding 12/8/12/12 + InlineStack space-between center */}
+            <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
+              <h3 className="min-w-0 text-[17px] font-semibold leading-6 text-white truncate">Alertas</h3>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  aria-label="Ver só não lidas"
+                  aria-pressed={unreadOnly}
+                  disabled={notifs.length === 0}
+                  onClick={() => setUnreadOnly((v) => !v)}
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-white/70 hover:bg-white/5 disabled:text-white/25 disabled:hover:bg-transparent transition-colors"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></svg>
+                </button>
+                <button
+                  type="button"
+                  disabled={unread.length === 0}
+                  onClick={() => setReadIds(new Set(notifs.map((n) => n.id)))}
+                  className="h-8 px-3 rounded-lg flex items-center gap-1.5 text-[13px] font-medium text-white/70 hover:bg-white/5 disabled:text-white/25 disabled:hover:bg-transparent transition-colors"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+                  Marcar tudo como lido
+                </button>
               </div>
-            )}
+            </div>
+            {/* feed Polaris-Scroll: onboarding = caixa acinzentada centralizada (idêntico à ref) */}
+            <div className="px-3 pb-3">
+              {notifs.length === 0 ? (
+                <div className="rounded-xl bg-white/5 px-4 py-8 text-center">
+                  <p className="text-[13px] text-white/50">Alertas sobre sua loja e conta aparecem aqui</p>
+                </div>
+              ) : (
+                <div className="max-h-64 overflow-y-auto rounded-xl bg-white/5 p-1.5 flex flex-col gap-1.5">
+                  {list.length === 0 ? (
+                    <p className="text-[13px] text-white/50 text-center py-6">Tudo lido por aqui.</p>
+                  ) : list.map((n) => (
+                    <div key={n.id} className="flex items-start gap-2 p-2 rounded-lg bg-white/5">
+                      <span className="text-sm leading-none mt-0.5">{n.kind === 'offline' ? '📴' : n.kind === 'battery' ? '🔋' : '🚨'}</span>
+                      <div className="min-w-0">
+                        <p className="text-[13px] font-semibold text-white/90 truncate">{n.title}</p>
+                        <p className="text-[12px] text-white/45 truncate">{n.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </>
       )}
