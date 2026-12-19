@@ -696,7 +696,11 @@ export default function Dashboard({ onLogout }: DashboardProps) {
       <div className="absolute top-0 left-1/4 w-[600px] h-[350px] bg-cyan-500/18 blur-[160px] pointer-events-none rounded-full" />
       <div className="absolute top-1/3 right-10 w-[500px] h-[350px] bg-blue-600/18 blur-[160px] pointer-events-none rounded-full" />
 
-      <DashboardSidebar onLogout={onLogout} isMobile={isMobile} />
+      <DashboardSidebar
+        onLogout={onLogout}
+        isMobile={isMobile}
+        usage={{ total: clientes.length, online: onlineCount, offline: offlineCount, apps: builds.length }}
+      />
 
       <div className={`flex-1 flex flex-col h-full min-w-0 relative z-10 overflow-hidden ${isMobile ? 'pb-16' : ''}`}>
         <PanelTopBar
@@ -891,6 +895,10 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               onDeleteDevice={handleDeleteDevice}
               onCreateApk={() => navigate('/build-apk')}
               onOpenVnc={handleOpenVnc}
+              onOpenMyApps={() => {
+                setShowMyAppsModal(true);
+                loadBuilds();
+              }}
             />
           </div>
         </main>

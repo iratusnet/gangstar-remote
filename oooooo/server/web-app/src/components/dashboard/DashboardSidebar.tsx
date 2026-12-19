@@ -15,9 +15,10 @@ import { useTranslation } from '../../utils/i18n';
 interface DashboardSidebarProps {
   onLogout: () => void;
   isMobile?: boolean;
+  usage?: { total: number; online: number; offline: number; apps: number };
 }
 
-export default function DashboardSidebar({ onLogout, isMobile }: DashboardSidebarProps) {
+export default function DashboardSidebar({ onLogout, isMobile, usage }: DashboardSidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
@@ -122,6 +123,34 @@ export default function DashboardSidebar({ onLogout, isMobile }: DashboardSideba
           })}
         </div>
       </div>
+
+      {/* Cartão de uso fixo no rodapé da sidebar (padrão BitBrowser: Criados/Total + contadores) */}
+      {usage && (
+        <div className="w-full mt-auto pt-3.5">
+          <div className="rounded-2xl border border-cyan-500/25 bg-[#081535]/70 backdrop-blur-md p-3.5">
+            <div className="flex items-center justify-between text-[11px] font-mono font-bold text-slate-300">
+              <span>Aparelhos Online/Total</span>
+              <span className="text-cyan-300">{usage.online}/{usage.total}</span>
+            </div>
+            <div className="mt-1.5 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-500"
+                style={{ width: `${usage.total ? Math.round((usage.online / usage.total) * 100) : 0}%` }}
+              />
+            </div>
+            <div className="mt-2.5 space-y-1.5 text-[11px] font-mono">
+              <div className="flex items-center justify-between text-slate-400">
+                <span>APKs guardados</span>
+                <span className="text-slate-200">{usage.apps}</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-400">
+                <span>Offline</span>
+                <span className="text-slate-200">{usage.offline}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Ferramentas Secundárias Limpas (APK Studio, APK Builder, APK Bypass, Sair) */}
       <div className="flex flex-col gap-2 w-full pt-3.5 border-t border-cyan-500/20">
