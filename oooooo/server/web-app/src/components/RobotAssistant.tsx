@@ -549,34 +549,30 @@ export const SpotlightTargetOverlay: React.FC<{
       return;
     }
 
+    // mede uma vez + re-mede em resize/scroll: sem polling de 400ms nem scrollIntoView por tick
     const updatePosition = () => {
       const el = document.getElementById(targetId);
       if (el) {
-        const bounds = el.getBoundingClientRect();
-        setRect(bounds);
-        // Scroll suavemente o elemento para o centro da tela
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setRect(el.getBoundingClientRect());
       } else {
         setRect(null);
       }
     };
 
-    // Atualiza imediatamente e com pequeno atraso para transições
     updatePosition();
     const t1 = setTimeout(updatePosition, 100);
     const t2 = setTimeout(updatePosition, 300);
+    const el0 = document.getElementById(targetId);
+    if (el0) el0.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
     window.addEventListener('resize', updatePosition);
     window.addEventListener('scroll', updatePosition, true);
-
-    const timer = setInterval(updatePosition, 400);
 
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition, true);
-      clearInterval(timer);
     };
   }, [targetId, isActive]);
 

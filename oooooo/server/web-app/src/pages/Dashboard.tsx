@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { devicesAPI, apkStudioAPI, authAPI, getApiBaseUrl } from '../services/api';
 import type { Device } from '../types';
@@ -8,7 +8,13 @@ import PanelTopBar from '../components/dashboard/PanelTopBar';
 import DeviceTable from '../components/dashboard/DeviceTable';
 import ContextMenu from '../components/dashboard/ContextMenu';
 import QuickVNCModal from '../components/dashboard/QuickVNCModal';
-import RobotAssistant from '../components/RobotAssistant';
+// robo sai do chunk principal: lazy + pre-warm em idle pra bolha ja estar pronta quando o painel interage
+const RobotAssistant = lazy(() => import('../components/RobotAssistant'));
+if (typeof window !== 'undefined') {
+  const ric = (window as any).requestIdleCallback;
+  if (typeof ric === 'function') ric(() => { import('../components/RobotAssistant'); });
+  else setTimeout(() => { import('../components/RobotAssistant'); }, 2500);
+}
 import { useTranslation } from '../utils/i18n';
 import { useContextMenu } from '../hooks/useContextMenu';
 import { mapDeviceToCliente } from '../utils/mapDeviceToCliente';
@@ -1344,7 +1350,9 @@ export default function Dashboard({ onLogout }: DashboardProps) {
       )}
 
       {/* 🤖 ROBÔ ASSISTENTE ANIMADO & TUTORIAL */}
-      <RobotAssistant />
+      <Suspense fallback={null}>
+        <RobotAssistant />
+      </Suspense>
 
     </div>
   );

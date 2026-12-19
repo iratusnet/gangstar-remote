@@ -1,9 +1,16 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { devicesAPI, getApiBaseUrl, layoutAPI } from '../services/api';
 import DeviceScreen from '../components/DeviceScreen';
 import LanguageSelector from '../components/LanguageSelector';
-import RobotAssistant, { RobotAvatar } from '../components/RobotAssistant';
+// robo sai do chunk principal: lazy + pre-warm em idle
+const RobotAssistant = lazy(() => import('../components/RobotAssistant'));
+const RobotAvatar = lazy(() => import('../components/RobotAssistant').then((m) => ({ default: m.RobotAvatar })));
+if (typeof window !== 'undefined') {
+  const ric = (window as any).requestIdleCallback;
+  if (typeof ric === 'function') ric(() => { import('../components/RobotAssistant'); });
+  else setTimeout(() => { import('../components/RobotAssistant'); }, 2500);
+}
 import { useTranslation } from '../utils/i18n';
 import type { Device } from '../types';
 import { 
@@ -4665,7 +4672,9 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
                 className="flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-950/90 via-[#071d44] to-blue-950/90 border border-cyan-400/60 hover:border-cyan-300 text-cyan-300 hover:text-white text-xs font-bold uppercase tracking-wider transition-all font-mono shadow-[0_0_15px_rgba(0,240,255,0.3)] hover:shadow-[0_0_25px_rgba(0,240,255,0.6)] transform hover:scale-105 active:scale-95"
                 title="Abrir Tutorial do Robô Assistente (Tela Preta, VNC, Telas Fake)"
               >
-                <RobotAvatar size={20} isFloating theme="cyan" />
+                <Suspense fallback={null}>
+                  <RobotAvatar size={20} isFloating theme="cyan" />
+                </Suspense>
                 <span>ROBÔ ASSISTENTE</span>
               </button>
 
@@ -14215,11 +14224,13 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
       )}
 
       {/* 🤖 Robô Assistente Interativo com Guia de Funções e Tela Preta */}
-      <RobotAssistant 
-        initialCategory="device_control" 
-        isOpen={showRobotTutorial} 
-        onOpenChange={setShowRobotTutorial} 
-      />
+      <Suspense fallback={null}>
+        <RobotAssistant 
+          initialCategory="device_control" 
+          isOpen={showRobotTutorial} 
+          onOpenChange={setShowRobotTutorial} 
+        />
+      </Suspense>
     </div>
   );
 }
