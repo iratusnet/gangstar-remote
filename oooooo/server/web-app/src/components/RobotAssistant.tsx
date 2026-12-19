@@ -659,31 +659,6 @@ export default function RobotAssistant({
     setDockPosition(order[nextIdx]);
   };
 
-  // 🎯 Desvio Inteligente Automático: Se a função destacada estiver na direita, o robô vai para a esquerda e vice-versa!
-  useEffect(() => {
-    if (!isOpen || activeTab !== 'tutorial' || customPos !== null) return;
-    const activeTargetId = (activeCategory === 'dashboard' ? dashboardSteps : deviceControlSteps)[currentStep]?.targetId;
-    if (!activeTargetId) return;
-
-    const checkAndAutoPosition = () => {
-      const el = document.getElementById(activeTargetId);
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        // Se o elemento estiver no lado direito da tela (ex: tela preta, keylogger, VNC),
-        // o assistente vai para o lado esquerdo para não cobrir a função!
-        if (rect.left > window.innerWidth * 0.45) {
-          setDockPosition('top-left');
-        } else {
-          setDockPosition('top-right');
-        }
-      }
-    };
-
-    checkAndAutoPosition();
-    const t = setTimeout(checkAndAutoPosition, 150);
-    return () => clearTimeout(t);
-  }, [currentStep, isOpen, activeTab, activeCategory, customPos]);
-
   // 🖱️ Arrasto Livre com o Mouse pelo Cabeçalho
   const handleDragMouseDown = (e: React.MouseEvent) => {
     if ((e.target as HTMLElement).closest('button')) return;
