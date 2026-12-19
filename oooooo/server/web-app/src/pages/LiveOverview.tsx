@@ -397,7 +397,21 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
   return (
     <div className="h-screen w-screen overflow-hidden bg-transparent text-slate-100 flex font-sans antialiased selection:bg-cyan-500 selection:text-black relative z-10">
       {/* Sidebar Lateral Padrão do Painel */}
-      <DashboardSidebar onLogout={onLogout} isMobile={isMobile} />
+      <DashboardSidebar
+        onLogout={onLogout}
+        isMobile={isMobile}
+        usage={{ total: devices.length, online: onlineCount, offline: offlineCount, apps: 0 }}
+        belowUsage={
+          <button
+            onClick={() => navigate('/dashboard')}
+            title="Voltar ao Dashboard de Dispositivos"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/30 hover:border-cyan-400 transition-all cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+            <span className="truncate">Voltar ao Dashboard</span>
+          </button>
+        }
+      />
 
       {/* ÁREA PRINCIPAL DA PÁGINA */}
       <div className={`flex-1 flex flex-col h-full min-w-0 overflow-hidden bg-transparent relative z-10 ${isMobile ? 'pb-16' : ''}`}>
@@ -418,14 +432,6 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
         <main className="flex-1 p-6 bg-transparent overflow-auto">
           {/* Identidade da página — a navbar compartilhada é a mesma do painel */}
           <div className="flex items-center gap-3 mb-4">
-            <button
-              onClick={() => navigate('/dashboard')}
-              title="Voltar ao Dashboard de Dispositivos"
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/30 hover:border-cyan-400 text-xs font-bold transition-all shadow-[0_0_12px_rgba(0,240,255,0.15)] group"
-            >
-              <ArrowLeft className="w-4 h-4 text-cyan-400 group-hover:-translate-x-0.5 transition-transform" />
-              <span>Voltar ao Dashboard</span>
-            </button>
             <div>
               <div className="flex items-center gap-2.5">
                 <h1 className="text-base font-black tracking-wide bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent font-sans uppercase drop-shadow-[0_0_12px_rgba(0,240,255,0.7)]">

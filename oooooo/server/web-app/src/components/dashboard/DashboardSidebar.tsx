@@ -1,4 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import {
   LayoutGrid,
   Monitor,
@@ -16,9 +17,10 @@ interface DashboardSidebarProps {
   onLogout: () => void;
   isMobile?: boolean;
   usage?: { total: number; online: number; offline: number; apps: number };
+  belowUsage?: ReactNode;
 }
 
-export default function DashboardSidebar({ onLogout, isMobile, usage }: DashboardSidebarProps) {
+export default function DashboardSidebar({ onLogout, isMobile, usage, belowUsage }: DashboardSidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
@@ -166,8 +168,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
       </div>
 
       {/* Cartão de uso fixo no rodapé da sidebar (padrão BitBrowser: Criados/Total + contadores) */}
-      {usage && (
-        <div className="w-full mt-auto pt-3.5">
+      {(usage || belowUsage) && (
+        <div className="w-full mt-auto pt-3.5 flex flex-col gap-2.5">
+          {usage && (
           <div className="rounded-2xl border border-cyan-500/25 bg-[#081535]/70 backdrop-blur-md p-3.5">
             <div className="flex items-center justify-between text-[11px] font-mono font-bold text-slate-300">
               <span>Aparelhos Online/Total</span>
@@ -190,6 +193,8 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               </div>
             </div>
           </div>
+          )}
+          {belowUsage}
         </div>
       )}
 
