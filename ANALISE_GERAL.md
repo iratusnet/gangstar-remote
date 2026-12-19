@@ -324,3 +324,15 @@ Efeito no painel: polling continua idêntico (`/api/build-status` lê memória�
 | Push GitHub quebrado (schannel `SEC_E_NO_CREDENTIALS` desde ~19:45) | fetch e push falham juntos; commits locais (`8de56c7`+) ficam no repo até a TLS do Windows recuperar ou outra sessão publicar |
 
 Estado no fechamento desta sessão: loop do job **vivo e pollando** a fila; cc aguardando pod subir (pull frio); fila com os builds pendentes (`5672789E` e filhos) prontos para o job compilar e reportar de volta por HTTP.
+
+### 11.5 Atualização 19/12 (~23:50) — OOMKill do cgroup e a fila que esvaziou
+
+| Sintoma | Causa | Correção |
+|---|---|---|
+| Run do job FAIL sem traceback aos ~12-25min | **OOMKill do cgroup de 512MB**: heap não era o vilão — metaspace+code cache do JVM somados ao heap estouravam o limite; pior ainda com dois gradle daemons em série (build N mata o build N+1) | `GANGSTAR_GRADLE_XMX='-Xmx192m -XX:MaxMetaspaceSize=96m -XX:ReservedCodeCacheSize=48m'` (env, sem push) + `_stop_gradle_daemons()` no apk_job.py (mata daemons via /proc antes/depois de cada build — entra no repo quando o push voltar) |
+| Run novo sobe e não compila nada | Rodadas anteriores tinham "puxado" as linhas (`queued`→`building`) e morrido no meio; fila ficou **vazia** e o pull-loop novo vê só `queued` | Boot do cc re-enfileira órfãos `queued/building` sem resultado (params+ícone no banco) — um redeploy resolve |
+| Report do job falha com `SSLEOFError` às vezes | Edge do Northflank cortando TLS intermitente; GETs passam, POSTs sofrem | Reporter tenta 3× e o `done/error` fica pendente no `flush()` (reenvia no tick seguinte, a cada 10s) |
+| `wget: not found` no job | Imagem `python:3.12-slim-bookworm` não traz wget nem curl | customCommand baixa o `apk_job.py` com `urllib.urlretrieve` do raw do GitHub — a imagem vira detalhe e o barramento é sempre o mais novo do branch |
+| Volumes: 3º volume impossível | Free tier = 1 platform-volume | Dança RWO: `POST /volumes/gangstar-data/detach|attach` com `nfObject` — volume fica **só do cc** (banco+downloads); job compila em FS local e devolve o APK por HTTP |
+
+Pendências: push git (schannel `SEC_E_NO_CREDENTIALS` no PC — commits locais até a TLS recuperar) e o install do APK num aparelho real para validação de campo.
