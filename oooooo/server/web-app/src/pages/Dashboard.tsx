@@ -1029,6 +1029,13 @@ export default function Dashboard({ onLogout }: DashboardProps) {
             <path d="M0 0 V18 H18 A18 18 0 0 1 0 0 Z" fill="#0a0a0a" />
           </svg>
         </div>
+
+        {/* PAREDE DIREITA: espelho vertical idêntico ao do chão, com fillet no join com a navbar */}
+        <div className="hidden md:block absolute right-0 top-0 bottom-0 w-1 z-30 bg-[#0a0a0a]">
+          <svg aria-hidden className="absolute top-0 right-0 w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
+            <path d="M0 0 H18 V18 A18 18 0 0 0 0 0 Z" fill="#0a0a0a" />
+          </svg>
+        </div>
       </div>
 
       <ContextMenu
