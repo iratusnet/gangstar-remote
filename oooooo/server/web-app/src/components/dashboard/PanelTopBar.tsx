@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Eye, EyeOff, RefreshCw, User, Smartphone, Activity, Sun, Moon } from 'lucide-react';
 import LanguageSelector from '../LanguageSelector';
-import NotifBell from './NotifBell';
 import { useTranslation } from '../../utils/i18n';
 
 // Barra superior compartilhada do painel: mesmo chrome e mesmos controles
@@ -122,8 +121,6 @@ export default function PanelTopBar(p: PanelTopBarProps) {
               <Activity className="w-4 h-4" />
             </button>
           )}
-
-          <NotifBell />
         </div>
       </div>
     </header>

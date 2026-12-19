@@ -5,7 +5,7 @@ import type { Device } from '../../types';
 
 // Sino de notificações compartilhado: mesmo comportamento em qualquer página.
 // Sinais reais: dispositivos offline, bateria crítica e bancos abertos (activity-feed).
-export default function NotifBell() {
+export default function NotifBell({ dropUp = false }: { dropUp?: boolean }) {
   const [show, setShow] = useState(false);
   const [devices, setDevices] = useState<Device[]>([]);
   const [bankEvents, setBankEvents] = useState<any[]>([]);
@@ -70,7 +70,7 @@ export default function NotifBell() {
       {show && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setShow(false)} />
-          <div className="absolute right-0 top-full mt-2 w-80 max-h-96 overflow-y-auto rounded-2xl bg-[#060a17]/95 border border-cyan-500/25 shadow-2xl backdrop-blur-xl z-50 p-3">
+          <div className={`absolute right-0 w-80 max-h-96 overflow-y-auto rounded-2xl bg-[#060a17]/95 border border-cyan-500/25 shadow-2xl backdrop-blur-xl z-50 p-3 ${dropUp ? 'bottom-full mb-2' : 'top-full mt-2'}`}>
             <div className="flex items-center justify-between mb-2 px-1">
               <span className="text-[11px] font-black text-cyan-300 uppercase tracking-wider font-mono">Notificações do Painel</span>
               <span className="text-[10px] font-mono text-slate-500">{notifs.length}</span>

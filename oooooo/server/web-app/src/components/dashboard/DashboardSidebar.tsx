@@ -13,6 +13,7 @@ import {
   User,
 } from 'lucide-react';
 import { useTranslation } from '../../utils/i18n';
+import NotifBell from './NotifBell';
 
 interface DashboardSidebarProps {
   onLogout: () => void;
@@ -181,11 +182,12 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             </div>
           </div>
           )}
-          {/* Conta do operador — linha avatar + nome, padrão admin */}
+          {/* Conta do operador + sino de notificações na mesma linha, em frente ao usuário */}
+          <div className="flex items-center gap-1.5 w-full">
           <div
             onClick={() => navigate('/dashboard')}
             title={`Perfil do Usuário: ${username}`}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-left cursor-pointer transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
+            className={`flex-1 min-w-0 flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-left cursor-pointer transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
           >
             <div className="w-8 h-8 rounded-full bg-[#2e2e2e] flex items-center justify-center flex-shrink-0 relative">
               <User className="w-4 h-4 text-[#e1e1e1]" />
@@ -195,6 +197,10 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               <span className="block text-[13px] font-semibold text-[#e1e1e1] truncate">{username}</span>
               <span className="block text-xs text-[#8a8a8a] truncate">● {t('sidebar.connected')}</span>
             </div>
+          </div>
+          <div className={collapsed ? 'hidden' : ''}>
+            <NotifBell dropUp />
+          </div>
           </div>
       </div>
 
