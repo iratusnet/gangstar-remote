@@ -1353,4 +1353,15 @@ body {
 .animate-cyber-bat-wing-right {
   animation: cyberBatWingHoverRight 1.8s ease-in-out infinite;
   transform-origin: 72px 58px;
-}
+}
+/* Tema classico preto/branco: inverte o html inteiro e realinha midia/imagens */
+html.theme-invert {
+  filter: invert(1) hue-rotate(180deg);
+  background: #020617;
+}
+html.theme-invert img,
+html.theme-invert canvas,
+html.theme-invert video,
+html.theme-invert .no-invert {
+  filter: invert(1) hue-rotate(180deg);
+}

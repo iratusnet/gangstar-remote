@@ -1,4 +1,5 @@
-import { Eye, EyeOff, RefreshCw, User, Smartphone, Activity } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Eye, EyeOff, RefreshCw, User, Smartphone, Activity, Sun, Moon } from 'lucide-react';
 import LanguageSelector from '../LanguageSelector';
 import NotifBell from './NotifBell';
 import { useTranslation } from '../../utils/i18n';
@@ -24,6 +25,12 @@ interface PanelTopBarProps {
 
 export default function PanelTopBar(p: PanelTopBarProps) {
   const { t } = useTranslation();
+  const [light, setLight] = useState(() => localStorage.getItem('gangstar_theme') === 'light');
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('theme-invert', light);
+    localStorage.setItem('gangstar_theme', light ? 'light' : 'dark');
+  }, [light]);
   return (
     <header className="sticky top-0 z-30 bg-[#030919]/70 border-b border-cyan-500/30 px-4 sm:px-6 py-3.5 flex-shrink-0 backdrop-blur-2xl relative shadow-[0_4px_25px_rgba(0,0,0,0.6)]">
       <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent"></div>
@@ -90,6 +97,15 @@ export default function PanelTopBar(p: PanelTopBarProps) {
           </button>
 
           <LanguageSelector />
+
+          <button
+            type="button"
+            onClick={() => setLight((v) => !v)}
+            className="p-2 rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all cursor-pointer"
+            title={light ? 'Tema escuro (preto)' : 'Tema claro (branco)'}
+          >
+            {light ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          </button>
 
           <button
             type="button"
