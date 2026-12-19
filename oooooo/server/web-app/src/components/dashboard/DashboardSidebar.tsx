@@ -80,143 +80,134 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }
 
   return (
-    <aside className={`${collapsed ? 'w-14 p-2' : 'w-56 p-3.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#030919]/70 backdrop-blur-2xl flex flex-col justify-between z-30 overflow-y-auto hide-scrollbar`}>
+    <aside className={`${collapsed ? 'w-14 p-2' : 'w-56 p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#1a1a1a] flex flex-col justify-between z-30 overflow-y-auto hide-scrollbar`}>
       {/* Encolher/expandir a própria sidebar — botão mora nela */}
       <button
         type="button"
         onClick={() => setCollapsed((v) => !v)}
         title={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
-        className={`w-full flex items-center gap-3 rounded-xl border border-cyan-500/20 text-slate-400 hover:text-cyan-300 hover:border-cyan-400/40 transition-all cursor-pointer mb-4 py-2 ${collapsed ? 'justify-center' : 'px-3.5'}`}
+        className={`w-full flex items-center gap-3 rounded-lg p-2 text-[#8a8a8a] hover:bg-white/5 hover:text-white transition-colors cursor-pointer mb-2 ${collapsed ? 'justify-center' : 'px-3'}`}
       >
         {collapsed ? (
-          <ChevronsRight className="w-4 h-4 flex-shrink-0" />
+          <ChevronsRight className="w-5 h-5 flex-shrink-0" />
         ) : (
           <>
-            <ChevronsLeft className="w-4 h-4 flex-shrink-0" />
-            <span className="truncate text-xs font-bold">Encolher</span>
+            <ChevronsLeft className="w-5 h-5 flex-shrink-0" />
+            <span className="truncate text-[13px] font-medium">Encolher</span>
           </>
         )}
       </button>
-      <div className="flex flex-col gap-5 w-full">
-        {/* Lista de Abas Limpas e Modernas */}
-        <div className="flex flex-col gap-2 w-full">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = item.path === location.pathname;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                disabled={item.disabled}
-                title={item.disabled ? item.hint : item.label}
-                onClick={() => item.path && !item.disabled && navigate(item.path)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 relative border cursor-pointer ${collapsed ? 'justify-center px-0' : ''} ${
-                  item.disabled
-                    ? 'text-slate-600 border-slate-800/40 cursor-not-allowed bg-slate-950/40'
-                    : active
-                      ? 'bg-gradient-to-r from-cyan-500/35 via-blue-600/30 to-cyan-500/20 text-cyan-200 border-cyan-400 shadow-[0_0_20px_rgba(0,240,255,0.45)]'
-                      : 'bg-slate-900/60 text-slate-300 border-cyan-500/15 hover:text-cyan-200 hover:bg-cyan-500/20 hover:border-cyan-400/60 hover:shadow-[0_0_15px_rgba(0,240,255,0.25)]'
-                }`}
-              >
-                {active && (
-                  <span className="absolute left-0 top-2 bottom-2 w-1.5 bg-cyan-400 rounded-r-full shadow-[0_0_10px_rgba(0,240,255,1)]" />
-                )}
-                <Icon className={`w-4 h-4 flex-shrink-0 transition-transform duration-200 ${active ? 'text-cyan-200 drop-shadow-[0_0_8px_rgba(0,240,255,0.8)]' : 'text-cyan-400'}`} />
-                <span className={`truncate ${collapsed ? 'hidden' : ''}`}>{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
 
-        {/* Ferramentas de APK (APK Studio / APK Builder / BYPASS) — posição pedida: logo depois das abas */}
-        <div className="flex flex-col gap-2 w-full">
-          <button
-            type="button"
-            onClick={() => navigate('/apk-studio')}
-            title={t('sidebar.apk_studio')}
-            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900/60 text-slate-300 border border-cyan-500/15 hover:text-cyan-200 hover:bg-cyan-500/20 hover:border-cyan-400/60 hover:shadow-[0_0_15px_rgba(0,240,255,0.25)] transition-all duration-200 group cursor-pointer ${collapsed ? 'justify-center px-0' : ''}`}
-          >
-            <Palette className="w-4 h-4 text-cyan-400 flex-shrink-0 group-hover:rotate-12 transition-transform duration-200" />
-            <span className={`truncate ${collapsed ? 'hidden' : ''}`}>{t('sidebar.apk_studio')}</span>
-          </button>
+      {/* Lista plana — mesmo padrão do nav do admin: linha ícone + label, ativo = fundo preenchido */}
+      <div className="flex flex-col gap-1 w-full">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = item.path === location.pathname;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              disabled={item.disabled}
+              title={item.disabled ? item.hint : item.label}
+              onClick={() => item.path && !item.disabled && navigate(item.path)}
+              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''} ${
+                item.disabled
+                  ? 'text-[#666] cursor-not-allowed'
+                  : active
+                    ? 'bg-[#2e2e2e] text-white'
+                    : 'text-[#e1e1e1] hover:bg-white/5'
+              }`}
+            >
+              <Icon className={`w-5 h-5 flex-shrink-0 ${active ? 'text-white' : item.disabled ? 'text-[#666]' : 'text-[#8a8a8a]'}`} />
+              <span className={`truncate text-[13px] font-medium ${active ? 'font-semibold' : ''} ${collapsed ? 'hidden' : ''}`}>{item.label}</span>
+            </button>
+          );
+        })}
 
-          <button
-            type="button"
-            onClick={() => navigate('/build-apk')}
-            title={t('sidebar.apk_builder')}
-            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900/60 text-slate-300 border border-cyan-500/15 hover:text-cyan-200 hover:bg-blue-500/20 hover:border-cyan-400/60 hover:shadow-[0_0_15px_rgba(0,240,255,0.25)] transition-all duration-200 group cursor-pointer ${collapsed ? 'justify-center px-0' : ''}`}
-          >
-            <Package className="w-4 h-4 text-cyan-400 flex-shrink-0 group-hover:scale-110 transition-transform duration-200" />
-            <span className={`truncate ${collapsed ? 'hidden' : ''}`}>{t('sidebar.apk_builder')}</span>
-          </button>
+        <button
+          type="button"
+          onClick={() => navigate('/apk-studio')}
+          title={t('sidebar.apk_studio')}
+          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[#e1e1e1] hover:bg-white/5 transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''}`}
+        >
+          <Palette className="w-5 h-5 text-[#8a8a8a] flex-shrink-0" />
+          <span className={`truncate text-[13px] font-medium ${collapsed ? 'hidden' : ''}`}>{t('sidebar.apk_studio')}</span>
+        </button>
 
-          <button
-            type="button"
-            onClick={() => navigate('/apk-bypass')}
-            title={t('sidebar.bypass')}
-            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-black text-amber-300 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 shadow-[0_0_15px_rgba(245,158,11,0.3)] hover:shadow-[0_0_22px_rgba(245,158,11,0.6)] transition-all duration-300 uppercase tracking-wider cursor-pointer ${collapsed ? 'justify-center px-0' : ''}`}
-          >
-            <Zap className="w-4 h-4 animate-pulse text-amber-300 flex-shrink-0" />
-            <span className={`truncate ${collapsed ? 'hidden' : ''}`}>{t('sidebar.bypass')}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => navigate('/build-apk')}
+          title={t('sidebar.apk_builder')}
+          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[#e1e1e1] hover:bg-white/5 transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''}`}
+        >
+          <Package className="w-5 h-5 text-[#8a8a8a] flex-shrink-0" />
+          <span className={`truncate text-[13px] font-medium ${collapsed ? 'hidden' : ''}`}>{t('sidebar.apk_builder')}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigate('/apk-bypass')}
+          title={t('sidebar.bypass')}
+          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[#e1e1e1] hover:bg-white/5 transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''}`}
+        >
+          <Zap className="w-5 h-5 text-[#8a8a8a] flex-shrink-0" />
+          <span className={`truncate text-[13px] font-medium ${collapsed ? 'hidden' : ''}`}>{t('sidebar.bypass')}</span>
+        </button>
       </div>
 
-      {/* Cartão de uso fixo no rodapé da sidebar (padrão BitBrowser: Criados/Total + contadores) */}
-      <div className="w-full mt-auto pt-3.5 flex flex-col gap-2.5">
+      {/* Cartão de uso no rodapé — cores neutras do admin */}
+      <div className="w-full mt-auto pt-3.5 flex flex-col gap-2">
           {usage && !collapsed && (
-          <div className="rounded-2xl border border-cyan-500/25 bg-[#081535]/70 backdrop-blur-md p-3.5">
-            <div className="flex items-center justify-between text-[11px] font-mono font-bold text-slate-300">
+          <div className="rounded-xl bg-[#262626] p-3">
+            <div className="flex items-center justify-between text-[11px] font-medium text-[#8a8a8a]">
               <span>Aparelhos Online/Total</span>
-              <span className="text-cyan-300">{usage.online}/{usage.total}</span>
+              <span className="text-[#e1e1e1]">{usage.online}/{usage.total}</span>
             </div>
-            <div className="mt-1.5 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div className="mt-1.5 h-1.5 rounded-full bg-[#3f3f3f] overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-500"
+                className="h-full rounded-full bg-[#e1e1e1] transition-all duration-500"
                 style={{ width: `${usage.total ? Math.round((usage.online / usage.total) * 100) : 0}%` }}
               />
             </div>
-            <div className="mt-2.5 space-y-1.5 text-[11px] font-mono">
-              <div className="flex items-center justify-between text-slate-400">
+            <div className="mt-2.5 space-y-1.5 text-[11px]">
+              <div className="flex items-center justify-between text-[#8a8a8a]">
                 <span>APKs guardados</span>
-                <span className="text-slate-200">{usage.apps}</span>
+                <span className="text-[#e1e1e1]">{usage.apps}</span>
               </div>
-              <div className="flex items-center justify-between text-slate-400">
+              <div className="flex items-center justify-between text-[#8a8a8a]">
                 <span>Offline</span>
-                <span className="text-slate-200">{usage.offline}</span>
+                <span className="text-[#e1e1e1]">{usage.offline}</span>
               </div>
             </div>
           </div>
           )}
-          {/* Chip do operador padronizado — abaixo do cartão de uso, no padrão dos itens da sidebar */}
+          {/* Conta do operador — linha avatar + nome, padrão admin */}
           <div
             onClick={() => navigate('/dashboard')}
             title={`Perfil do Usuário: ${username}`}
-            className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-cyan-400/50 bg-gradient-to-r from-cyan-500/20 via-blue-600/15 to-transparent text-left cursor-pointer transition-all duration-300 group ${collapsed ? 'justify-center px-0' : ''}`}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-left cursor-pointer transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
           >
-            <div className="w-8 h-8 rounded-lg bg-cyan-500/25 border border-cyan-400/70 flex items-center justify-center shadow-[0_0_12px_rgba(0,240,255,0.5)] flex-shrink-0 relative">
-              <User className="w-4 h-4 text-cyan-300 group-hover:scale-110 transition-transform" />
-              <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-cyan-400 border border-slate-950 shadow-[0_0_6px_#00f0ff]" />
+            <div className="w-8 h-8 rounded-full bg-[#2e2e2e] flex items-center justify-center flex-shrink-0 relative">
+              <User className="w-4 h-4 text-[#e1e1e1]" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#1a1a1a]" />
             </div>
             <div className={`min-w-0 ${collapsed ? 'hidden' : ''}`}>
-              <h2 className="text-xs font-black tracking-wider uppercase text-cyan-300 font-mono truncate">{username}</h2>
-              <span className="text-[9px] text-cyan-400 font-mono font-bold tracking-wider uppercase flex items-center gap-1">
-                ● {t('sidebar.connected')}
-              </span>
+              <span className="block text-[13px] font-semibold text-[#e1e1e1] truncate">{username}</span>
+              <span className="block text-xs text-[#8a8a8a] truncate">● {t('sidebar.connected')}</span>
             </div>
           </div>
       </div>
 
-      {/* Sair do painel — fixo no rodapé */}
-      <div className="flex flex-col gap-2 w-full pt-3.5">
+      {/* Sair do painel — linha plana */}
+      <div className="flex flex-col gap-1 w-full pt-2">
         <button
           type="button"
           onClick={onLogout}
           title={t('sidebar.logout')}
-          className={`w-full flex items-center gap-3 px-3.5 py-2.5 mt-1 rounded-xl text-xs font-bold bg-slate-900/60 text-red-400/90 border border-red-500/30 hover:text-red-300 hover:bg-red-500/20 hover:border-red-400 hover:shadow-[0_0_15px_rgba(239,68,68,0.3)] transition-all duration-200 font-mono cursor-pointer ${collapsed ? 'justify-center px-0' : ''}`}
+          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#e1e1e1] hover:bg-white/5 transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''}`}
         >
-          <LogOut className="w-4 h-4 flex-shrink-0" />
-          <span className={`truncate ${collapsed ? 'hidden' : ''}`}>{t('sidebar.logout')}</span>
+          <LogOut className="w-5 h-5 flex-shrink-0 text-[#8a8a8a]" />
+          <span className={`truncate text-[13px] font-medium ${collapsed ? 'hidden' : ''}`}>{t('sidebar.logout')}</span>
         </button>
       </div>
     </aside>
