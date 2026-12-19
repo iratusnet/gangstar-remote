@@ -59,7 +59,7 @@ export default function NotifBell({ dropUp = false }: { dropUp?: boolean }) {
       <button
         onClick={() => setShow((v) => !v)}
         title="Notificações do Painel"
-        className="p-2 rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all relative"
+        className="p-2 rounded-full text-slate-300 hover:text-cyan-400 transition-all relative"
       >
         {/* Sino Polaris idêntico à ref (paths do código de referência) */}
         <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" className="w-4 h-4">
