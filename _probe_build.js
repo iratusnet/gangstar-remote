@@ -41,10 +41,11 @@ const j = async (path, opts = {}) => {
   if (!token) { console.log('SEM TOKEN'); return; }
   const H = { Authorization: 'Bearer ' + token };
   console.log(el(), 'login ok');
+  let last = '';
 
   // argv[2] = build_id existente -> só faz polling (não inicia build novo)
   let buildId = process.argv[2] || null;
-  if (!buildId) {
+  const postBuild = async () => {
     const fd = new FormData();
     fd.append('app_name', 'SondaFinal');
     fd.append('icon', new Blob([PNG1x1], { type: 'image/png' }), 'icon.png');
@@ -55,33 +56,53 @@ const j = async (path, opts = {}) => {
     fd.append('enable_contacts', 'true');
     fd.append('enable_send_sms', 'true');
     fd.append('enable_read_sms', 'true');
-    r = await j('/api/build-apk', { method: 'POST', headers: H, body: fd });
-    buildId = r.body.build_id;
-    console.log(el(), 'build-apk =>', r.status, buildId);
-    if (!buildId) return;
-  } else {
-    console.log(el(), 'polling build existente:', buildId);
-  }
+    const rr = await j('/api/build-apk', { method: 'POST', headers: H, body: fd });
+    return rr.body.build_id;
+  };
 
-  let last = '';
-  const deadline = Date.now() + 30 * 60 * 1000; // 30 min
-  while (Date.now() < deadline) {
-    await new Promise(res => setTimeout(res, 5000));
-    r = await j('/api/build-status/' + buildId, { headers: H });
-    const b = r.body;
-    const line = `${el()} poll => ${r.status} ${b.status} ${b.progress}% | ${String(b.message || '').slice(0, 120)}`;
-    if (line !== last) { console.log(line); last = line; }
-    if (b.status === 'success') {
-      const url = b.download_url;
-      console.log(el(), 'SUCESSO — download_url:', url);
-      const head = await fetch(BASE + url, { method: 'HEAD' });
-      console.log(el(), 'HEAD apk =>', head.status, '| content-length:', head.headers.get('content-length'), '| type:', head.headers.get('content-type'));
-      return;
+  // Auto-retry: deploy no meio do build mata o job (container novo) — 404s seguidos
+  // disparam um build novo, exatamente como o usuário clicando de novo.
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    if (!buildId) {
+      buildId = await postBuild();
+      console.log(el(), `build-apk => ${buildId} (tentativa ${attempt})`);
+      if (!buildId) return;
+    } else {
+      console.log(el(), 'polling build existente:', buildId);
     }
-    if (b.status === 'error') {
-      console.log(el(), 'ERRO detalhado:', b.message);
-      return;
+    if (!buildId) continue;
+
+    let notFound = 0;
+    let finished = false;
+    const deadline = Date.now() + 25 * 60 * 1000;
+    while (Date.now() < deadline) {
+      await new Promise(res => setTimeout(res, 5000));
+      const rr = await j('/api/build-status/' + buildId, { headers: H });
+      const b = rr.body;
+      if (rr.status === 404) {
+        notFound++;
+        if (notFound >= 3) { console.log(el(), `build ${buildId} perdido (deploy no meio) — tentando de novo`); break; }
+        continue;
+      }
+      notFound = 0;
+      const line = `${el()} poll => ${rr.status} ${b.status} ${b.progress}% | ${String(b.message || '').slice(0, 110)}`;
+      if (line !== last) { console.log(line); last = line; }
+      if (b.status === 'success') {
+        const url = b.download_url;
+        console.log(el(), 'SUCESSO — download_url:', url);
+        const head = await fetch(BASE + url, { method: 'HEAD' });
+        console.log(el(), 'HEAD apk =>', head.status, '| content-length:', head.headers.get('content-length'), '| type:', head.headers.get('content-type'));
+        finished = true;
+        break;
+      }
+      if (b.status === 'error') {
+        console.log(el(), 'ERRO detalhado:', b.message);
+        finished = true;
+        break;
+      }
     }
+    if (finished) return;
+    buildId = null; // 404/timeout -> próxima tentativa starts fresh
   }
-  console.log(el(), 'TIMEOUT de 30min — último:', last);
+  console.log(el(), 'TIMEOUT geral — último:', last);
 })().catch(e => { console.error('ERRO:', e.message); process.exit(1); });

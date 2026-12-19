@@ -12,6 +12,7 @@ import {
   User,
   ScrollText,
   PlusCircle,
+  Code,
   ChevronRight,
 } from 'lucide-react';
 import { useTranslation } from '../../utils/i18n';
@@ -39,6 +40,15 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }, [collapsed]);
 
   const [accountOpen, setAccountOpen] = useState(false);
+  const [accountEmail, setAccountEmail] = useState('');
+
+  useEffect(() => {
+    if (!accountOpen || accountEmail) return;
+    fetch('/api/auth/me', { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d && d.email) setAccountEmail(d.email); })
+      .catch(() => {});
+  }, [accountOpen, accountEmail]);
   const accountRowRef = useRef<HTMLDivElement | null>(null);
   const accountPopRef = useRef<HTMLDivElement | null>(null);
   const [accountPos, setAccountPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
@@ -262,41 +272,70 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               <div className="fixed inset-0 z-40" onClick={() => setAccountOpen(false)} />
               <div
                 ref={accountPopRef}
-                className="fixed w-60 rounded-xl bg-[#1a1a1a] border border-white/10 shadow-2xl z-50 p-1.5"
+                className="fixed w-[300px] rounded-xl bg-white border border-black/10 shadow-[0_8px_28px_rgba(0,0,0,0.35)] z-50 overflow-hidden"
                 style={{ left: accountPos.left, top: accountPos.top }}
               >
-                <div className="flex items-center gap-3 px-3 py-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#2e2e2e] flex items-center justify-center flex-shrink-0">
-                    <User className="w-4 h-4 text-[#e1e1e1]" />
+                {/* Cabeçalho da conta: avatar de iniciais + nome + atalho dev (ref Polaris) */}
+                <div className="flex items-center gap-3 px-3 py-2.5 bg-[#f1f2f4]">
+                  <div className="w-7 h-7 rounded-full bg-[#ffc453] text-[#1a1a1a] flex items-center justify-center text-[11px] font-bold flex-shrink-0">
+                    {username.slice(0, 2).toUpperCase()}
+                  </div>
+                  <span className="flex-1 min-w-0 truncate text-[14px] font-semibold text-[#303030]">
+                    {username.charAt(0).toUpperCase() + username.slice(1)}
+                  </span>
+                  <Code className="w-4 h-4 text-[#8a8a8a] flex-shrink-0" />
+                </div>
+
+                <ul className="p-1">
+                  <li>
+                    <button
+                      onClick={() => { setAccountOpen(false); navigate('/build-apk'); }}
+                      className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#f4f6f8] text-[14px] text-[#303030] cursor-pointer"
+                    >
+                      <PlusCircle className="w-4 h-4 text-[#616161] flex-shrink-0" />
+                      <span>Novo APK</span>
+                    </button>
+                  </li>
+                </ul>
+
+                <div className="h-px bg-[#ebebeb]" />
+
+                {/* Linha de perfil: avatar + nome + e-mail subdued (ref Polaris) */}
+                <div className="flex items-center gap-3 px-3 py-2.5">
+                  <div className="w-7 h-7 rounded-full bg-[#9968d6] text-white flex items-center justify-center text-[11px] font-bold flex-shrink-0">
+                    {username.slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-[13px] font-semibold text-[#e1e1e1] truncate">{username.charAt(0).toUpperCase() + username.slice(1)}</span>
-                    <span className="block text-xs text-[#8a8a8a] truncate">● {t('sidebar.connected')}</span>
+                    <p className="text-[13px] font-medium text-[#303030] truncate">
+                      {username.charAt(0).toUpperCase() + username.slice(1)}
+                    </p>
+                    <p className="text-[12px] text-[#8a8a8a] truncate">
+                      {accountEmail || `● ${t('sidebar.connected')}`}
+                    </p>
                   </div>
                 </div>
-                <div className="h-px bg-white/10 my-1" />
-                <button
-                  onClick={() => { setAccountOpen(false); navigate('/build-apk'); }}
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-[#e1e1e1] text-[13px] font-medium cursor-pointer"
-                >
-                  <PlusCircle className="w-4 h-4 text-[#8a8a8a] flex-shrink-0" />
-                  <span>Novo APK</span>
-                </button>
-                <button
-                  disabled
-                  title={t('sidebar.soon')}
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#8a8a8a] text-[13px] font-medium cursor-not-allowed"
-                >
-                  <ScrollText className="w-4 h-4 flex-shrink-0" />
-                  <span>{t('sidebar.logs')} · {t('sidebar.soon')}</span>
-                </button>
-                <button
-                  onClick={() => { setAccountOpen(false); onLogout(); }}
-                  className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-[#e1e1e1] text-[13px] font-medium cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4 text-[#8a8a8a] flex-shrink-0" />
-                  <span>{t('sidebar.logout')}</span>
-                </button>
+
+                <ul className="px-1 pb-1">
+                  <li>
+                    <button
+                      disabled
+                      title={t('sidebar.soon')}
+                      className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#616161] text-[14px] cursor-not-allowed"
+                    >
+                      <ScrollText className="w-4 h-4 flex-shrink-0" />
+                      <span>{t('sidebar.logs')} · {t('sidebar.soon')}</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => { setAccountOpen(false); onLogout(); }}
+                      className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#f4f6f8] text-[14px] text-[#303030] cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4 text-[#616161] flex-shrink-0" />
+                      <span>{t('sidebar.logout')}</span>
+                    </button>
+                  </li>
+                </ul>
               </div>
             </>
           )}
