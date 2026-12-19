@@ -477,6 +477,10 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
           <svg aria-hidden className="absolute left-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
             <path d="M0 0 V18 H18 A18 18 0 0 1 0 0 Z" fill="#0a0a0a" />
           </svg>
+          {/* espelho da canoreira esquerda: mesmo fillet no canto superior-direito do reflexo */}
+          <svg aria-hidden className="absolute right-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
+            <path d="M18 0 V18 H0 A18 18 0 0 0 18 0 Z" fill="#0a0a0a" />
+          </svg>
         </div>
 
         {/* PAREDE DIREITA: espelho vertical idêntico ao do chão, com fillet no join com a navbar */}
