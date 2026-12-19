@@ -702,7 +702,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         usage={{ total: clientes.length, online: onlineCount, offline: offlineCount, apps: builds.length }}
       />
 
-      <div className={`flex-1 flex flex-col h-full min-w-0 relative z-10 overflow-hidden ${isMobile ? 'pb-4' : ''}`}>
+      <div className={`flex-1 flex flex-col h-full min-w-0 relative z-10 overflow-hidden pb-4`}>
         <PanelTopBar
           total={clientes.length}
           online={onlineCount}

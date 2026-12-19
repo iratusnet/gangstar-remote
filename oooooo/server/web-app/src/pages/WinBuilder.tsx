@@ -146,7 +146,7 @@ export default function WinBuilder({ onLogout }: WinBuilderProps) {
       <DashboardSidebar onLogout={onLogout} />
 
       {/* Conteúdo Principal com tema Azul Elétrico & Sapphire Neon */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
+      <div className="flex-1 flex flex-col h-full overflow-hidden pb-4">
         <PanelTopBar
           online={devices.filter((d) => d.is_online).length}
           offline={devices.filter((d) => !d.is_online).length}
