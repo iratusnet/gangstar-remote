@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { devicesAPI, apkStudioAPI, authAPI, getApiBaseUrl } from '../services/api';
 import type { Device } from '../types';
-import { RefreshCw, Package, Bell, Volume2, VolumeX, Activity, Trash2, Smartphone, Sparkles, Download, X, User, Zap, Monitor, Wifi, Eye, EyeOff, Copy } from 'lucide-react';
+import { RefreshCw, Package, Bell, Volume2, VolumeX, Activity, Trash2, Smartphone, Sparkles, Download, X, User, Wifi, Eye, EyeOff, Copy } from 'lucide-react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
 import DeviceTable from '../components/dashboard/DeviceTable';
 import ContextMenu from '../components/dashboard/ContextMenu';
@@ -752,32 +752,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                   >
                     <Smartphone className="w-4 h-4 text-cyan-400" />
                     {t('nav.my_apps')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/win-builder')}
-                    className="flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-cyan-600 via-blue-600 to-sky-500 hover:from-cyan-500 hover:to-blue-500 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-[0_0_18px_rgba(0,240,255,0.4)] transition-all transform hover:scale-105 active:scale-95 border border-cyan-400/40"
-                    title="Central Windows: Gerar Payload .EXE e Controle VNC de PCs"
-                  >
-                    <Monitor className="w-4 h-4 text-cyan-300" />
-                    <span>{t('nav.gen_exe')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/build-apk')}
-                    className="flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-[0_0_15px_rgba(0,240,255,0.35)] transition-all hover:scale-105 active:scale-95"
-                  >
-                    <Package className="w-4 h-4" />
-                    {t('nav.gen_apk')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/apk-bypass')}
-                    className="flex items-center gap-2 px-3.5 py-2 bg-gradient-to-r from-cyan-600 via-blue-600 to-sky-500 hover:from-cyan-500 hover:to-sky-400 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-[0_0_18px_rgba(6,182,212,0.5)] transition-all transform hover:scale-105 active:scale-95 border border-cyan-300/50"
-                    title="Build com Bypass (PROJETO: Bateria, Permissões, Dropper)"
-                  >
-                    <Zap className="w-4 h-4 text-cyan-200 animate-pulse" />
-                    {t('nav.gen_bypass')}
                   </button>
                 </div>
               )}
