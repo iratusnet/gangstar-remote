@@ -312,3 +312,15 @@ A virada: **o job não precisa de porta — ele chama o cc.**
 | órfãos do boot | cc | linha `queued/building` sem resultado → volta pra `queued` + trigger do run (params/ícone já estão no banco) |
 
 Efeito no painel: polling continua idêntico (`/api/build-status` lê memória→arquivo→DB); a barra agora sobe por ~12-15min no job **sem corrida de liveness** (job não tem sonda) e o APK chega ao cc por HTTP quando o job termina. O gargalo remanescente é só CPU do free tier — documentado, sem mistério.
+
+### 11.4 Atualização 19/12 (~21:00) — durabilidade e o que ainda espera
+
+| Mudança | Por quê |
+|---|---|
+| `DATABASE_URL=sqlite:////app/volume/gangstar_local.db` | sqlite no FS do contêiner morria a cada swap (linhas de build sumiam → 404 no polling); no volume sobrevive a qualquer recycle |
+| customCommand do job = `python -c urllib.urlretrieve(raw main/apk_job.py) && python apk_job.py` | a imagem slim **não tem wget** (run d0df7b95 FAILED com 0 linhas); com urllib o job baixa o pull-loop mais novo do GitHub no boot — a imagem vira detalhe |
+| `GANGSTAR_USE_JOB_QUEUE=1` de volta ao default | build off-box = cc leve = painel sem gargalo; o job não tem liveness nem rollout |
+| Janela de 503 periódica explicada | pod novo cai em **node frio**: pull da imagem 2.9GB ~25min em TASK_STARTING/sem logs — não é travamento, é pull; depois disso o loop do job já está vivo puxando a fila a cada 10s (logs `[APK-JOB] GET /api/build-queue`) |
+| Push GitHub quebrado (schannel `SEC_E_NO_CREDENTIALS` desde ~19:45) | fetch e push falham juntos; commits locais (`8de56c7`+) ficam no repo até a TLS do Windows recuperar ou outra sessão publicar |
+
+Estado no fechamento desta sessão: loop do job **vivo e pollando** a fila; cc aguardando pod subir (pull frio); fila com os builds pendentes (`5672789E` e filhos) prontos para o job compilar e reportar de volta por HTTP.
