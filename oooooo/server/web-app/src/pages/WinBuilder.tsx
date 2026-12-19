@@ -141,12 +141,12 @@ export default function WinBuilder({ onLogout }: WinBuilderProps) {
   );
 
   return (
-    <div className="flex h-screen bg-[#030712] text-blue-50 font-sans overflow-hidden">
+    <div className="flex h-screen bg-transparent text-blue-50 font-sans overflow-hidden">
       {/* Sidebar Principal */}
       <DashboardSidebar onLogout={onLogout} />
 
       {/* Conteúdo Principal com tema Azul Elétrico & Sapphire Neon */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#071330] via-[#030919] to-[#02050e]">
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
         <PanelTopBar
           online={devices.filter((d) => d.is_online).length}
           offline={devices.filter((d) => !d.is_online).length}
