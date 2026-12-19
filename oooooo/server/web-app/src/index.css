@@ -1365,3 +1365,17 @@ html.theme-invert video,
 html.theme-invert .no-invert {
   filter: invert(1) hue-rotate(180deg);
 }
+
+/* Zero sombras e brilhos em 100% do front: box-shadow/text-shadow/drop-shadow/blur de glow */
+*, *::before, *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+[class*="blur-"]:not([class*="backdrop-blur-"]) { filter: none !important; }
+[class*="drop-shadow-"] { filter: none !important; }
+img, canvas, video, svg { filter: none !important; }
+/* Tema claro realinha as midias (important depois = vence a regra acima) */
+html.theme-invert img,
+html.theme-invert canvas,
+html.theme-invert video,
+html.theme-invert svg { filter: invert(1) hue-rotate(180deg) !important; }

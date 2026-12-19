@@ -73,7 +73,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }
 
   return (
-    <aside className="w-56 flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#040816]/40 backdrop-blur-md border-r border-cyan-500/20 flex flex-col justify-between p-3.5 shadow-[5px_0_30px_rgba(0,0,0,0.6)] z-30 overflow-y-auto hide-scrollbar">
+    <aside className="w-56 flex-shrink-0 h-[calc(100vh-1.5rem)] max-h-screen sticky top-3 ml-3 mr-1.5 my-0 rounded-3xl border border-cyan-500/25 bg-[#040816]/60 backdrop-blur-md flex flex-col justify-between p-3.5 shadow-[0_18px_50px_rgba(0,0,0,0.65)] z-30 overflow-y-auto hide-scrollbar">
       <div className="flex flex-col gap-5 w-full">
         {/* Card do Perfil do Usuário / Operador */}
         <div 
