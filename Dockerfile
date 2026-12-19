@@ -57,6 +57,7 @@ COPY oooooo/android-rat/ ./android-rat/
 # local.properties do repo aponta para Windows morto; ANDROID_HOME/JAVA_HOME
 # via ENV cobrem o gradle. O APK do pre-warm é descartado (o que fica é o cache).
 RUN rm -f android-rat/local.properties \
+    && sed -i '/^org\.gradle\.java\.home/d' android-rat/gradle.properties \
     && chmod +x android-rat/gradlew \
     && cd android-rat \
     && ./gradlew assembleRelease \

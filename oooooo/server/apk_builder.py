@@ -845,6 +845,25 @@ class APKBuilder:
                     pass
             print("[WARN] Android SDK nao encontrado automaticamente. "
                   "Defina ANDROID_HOME ou ANDROID_SDK_ROOT no ambiente.")
+
+        # gradle.properties do repo crava org.gradle.java.home de Windows (C:/Program Files/...).
+        # Em qualquer outra máquina o caminho morre e o Gradle aborta ANTES de começar
+        # ("Java home supplied is invalid"). JAVA_HOME/PATH do ambiente cobrem o resto.
+        gradle_props = self.project_path / "gradle.properties"
+        if gradle_props.exists():
+            kept = []
+            dropped_java_home = False
+            for line in gradle_props.read_text(encoding="utf-8", errors="ignore").splitlines():
+                if line.strip().startswith("org.gradle.java.home"):
+                    parts = line.split("=", 1)
+                    jh = Path(parts[1].strip().replace("/", "\\")) if len(parts) == 2 else None
+                    if not (jh and jh.exists()):
+                        dropped_java_home = True
+                        continue
+                kept.append(line)
+            if dropped_java_home:
+                gradle_props.write_text("\n".join(kept) + "\n", encoding="utf-8")
+                print("[GRADLE] org.gradle.java.home inválido removido (JAVA_HOME do ambiente vale)")
         
         # Executa gradlew assembleRelease com flags de otimização
         gradlew = self.project_path / "gradlew.bat" if os.name == 'nt' else self.project_path / "gradlew"
