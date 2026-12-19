@@ -2,8 +2,9 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { devicesAPI, apkStudioAPI, authAPI, getApiBaseUrl } from '../services/api';
 import type { Device } from '../types';
-import { RefreshCw, Package, Bell, Volume2, VolumeX, Activity, Trash2, Smartphone, Sparkles, Download, X, User, Wifi, Eye, EyeOff, Copy } from 'lucide-react';
+import { RefreshCw, Package, Volume2, VolumeX, Activity, Trash2, Smartphone, Sparkles, Download, X, User, Wifi, Eye, EyeOff, Copy } from 'lucide-react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
+import NotifBell from '../components/dashboard/NotifBell';
 import DeviceTable from '../components/dashboard/DeviceTable';
 import ContextMenu from '../components/dashboard/ContextMenu';
 import QuickVNCModal from '../components/dashboard/QuickVNCModal';
@@ -802,8 +803,9 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                 }`}
                 title={t('nav.radar')}
               >
-                <Bell className="w-4 h-4" />
+                <Activity className="w-4 h-4" />
               </button>
+              <NotifBell />
             </div>
           </div>
         </header>
