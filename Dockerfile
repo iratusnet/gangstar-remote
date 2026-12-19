@@ -25,6 +25,8 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     GANGSTAR_HOST=0.0.0.0
 
+WORKDIR /app
+
 # ── Toolchain Android: JDK 17 (AGP 8.2 exige) + unzip/curl p/ sdkmanager ────
 RUN apt-get update \
     && apt-get install -y --no-install-recommends openjdk-17-jdk-headless unzip curl \
