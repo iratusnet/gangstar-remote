@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { Bell } from 'lucide-react';
 import { devicesAPI } from '../../services/api';
 import type { Device } from '../../types';
 
@@ -62,7 +61,27 @@ export default function NotifBell({ dropUp = false }: { dropUp?: boolean }) {
         title="Notificações do Painel"
         className="p-2 rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all relative"
       >
-        <Bell className="w-4 h-4" />
+        {/* Sino Polaris idêntico à ref (paths do código de referência) */}
+        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" className="w-4 h-4">
+          <svg fill="none" height="12" overflow="visible" viewBox="0 0 14 12" width="14" x="1.0752" y="0.5">
+            <path
+              d="M6.9248 0.75C8.99587 0.75 10.6748 2.42893 10.6748 4.5V5.00977C10.6748 6.29017 11.3489 7.47646 12.4482 8.13281L12.5127 8.1709C13.4997 8.76015 13.1761 10.266 12.0342 10.3975L9.51367 10.6865L8.06641 10.75H5.69531L4.23926 10.6758L1.81641 10.3975C0.674456 10.2661 0.350866 8.76017 1.33789 8.1709L1.40234 8.13281C2.50173 7.47646 3.17478 6.29017 3.1748 5.00977V4.5C3.1748 2.42908 4.85394 0.750245 6.9248 0.75Z"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="square"
+              strokeLinejoin="round"
+              strokeWidth="1.5"
+            />
+          </svg>
+          <g transform="translate(5.31836 10.75)">
+            <path
+              d="M4.48926 0.75C4.50624 0.83121 4.52166 0.919096 4.53613 1.01074C4.58832 1.34113 4.61426 1.67011 4.61426 1.84961C4.61423 2.85179 3.77009 3.70215 2.68164 3.70215C1.59342 3.7019 0.750024 2.85165 0.75 1.84961C0.75 1.67011 0.775937 1.34113 0.828125 1.01074C0.842603 0.919093 0.858015 0.831212 0.875 0.75H4.48926Z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
+          </g>
+        </svg>
         {notifs.length > 0 && (
           <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-cyan-400" />
         )}
