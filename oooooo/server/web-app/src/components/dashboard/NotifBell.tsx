@@ -31,7 +31,9 @@ export default function NotifBell() {
       setDevices(data);
     } catch { /* painel segue sem a lista */ }
     try {
-      const res = await fetch('/api/activity-feed?limit=20');
+      const res = await fetch('/api/activity-feed?limit=20', {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+      });
       if (res.ok) setBankEvents(await res.json());
     } catch { /* feed opcional */ }
   }, []);

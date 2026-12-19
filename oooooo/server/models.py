@@ -94,6 +94,13 @@ class APKBuild(Base):
     owner_id = Column(Integer, ForeignKey("operators.id"), nullable=False)  # Quem buildou
     app_name = Column(String(100), nullable=True)  # Nome do app
     created_at = Column(DateTime, default=datetime.utcnow)
+
+    # Status durável do build — sobrevive a restart do servidor (o dict em memória morre)
+    status = Column(String(20), default="building", index=True)  # building | done | error
+    progress = Column(Integer, default=0)  # 0-100
+    message = Column(Text, nullable=True)  # mensagem/erro detalhado para o painel
+    apk_name = Column(String(200), nullable=True)  # nome do arquivo gerado em downloads/
+    download_url = Column(String(300), nullable=True)  # URL relativa de download do APK
     
     # Relacionamento
     owner = relationship("Operator")

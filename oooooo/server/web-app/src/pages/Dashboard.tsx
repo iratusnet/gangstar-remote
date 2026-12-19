@@ -1018,7 +1018,8 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         </div>
 
         {/* REFLEXO DA NAVBAR: metade da altura, vazio, espelhado no rodapé (cova invertida no join esquerdo) */}
-        <div className="hidden md:block sticky bottom-0 z-30 h-4 flex-shrink-0 relative bg-[#0a0a0a] rounded-tl-[18px]">
+        <div className="hidden md:block sticky bottom-0 z-30 h-4 flex-shrink-0 relative bg-[#0a0a0a]">
+          <span aria-hidden className="absolute left-0 bottom-full w-[18px] h-[18px] bg-[#0a0a0a] [mask-image:radial-gradient(circle_at_100%_0%,transparent_15px,black_18px)]" />
         </div>
       </div>
 

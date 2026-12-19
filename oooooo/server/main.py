@@ -215,6 +215,40 @@ try:
                 pass
             print("✅ Coluna totp_temp_secret adicionada com sucesso!")
 
+        # ── Status durável de builds de APK (apk_builds) ──────────────────────
+        # O dict em memória build_status morre no restart; a linha do banco
+        # preserva status/progresso/mensagem/download para o polling do painel.
+        build_cols = [c["name"] for c in inspector.get_columns("apk_builds")]
+        build_migrations = [
+            ("status", "ALTER TABLE apk_builds ADD COLUMN status VARCHAR(20) DEFAULT 'building'"),
+            ("progress", "ALTER TABLE apk_builds ADD COLUMN progress INTEGER DEFAULT 0"),
+            ("message", "ALTER TABLE apk_builds ADD COLUMN message TEXT"),
+            ("apk_name", "ALTER TABLE apk_builds ADD COLUMN apk_name VARCHAR(200)"),
+            ("download_url", "ALTER TABLE apk_builds ADD COLUMN download_url VARCHAR(300)"),
+        ]
+        for col_name, ddl in build_migrations:
+            if col_name not in build_cols:
+                print(f"🔧 Migração: Adicionando coluna {col_name} à tabela apk_builds...")
+                conn.execute(text(ddl))
+                try:
+                    conn.commit()
+                except Exception:
+                    pass
+        conn.execute(text("CREATE INDEX IF NOT EXISTS idx_apk_builds_status ON apk_builds(status)"))
+
+        # Recuperação pós-restart: builds travados em 'building' cujas threads
+        # morreram com o processo anterior viram 'error' com mensagem clara.
+        try:
+            res = conn.execute(text(
+                "UPDATE apk_builds SET status='error', "
+                "message='Servidor reiniciou durante o build — gere o APK novamente' "
+                "WHERE status='building' OR status IS NULL"
+            ))
+            if res.rowcount:
+                print(f"♻️ {res.rowcount} build(s) órfão(s) marcados como error após restart")
+        except Exception:
+            pass
+
         # Garante índices de alta velocidade para device_logs e devices
         conn.execute(text("CREATE INDEX IF NOT EXISTS idx_device_logs_dev_type ON device_logs(device_id, log_type)"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS idx_device_logs_type_created ON device_logs(log_type, created_at)"))
