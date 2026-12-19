@@ -91,6 +91,16 @@ logging.basicConfig(level=logging.ERROR)  # Apenas erros críticos
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.WARNING)  # Apenas warnings e erros
 
+
+def _android_rat_root() -> str:
+    """android-rat vive como irmão do server no repo e como /app/android-rat dentro da imagem —
+    resolve o que existir, senão o copytree do build morre com FileNotFoundError no container."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for cand in (os.path.join(here, "..", "android-rat"), os.path.join(here, "android-rat")):
+        if os.path.isdir(cand):
+            return cand
+    return os.path.join(here, "android-rat")
+
 # ==================== OTIMIZAÇÕES DE PERFORMANCE - VPS POTENTE (24GB RAM, 10 CORES) ====================
 import gc
 import sys
@@ -6064,7 +6074,7 @@ def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_i
         
         # Caminho do projeto Android
         server_dir = os.path.dirname(os.path.abspath(__file__))
-        project_dir = os.path.join(server_dir, "..", "android-rat")
+        project_dir = _android_rat_root()
         
         # URL do servidor (VPS)
         ngrok_url = gangstar_env.public_ws_url(f"build_id={build_id}")
@@ -6669,7 +6679,7 @@ def build_visual_apk_background(build_id: str, template_data: dict, owner_id: in
         
         # Caminhos do projeto
         server_dir = os.path.dirname(os.path.abspath(__file__))
-        project_dir = os.path.join(server_dir, "..", "android-rat")
+        project_dir = _android_rat_root()
         
         # 1. Salva configuração de telas no assets do Android para o app ler
         visual_build_status[build_id] = {"status": "building", "progress": 15, "message": "Salvando configuração de telas..."}
@@ -7251,7 +7261,7 @@ def build_studio_apk_background(build_id: str, project: dict, owner_id: int):
         studio_build_status[build_id] = {"status": "building", "progress": 5, "message": f"Iniciando build: {apk_type_label}"}
         
         # 1. Cria diretório temporário
-        project_dir = Path(__file__).parent.parent / "android-rat"
+        project_dir = Path(_android_rat_root())
         temp_dir = Path(tempfile.mkdtemp(prefix=f"apk_studio_{build_id}_"))
         
         studio_build_status[build_id] = {"status": "building", "progress": 10, "message": "Copiando projeto..."}
