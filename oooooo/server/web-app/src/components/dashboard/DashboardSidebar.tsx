@@ -194,7 +194,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
       )}
 
       {/* Sair do painel — fixo no rodapé */}
-      <div className="flex flex-col gap-2 w-full pt-3.5 border-t border-cyan-500/20">
+      <div className="flex flex-col gap-2 w-full pt-3.5">
         <button
           type="button"
           disabled
