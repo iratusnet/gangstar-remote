@@ -58,53 +58,88 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
     }
   };
 
-  // Polling do status do build
+  // Polling do status do build — adaptativo: 2s normal, 8s com servidor fora do ar.
+  // Sem isso, uma reciclagem/rollout do contêiner enchia o console de 503 (2s x servidor morto).
   useEffect(() => {
     if (!buildId || !building) return;
 
     let notFoundStreak = 0; // 404s seguidos = build perdido (restart do servidor)
-    const interval = setInterval(async () => {
+    let downStreak = 0;     // 5xx/rede quebrada seguidos = servidor fora do ar
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const stop = () => { stopped = true; clearTimeout(timer); };
+
+    const tick = async () => {
+      if (stopped) return;
+      let delay = 2000;
       try {
         const token = localStorage.getItem('token');
         const response = await fetch(`${getApiBaseUrl()}/api/build-status/${buildId}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
-        
+
         if (response.status === 404) {
           // O servidor não conhece mais este build (reiniciou e o estado efêmero morreu).
-          // Para de martelar: 3 falhas seguidas encerram com mensagem clara.
           notFoundStreak += 1;
+          downStreak = 0;
           if (notFoundStreak >= 3) {
             setBuilding(false);
             setError('Build não encontrado no servidor (ele reiniciou durante a compilação). Clique em "Construir APK" novamente.');
-            clearInterval(interval);
+            stop();
+            return;
           }
-          return;
-        }
-        notFoundStreak = 0;
-        
-        if (response.ok) {
-          const data = await response.json();
-          setBuildProgress(data.progress || 0);
-          setBuildMessage(data.message || '');
-          
-          if (data.status === 'success' || data.status === 'done') {
+        } else if (response.status >= 500) {
+          // Servidor fora do ar (reciclagem/rollout do contêiner): espera mais entre
+          // tentativas e desiste depois de ~1min parado, com mensagem própria.
+          downStreak += 1;
+          notFoundStreak = 0;
+          delay = 8000;
+          if (downStreak >= 8) {
             setBuilding(false);
-            setBuildSuccess(true);
-            setDownloadUrl(data.download_url || (data.result && data.result.download_url) || '');
-            clearInterval(interval);
-          } else if (data.status === 'error') {
-            setBuilding(false);
-            setError(data.message || 'Erro no build');
-            clearInterval(interval);
+            setError('Servidor indisponível durante a compilação (contêiner reiniciando). Clique em "Construir APK" novamente.');
+            stop();
+            return;
+          }
+        } else {
+          notFoundStreak = 0;
+          downStreak = 0;
+          if (response.ok) {
+            const data = await response.json();
+            setBuildProgress(data.progress || 0);
+            setBuildMessage(data.message || '');
+
+            if (data.status === 'success' || data.status === 'done') {
+              setBuilding(false);
+              setBuildSuccess(true);
+              setDownloadUrl(data.download_url || (data.result && data.result.download_url) || '');
+              stop();
+              return;
+            } else if (data.status === 'error') {
+              setBuilding(false);
+              setError(data.message || 'Erro no build');
+              stop();
+              return;
+            }
           }
         }
       } catch (err) {
-        console.error('Erro ao verificar status:', err);
+        // rede quebrada conta como servidor fora do ar
+        downStreak += 1;
+        notFoundStreak = 0;
+        delay = 8000;
+        if (downStreak >= 8) {
+          setBuilding(false);
+          setError('Servidor indisponível durante a compilação. Clique em "Construir APK" novamente.');
+          stop();
+          return;
+        }
       }
-    }, 2000);
+      timer = setTimeout(tick, delay);
+    };
 
-    return () => clearInterval(interval);
+    timer = setTimeout(tick, 2000);
+    return () => { stopped = true; clearTimeout(timer); };
   }, [buildId, building]);
 
   const handleBuild = async () => {
