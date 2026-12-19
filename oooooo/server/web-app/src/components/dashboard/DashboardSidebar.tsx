@@ -11,6 +11,8 @@ import {
   LogOut,
   Zap,
   User,
+  PlusCircle,
+  ChevronRight,
 } from 'lucide-react';
 import { useTranslation } from '../../utils/i18n';
 import NotifBell from './NotifBell';
@@ -29,6 +31,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   const username = (typeof window !== 'undefined' && localStorage.getItem('username')) || 'OPERADOR';
 
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('gangstar_sidebar_collapsed') === '1');
+  const [appsOpen, setAppsOpen] = useState(true);
 
   useEffect(() => {
     localStorage.setItem('gangstar_sidebar_collapsed', collapsed ? '1' : '0');
@@ -154,6 +157,31 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           <Zap className="w-5 h-5 text-[#8a8a8a] flex-shrink-0" />
           <span className={`truncate text-[13px] font-medium ${collapsed ? 'hidden' : ''}`}>{t('sidebar.bypass')}</span>
         </button>
+
+        {/* Seção Apps — heading com caret + linha Add, padrão do nav admin */}
+        {!collapsed && (
+          <div className="w-full pt-3">
+            <button
+              type="button"
+              onClick={() => setAppsOpen((v) => !v)}
+              className="w-full flex items-center gap-2 px-3 py-1.5 text-[13px] font-medium text-[#8a8a8a] hover:text-[#e1e1e1] transition-colors cursor-pointer"
+            >
+              <span className="truncate">Apps</span>
+              <ChevronRight className={`w-3 h-3 flex-shrink-0 transition-transform ${appsOpen ? 'rotate-90' : ''}`} />
+            </button>
+            {appsOpen && (
+              <button
+                type="button"
+                onClick={() => navigate('/build-apk')}
+                title="Adicionar app — gerar APK"
+                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[#e1e1e1] hover:bg-white/5 transition-colors cursor-pointer"
+              >
+                <PlusCircle className="w-5 h-5 text-[#8a8a8a] flex-shrink-0" />
+                <span className="truncate text-[13px] font-medium">Add</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Cartão de uso no rodapé — cores neutras do admin */}
