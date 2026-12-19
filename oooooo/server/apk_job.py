@@ -4,31 +4,51 @@ Job builder de APKs — roda SOB DEMANDA no Northflank (job manual gangstar-apk-
 Por quê existe: no free tier o serviço cc é preso em 0.2 vCPU/512MB E tem liveness
 probe — o gradle saturava a CPU, a sonda de saúde falhava e o kubelet reciclava o
 container no meio do build (corrida ~50/50). O job não tem liveness nem rollout:
-roda até terminar. O volume compartilhado é o barramento entre os dois:
+roda até terminar.
 
-  volume/queue/<build_id>.json    pedido do build (params) — escrito pelo C&C
-  volume/queue/icon_<id>.png      ícone do pedido
-  volume/results/<build_id>.json  progresso/resultado ao vivo — lido pelo C&C
-  volume/downloads/<apk>.apk      APK final — servido pelo C&C
+Barramento HTTP (pull-loop): o free tier não dá porta pro job nem volume
+compartilhado entre pods, então o job PUXA a fila do cc e DEVOLVE progresso/APK:
 
-O job termina sozinho quando a fila esvazia + IDLE_EXIT_SEC de silêncio
-(Northflank cobra job por segundo rodado, não por mês).
+  GET  {CC}/api/build-queue?limit=3   fila {build_id, app_name, params_json, icon_b64}
+  POST {CC}/api/build-report          {build_id, status, progress, message, apk_name?,
+                                       apk_b64?, download_url?} — throttle ~4s,
+                                       done/error sempre posta
+
+Ambas com header X-Gangstar-Token. No `done`, o job lê o APK de
+volume/downloads/<apk_name> e manda em base64; o cc marca a linha 'done' e o
+item sai da fila (sem rebuild). O volume local continua existindo como cache:
+
+  volume/queue/icon_<id>.png      ícone do pedido (run_build lê dessa path)
+  volume/results/<build_id>.json  espelho do progresso (apk_job_server lê)
+  volume/downloads/<apk>.apk      APK final
+
+O job termina sozinho quando a fila esvazia + GANGSTAR_JOB_IDLE_EXIT_SEC de
+silêncio (Northflank cobra job por segundo rodado, não por mês).
 """
 
+import base64
 import json
 import os
 import re
 import shutil
+import sys
 import tempfile
 import threading
 import time
 from pathlib import Path
 
+import requests
+
+CC_URL = os.environ.get("GANGSTAR_CC_URL", "").strip().rstrip("/")
+INTERNAL_TOKEN = os.environ.get("GANGSTAR_INTERNAL_TOKEN", "").strip()
 VOL = Path(os.environ.get("GANGSTAR_VOLUME_DIR", "/app/volume"))
 QUEUE = VOL / "queue"
 RESULTS = VOL / "results"
 DOWNLOADS = VOL / "downloads"
-IDLE_EXIT_SEC = float(os.environ.get("GANGSTAR_JOB_IDLE_EXIT_SEC", "90"))
+IDLE_EXIT_SEC = float(os.environ.get("GANGSTAR_JOB_IDLE_EXIT_SEC", "1800"))
+POLL_INTERVAL_SEC = 10.0     # intervalo entre pulls da fila
+REPORT_MIN_INTERVAL_SEC = 4.0  # throttle dos POSTs de progresso (done/error posta sempre)
+HTTP_TIMEOUT_SEC = 20.0
 
 
 def _result_path(build_id: str) -> Path:
@@ -146,37 +166,131 @@ def run_build(build_id: str, params: dict, publish=None) -> None:
          download_url=f"/api/download-apk/{apk_filename}")
 
 
+class CcReporter:
+    """publish(build_id, **kw) para o run_build: espelha no volume e posta pro cc.
+
+    Throttle: no máximo 1 POST a cada REPORT_MIN_INTERVAL_SEC, MAS status
+    done/error posta sempre. Rede caída não mata nada: loga e o payload fica
+    pendente até o próximo flush (tick do pull-loop).
+    """
+
+    def __init__(self) -> None:
+        self._headers = {"X-Gangstar-Token": INTERNAL_TOKEN} if INTERNAL_TOKEN else {}
+        self._last_post = 0.0
+        self._pending = None  # (build_id, kw) aguardando janela/rede
+
+    def __call__(self, build_id: str, **kw) -> None:
+        write_result(build_id, **kw)  # espelho local (apk_job_server lê)
+        status = kw.get("status")
+        if status in ("done", "error"):
+            self._post(build_id, kw)
+            return
+        if time.time() - self._last_post < REPORT_MIN_INTERVAL_SEC:
+            self._pending = (build_id, dict(kw))  # o próximo emit carrega o estado mais novo
+            return
+        self._post(build_id, kw)
+
+    def flush(self) -> None:
+        """Tenta reenviar um progresso pendente (rede caiu no último post)."""
+        if self._pending and time.time() - self._last_post >= REPORT_MIN_INTERVAL_SEC:
+            build_id, kw = self._pending
+            self._pending = None
+            self._post(build_id, kw)
+
+    def _post(self, build_id: str, kw: dict) -> None:
+        payload = {"build_id": build_id, "status": kw.get("status"),
+                   "progress": kw.get("progress"), "message": kw.get("message")}
+        apk_name = kw.get("apk_name")
+        if apk_name:
+            payload["apk_name"] = apk_name
+            payload["download_url"] = kw.get("download_url") or f"/api/download-apk/{apk_name}"
+            if kw.get("status") == "done":
+                apk_path = DOWNLOADS / apk_name
+                try:
+                    payload["apk_b64"] = base64.b64encode(apk_path.read_bytes()).decode("ascii")
+                except OSError as e:
+                    print(f"[APK-JOB] APK não lido para {apk_name}: {e}", flush=True)
+        try:
+            resp = requests.post(f"{CC_URL}/api/build-report", json=payload,
+                                 headers=self._headers, timeout=HTTP_TIMEOUT_SEC)
+            resp.raise_for_status()
+            self._last_post = time.time()
+        except Exception as e:
+            print(f"[APK-JOB] POST /api/build-report falhou ({build_id}): {e}", flush=True)
+
+
+def _save_icon(build_id: str, icon_b64) -> None:
+    """Grava QUEUE/icon_<build_id>.png — o run_build lê o ícone dessa path."""
+    b64 = icon_b64
+    if b64.startswith("data:") and "," in b64:  # aceita data URL também
+        b64 = b64.split(",", 1)[1]
+    QUEUE.mkdir(parents=True, exist_ok=True)
+    (QUEUE / f"icon_{build_id}.png").write_bytes(base64.b64decode(b64))
+
+
+def _fetch_queue(headers: dict) -> list:
+    resp = requests.get(f"{CC_URL}/api/build-queue", params={"limit": 3},
+                        headers=headers, timeout=HTTP_TIMEOUT_SEC)
+    resp.raise_for_status()
+    data = resp.json()
+    return data if isinstance(data, list) else []
+
+
 def main() -> None:
+    if not CC_URL:
+        print("[APK-JOB] GANGSTAR_CC_URL ausente — nada puxar (dev local); job encerrando", flush=True)
+        return
+
     QUEUE.mkdir(parents=True, exist_ok=True)
     RESULTS.mkdir(parents=True, exist_ok=True)
     DOWNLOADS.mkdir(parents=True, exist_ok=True)
-    print(f"[APK-JOB] up — fila={QUEUE} resultados={RESULTS} downloads={DOWNLOADS}", flush=True)
+    headers = {"X-Gangstar-Token": INTERNAL_TOKEN} if INTERNAL_TOKEN else {}
+    print(f"[APK-JOB] up — cc={CC_URL} fila={QUEUE} downloads={DOWNLOADS} "
+          f"idle_exit={IDLE_EXIT_SEC:.0f}s", flush=True)
 
     last_active = time.time()
     while True:
-        pending = sorted(q for q in QUEUE.glob("*.json") if not _result_path(q.stem).exists())
-        if pending:
-            for q in pending:
-                build_id = q.stem
-                try:
-                    params = json.loads(q.read_text(encoding="utf-8"))
-                except Exception as e:
-                    write_result(build_id, status="error", progress=0,
-                                 message=f"Pedido corrompido: {e}")
-                    continue
-                params.setdefault("build_id", build_id)
-                print(f"[APK-JOB] build {build_id}: {params.get('app_name')}", flush=True)
-                try:
-                    run_build(build_id, params)
-                except Exception as e:
-                    write_result(build_id, status="error", progress=0, message=str(e))
-                print(f"[APK-JOB] build {build_id} finalizado", flush=True)
-            last_active = time.time()
-        else:
+        try:
+            items = _fetch_queue(headers)
+        except Exception as e:
+            items = []
+            print(f"[APK-JOB] GET /api/build-queue falhou: {e}", flush=True)
+
+        if not items:
             if time.time() - last_active > IDLE_EXIT_SEC:
                 print("[APK-JOB] fila vazia + silêncio — job encerrando", flush=True)
-                return
-            time.sleep(5)
+                sys.exit(0)
+            time.sleep(POLL_INTERVAL_SEC)
+            continue
+
+        last_active = time.time()
+        for item in items:
+            build_id = str(item.get("build_id") or "")
+            if not build_id:
+                continue
+            try:
+                params = json.loads(item.get("params_json") or "{}")
+            except Exception as e:
+                print(f"[APK-JOB] build {build_id}: params_json corrompido: {e}", flush=True)
+                CcReporter()(build_id, status="error", progress=0,
+                             message=f"Pedido corrompido: {e}")
+                continue
+            params.setdefault("build_id", build_id)
+            icon_b64 = item.get("icon_b64")
+            if icon_b64:
+                try:
+                    _save_icon(build_id, icon_b64)
+                except Exception as e:
+                    print(f"[APK-JOB] build {build_id}: ícone falhou ({e}) — seguindo sem ícone", flush=True)
+            print(f"[APK-JOB] build {build_id}: {params.get('app_name') or item.get('app_name')}", flush=True)
+            reporter = CcReporter()
+            try:
+                run_build(build_id, params, publish=reporter)
+            except Exception as e:
+                print(f"[APK-JOB] build {build_id} explodiu: {e}", flush=True)
+                reporter(build_id, status="error", progress=0, message=str(e))
+            print(f"[APK-JOB] build {build_id} finalizado", flush=True)
+        last_active = time.time()
 
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ from ip_utils import esconder_ip, mask_ip
 import os
 import time
 import re
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, HTTPException, status, UploadFile, File, Form, Request, BackgroundTasks, Body, Query
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, HTTPException, status, UploadFile, File, Form, Request, BackgroundTasks, Body, Query, Header
 from fastapi.middleware.cors import CORSMiddleware
 import io
 from pydantic import BaseModel
@@ -453,9 +453,16 @@ try:
                     requeue += 1
                     _buildbox_resume(bid)
                 elif pj:
-                    # Órfão com params no banco: re-envia in-process (timer deixa o boot terminar)
+                    # Órfão com params no banco: volta pra fila do job (caminho padrão)
+                    # ou re-envia in-process quando o job está desligado.
                     requeue += 1
-                    threading.Timer(20, _resubmit_orphan, args=(bid, pj, ib, owner_id, uname)).start()
+                    if os.environ.get("GANGSTAR_USE_JOB_QUEUE", "1") == "1":
+                        conn.execute(text(
+                            "UPDATE apk_builds SET status='queued', progress=5, message='Na fila do job de build (retomado após restart)' WHERE build_id=:b"
+                        ), {"b": bid})
+                        _trigger_apk_job()
+                    else:
+                        threading.Timer(20, _resubmit_orphan, args=(bid, pj, ib, owner_id, uname)).start()
                 else:
                     lost += 1
                     conn.execute(text(
@@ -6441,7 +6448,7 @@ async def build_custom_apk(
             _trigger_apk_job()
             _persist_build_status(build_id, status="queued", progress=5, message="Na fila do job de build...")
             threading.Thread(target=_buildbox_watch, args=(build_id, queue_params, icon_data), daemon=True).start()
-        elif queued and os.environ.get("GANGSTAR_USE_JOB_QUEUE") == "1":
+        elif queued and os.environ.get("GANGSTAR_USE_JOB_QUEUE", "1") == "1":
             # Job de fila (barramento = volume RWO): persiste "queued" e liga o run.
             # O job (apk_job.py) lê a fila, compila e grava resultado+APK no volume;
             # o cc lê via _build_result_file (GET /api/build-status cai no arquivo).
@@ -6548,6 +6555,76 @@ async def get_build_status(build_id: str, current_user: Operator = Depends(get_c
             "progress": status["progress"],
             "message": status["message"]
         }
+
+# ── Barramento HTTP cc ↔ job (sem porta no job: ele chama o cc) ─────────────
+# O free tier não dá porta pra job nem volume compartilhado entre pods; o job
+# PUXA a fila (GET /api/build-queue) e DEVOLVE progresso/APK (POST /api/build-report).
+# O cc espelha tudo em memória+DB: o polling do painel nem sabe que mudou.
+
+def _internal_ok(x_gangstar_token) -> bool:
+    tok = os.environ.get("GANGSTAR_INTERNAL_TOKEN", "").strip()
+    return (not tok) or (x_gangstar_token == tok)
+
+
+@app.get("/api/build-queue")
+async def build_queue_endpoint(limit: int = Query(3), x_gangstar_token=Header(default=None), db: Session = Depends(get_db)):
+    """Fila de builds aguardando o job (ordem de chegada). O job chama isto."""
+    if not _internal_ok(x_gangstar_token):
+        raise HTTPException(status_code=401, detail="token interno inválido")
+    from models import APKBuild
+    rows = (
+        db.query(APKBuild)
+        .filter(APKBuild.status == "queued")
+        .order_by(APKBuild.id)
+        .limit(limit)
+        .all()
+    )
+    return [
+        {"build_id": r.build_id, "app_name": r.app_name, "params_json": r.params_json, "icon_b64": r.icon_b64}
+        for r in rows
+    ]
+
+
+@app.post("/api/build-report")
+async def build_report_endpoint(payload: dict = Body(...), x_gangstar_token=Header(default=None), db: Session = Depends(get_db)):
+    """Progresso/resultado do job: espelha em memória+DB e grava o APK se vier."""
+    if not _internal_ok(x_gangstar_token):
+        raise HTTPException(status_code=401, detail="token interno inválido")
+    from models import APKBuild
+    bid = payload.get("build_id")
+    if not bid:
+        raise HTTPException(status_code=400, detail="build_id ausente")
+    apk_name = payload.get("apk_name")
+    apk_b64 = payload.get("apk_b64")
+    if apk_b64 and apk_name:
+        server_dir = os.path.dirname(os.path.abspath(__file__))
+        for d in (os.path.join(server_dir, "downloads"), str(JOB_DOWNLOADS_DIR)):
+            try:
+                os.makedirs(d, exist_ok=True)
+                with open(os.path.join(d, apk_name), "wb") as f:
+                    f.write(base64.b64decode(apk_b64))
+            except Exception as e:
+                logger.warning(f"[BUILD-REPORT] gravação do APK falhou em {d}: {e}")
+    row = db.query(APKBuild).filter(APKBuild.build_id == bid).first()
+    st = payload.get("status") or "building"
+    pr = payload.get("progress")
+    ms = payload.get("message")
+    if row is not None:
+        row.status = "done" if st == "done" else ("error" if st == "error" else "building")
+        if pr is not None:
+            row.progress = int(pr)
+        if ms is not None:
+            row.message = str(ms)[:500]
+        if row.status == "done":
+            row.apk_name = apk_name
+            row.download_url = payload.get("download_url") or f"/api/download-apk/{apk_name}"
+        db.commit()
+    mem = {"status": st, "progress": pr if pr is not None else (100 if st == "done" else 5), "message": ms or ""}
+    if st == "done":
+        mem["result"] = {"apk_name": apk_name, "download_url": payload.get("download_url") or f"/api/download-apk/{apk_name}", "message": ms or ""}
+    build_status[bid] = mem
+    return {"ok": True}
+
 
 @app.get("/api/download-apk/{apk_name}")
 async def download_apk(apk_name: str):
