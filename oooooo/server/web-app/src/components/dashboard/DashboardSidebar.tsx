@@ -25,7 +25,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
 
   const username = (typeof window !== 'undefined' && localStorage.getItem('username')) || 'OPERADOR';
 
-  const navItems = [
+  const navItems: { id: string; icon: any; label: string; path: string | null; disabled: boolean; hint?: string }[] = [
     { id: 'overview', icon: LayoutGrid, label: t('sidebar.overview'), path: '/overview', disabled: false },
     { id: 'devices', icon: Smartphone, label: t('sidebar.devices'), path: '/dashboard', disabled: false },
     { id: 'windows', icon: Monitor, label: t('sidebar.windows'), path: '/win-builder', disabled: false },
