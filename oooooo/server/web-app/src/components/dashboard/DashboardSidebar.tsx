@@ -61,8 +61,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
     { id: 'windows', icon: Monitor, label: t('sidebar.windows'), path: '/win-builder', disabled: false },
   ];
 
-  const bottomBar = (
-      <nav className={`fixed bottom-0 right-0 ${isMobile ? 'left-0' : collapsed ? 'left-14' : 'left-[220px]'} bg-[#070d1e]/95 backdrop-blur-xl border-t border-cyan-500/30 safe-bottom z-50 shadow-[0_-5px_25px_rgba(0,0,0,0.8)]`}>
+  if (isMobile) {
+    return (
+      <nav className="fixed bottom-0 left-0 right-0 bg-[#070d1e]/95 backdrop-blur-xl border-t border-cyan-500/30 safe-bottom z-50">
         <div className="grid grid-cols-5 h-3.5">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -82,7 +83,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
                       : 'text-cyan-400/80 hover:text-cyan-200'
                 }`}
               >
-                <Icon className={`w-3 h-3 ${active ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(0,240,255,0.8)]' : 'text-cyan-400/70'}`} />
+                <Icon className={`w-3 h-3 ${active ? 'text-cyan-300' : 'text-cyan-400/70'}`} />
               </button>
             );
           })}
@@ -95,10 +96,10 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           </button>
         </div>
       </nav>
-  );
+    );
+  }
 
   return (
-    <>
     <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0a0a0a] flex flex-col justify-between z-30 overflow-y-auto hide-scrollbar`}>
       {/* LogoRow — mesma estrutura da ref: logo à esquerda, controle de recolher quadrado à direita */}
       <div className={`w-full flex items-center justify-between gap-2 mb-2 ${collapsed ? 'justify-center' : 'px-1'}`}>
@@ -297,7 +298,5 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           </div>
       </div>
     </aside>
-    {bottomBar}
-    </>
   );
 }
