@@ -175,7 +175,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [toasts, setToasts] = useState<any[]>([]);
   const [activityLog, setActivityLog] = useState<ActivityEvent[]>([]);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [hideIps, setHideIps] = useState<boolean>(() => localStorage.getItem('hide_ips') !== 'false');
   const prevDevicesRef = useRef<Device[]>([]);

@@ -32,7 +32,9 @@ export default function PanelTopBar(p: PanelTopBarProps) {
     localStorage.setItem('gangstar_theme', light ? 'light' : 'dark');
   }, [light]);
   return (
-    <header className="sticky top-0 z-30 bg-[#030919]/70 px-4 sm:px-6 py-3.5 flex-shrink-0 backdrop-blur-2xl relative rounded-bl-2xl">
+    <header className="sticky top-0 z-30 bg-[#030919]/70 px-4 sm:px-6 py-3.5 flex-shrink-0 backdrop-blur-2xl relative">
+      {/* ombro curvo no join: spilla o chrome sobre a lateral da sidebar com arco tangente na base e na lateral */}
+      <span aria-hidden className="absolute left-0 top-full w-7 h-7 rounded-br-[28px] bg-[#030919]/70 backdrop-blur-2xl" />
       <div className="flex items-center justify-end gap-4">
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <div className="flex items-center gap-2 text-xs font-mono">
