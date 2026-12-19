@@ -403,7 +403,7 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
       />
 
       {/* ÁREA PRINCIPAL DA PÁGINA */}
-      <div className={`flex-1 flex flex-col h-full min-w-0 overflow-hidden bg-transparent relative z-10 ${isMobile ? 'pb-8' : ''}`}>
+      <div className={`flex-1 flex flex-col h-full min-w-0 overflow-hidden bg-transparent relative z-10 ${isMobile ? 'pb-4' : ''}`}>
         {/* Header Superior com Botão de Voltar ao Dashboard */}
         <PanelTopBar
           online={onlineCount}
