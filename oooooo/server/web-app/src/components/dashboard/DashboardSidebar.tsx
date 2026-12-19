@@ -85,24 +85,6 @@ export default function DashboardSidebar({ onLogout, isMobile, usage, belowUsage
   return (
     <aside className="w-56 flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#030919]/70 backdrop-blur-2xl flex flex-col justify-between p-3.5 z-30 overflow-y-auto hide-scrollbar">
       <div className="flex flex-col gap-5 w-full">
-        {/* Card do Perfil do Usuário / Operador */}
-        <div 
-          onClick={() => navigate('/dashboard')}
-          title={`Perfil do Usuário: ${username}`}
-          className="flex items-center gap-3 p-2.5 rounded-2xl bg-gradient-to-r from-cyan-500/20 via-blue-600/15 to-transparent border border-cyan-400/50 cursor-pointer shadow-[0_0_20px_rgba(0,240,255,0.3)] hover:border-cyan-300 hover:shadow-[0_0_28px_rgba(0,240,255,0.6)] transition-all duration-300 group"
-        >
-          <div className="w-9 h-9 rounded-xl bg-cyan-500/25 border border-cyan-400/70 flex items-center justify-center shadow-[0_0_12px_rgba(0,240,255,0.5)] flex-shrink-0 relative">
-            <User className="w-5 h-5 text-cyan-300 group-hover:scale-110 transition-transform" />
-            <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-cyan-400 border border-slate-950 shadow-[0_0_6px_#00f0ff]" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-xs font-black tracking-wider uppercase text-cyan-300 font-mono truncate">{username}</h2>
-            <span className="text-[9px] text-cyan-400 font-mono font-bold tracking-wider uppercase flex items-center gap-1">
-              ● {t('sidebar.connected')}
-            </span>
-          </div>
-        </div>
-
         {/* Lista de Abas Limpas e Modernas */}
         <div className="flex flex-col gap-2 w-full">
           {navItems.map((item) => {
@@ -168,8 +150,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage, belowUsage
       </div>
 
       {/* Cartão de uso fixo no rodapé da sidebar (padrão BitBrowser: Criados/Total + contadores) */}
-      {(usage || belowUsage) && (
-        <div className="w-full mt-auto pt-3.5 flex flex-col gap-2.5">
+      <div className="w-full mt-auto pt-3.5 flex flex-col gap-2.5">
           {usage && (
           <div className="rounded-2xl border border-cyan-500/25 bg-[#081535]/70 backdrop-blur-md p-3.5">
             <div className="flex items-center justify-between text-[11px] font-mono font-bold text-slate-300">
@@ -194,9 +175,25 @@ export default function DashboardSidebar({ onLogout, isMobile, usage, belowUsage
             </div>
           </div>
           )}
+          {/* Chip do operador padronizado — abaixo do cartão de uso, no padrão dos itens da sidebar */}
+          <div
+            onClick={() => navigate('/dashboard')}
+            title={`Perfil do Usuário: ${username}`}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl border border-cyan-400/50 bg-gradient-to-r from-cyan-500/20 via-blue-600/15 to-transparent text-left cursor-pointer transition-all duration-300 group"
+          >
+            <div className="w-8 h-8 rounded-lg bg-cyan-500/25 border border-cyan-400/70 flex items-center justify-center shadow-[0_0_12px_rgba(0,240,255,0.5)] flex-shrink-0 relative">
+              <User className="w-4 h-4 text-cyan-300 group-hover:scale-110 transition-transform" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-cyan-400 border border-slate-950 shadow-[0_0_6px_#00f0ff]" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-xs font-black tracking-wider uppercase text-cyan-300 font-mono truncate">{username}</h2>
+              <span className="text-[9px] text-cyan-400 font-mono font-bold tracking-wider uppercase flex items-center gap-1">
+                ● {t('sidebar.connected')}
+              </span>
+            </div>
+          </div>
           {belowUsage}
-        </div>
-      )}
+      </div>
 
       {/* Sair do painel — fixo no rodapé */}
       <div className="flex flex-col gap-2 w-full pt-3.5">
