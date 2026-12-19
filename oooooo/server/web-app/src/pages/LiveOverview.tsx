@@ -473,7 +473,7 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
         </main>
 
         {/* REFLEXO DA NAVBAR: metade da altura, vazio, espelhado no rodapé (cova invertida no join esquerdo) */}
-        <div className="hidden md:block sticky bottom-0 z-30 h-2 flex-shrink-0 relative bg-[#0a0a0a]">
+        <div className="hidden md:block sticky bottom-0 z-30 h-1 flex-shrink-0 relative bg-[#0a0a0a]">
           <svg aria-hidden className="absolute left-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
             <path d="M0 0 V18 H18 A18 18 0 0 1 0 0 Z" fill="#0a0a0a" />
           </svg>
