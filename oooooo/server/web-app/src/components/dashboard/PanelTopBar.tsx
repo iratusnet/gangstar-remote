@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Eye, EyeOff, RefreshCw, User, Smartphone, Activity, Sun, Moon } from 'lucide-react';
 import LanguageSelector from '../LanguageSelector';
-import GlobalSearch from './GlobalSearch';
 import { useTranslation } from '../../utils/i18n';
 
 // Barra superior compartilhada do painel: mesmo chrome e mesmos controles
@@ -37,8 +36,7 @@ export default function PanelTopBar(p: PanelTopBarProps) {
       <svg aria-hidden className="absolute left-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
         <path d="M0 0 H18 A18 18 0 0 0 0 18 Z" fill="#0a0a0a" />
       </svg>
-      <div className="flex items-center justify-between gap-4">
-        <GlobalSearch />
+      <div className="flex items-center justify-end gap-4">
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <div className="flex items-center gap-2 text-xs font-mono">
             {typeof p.total === 'number' && (

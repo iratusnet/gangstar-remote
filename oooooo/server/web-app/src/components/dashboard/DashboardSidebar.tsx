@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from '../../utils/i18n';
 import NotifBell from './NotifBell';
+import GlobalSearch from './GlobalSearch';
 
 interface DashboardSidebarProps {
   onLogout: () => void;
@@ -121,6 +122,13 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           <PanelLeft className="w-5 h-5" />
         </button>
       </div>
+
+      {/* Buscar — veio da navbar de cima para a navbar lateral */}
+      {!collapsed && (
+        <div className="w-full mb-2">
+          <GlobalSearch />
+        </div>
+      )}
 
       {/* Lista plana — mesmo padrão do nav do admin: linha ícone + label, ativo = fundo preenchido */}
       <div className="flex flex-col gap-1 w-full">
