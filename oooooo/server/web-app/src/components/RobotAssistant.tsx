@@ -637,7 +637,7 @@ export default function RobotAssistant({
   const [activeTab, setActiveTab] = useState<'tutorial' | 'kick_arena'>('tutorial');
   const [currentStep, setCurrentStep] = useState(0);
   const [isMinimized, setIsMinimized] = useState(false);
-  const [dockPosition, setDockPosition] = useState<'top-right' | 'bottom-right' | 'top-left' | 'bottom-left'>('top-right');
+  const [dockPosition, setDockPosition] = useState<'top-right' | 'bottom-right' | 'top-left' | 'bottom-left'>('bottom-right');
   const [customPos, setCustomPos] = useState<{ x: number; y: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef<{ mouseX: number; mouseY: number; posX: number; posY: number }>({ mouseX: 0, mouseY: 0, posX: 0, posY: 0 });
@@ -890,35 +890,24 @@ export default function RobotAssistant({
         />
       )}
 
-      {/* 🤖 GATILHO FLUTUANTE DO ROBÔ (POSICIONADO NO CANTO SUPERIOR DIREITO) */}
-      <div className={`fixed ${dockClasses} z-40 flex items-center gap-3`}>
-        {!isOpen && (
+      {/* 🤖 GATILHO FLUTUANTE DO ROBÔ (FIXO NO CANTO INFERIOR DIREITO, 100% REDONDO) */}
+      {!isOpen && (
+        <div className="fixed bottom-5 right-5 z-40">
           <button
             type="button"
             onClick={handleOpenTour}
-            className="group relative flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#071738]/95 via-[#0b2555]/95 to-[#040e24]/95 border border-cyan-400/50 hover:border-cyan-300 shadow-[0_0_25px_rgba(0,240,255,0.4)] hover:shadow-[0_0_35px_rgba(0,240,255,0.7)] transition-all duration-300 hover:scale-105 active:scale-95 backdrop-blur-xl"
+            className="group relative flex items-center justify-center w-[76px] h-[76px] rounded-full bg-gradient-to-br from-[#071738]/95 via-[#0b2555]/95 to-[#040e24]/95 border-2 border-cyan-400/50 hover:border-cyan-300 shadow-[0_0_25px_rgba(0,240,255,0.4)] hover:shadow-[0_0_35px_rgba(0,240,255,0.7)] transition-all duration-300 hover:scale-105 active:scale-95 backdrop-blur-xl"
             title="Abrir Robô Assistente & Simulador Bypass"
+            aria-label="Abrir Robô Assistente"
           >
             {/* Ambient Pulse Glow */}
             <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-cyan-400 animate-ping" />
             <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-cyan-400 to-sky-300 shadow-[0_0_10px_#00f0ff]" />
 
-            <RobotAvatar size={36} isFloating theme="cyan" />
-
-            <div className="text-left">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-black tracking-wider text-cyan-300 font-mono uppercase">
-                  ROBÔ ASSISTENTE
-                </span>
-                <Sparkles className="w-3 h-3 text-cyan-300 animate-spin" style={{ animationDuration: '4s' }} />
-              </div>
-              <span className="text-[9px] text-cyan-200/70 font-mono block">
-                {activeCategory === 'device_control' ? 'Como Dar Tela Preta & VNC' : 'Como Usar & Kick Bancos'}
-              </span>
-            </div>
+            <RobotAvatar size={54} isFloating theme="cyan" />
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* 💬 MODAL INTERATIVO DO ROBÔ COM ABAS, MINIMIZAR & DESTAQUES */}
       {isOpen && (
