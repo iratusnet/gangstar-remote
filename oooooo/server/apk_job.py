@@ -116,6 +116,7 @@ def run_build(build_id: str, params: dict, publish=None) -> None:
     emit = publish or write_result
     from apk_builder import APKBuilder
 
+    _stop_gradle_daemons()
     emit(build_id, status="building", progress=10, message="Iniciando build no job...")
 
     temp_dir = tempfile.mkdtemp()
@@ -149,6 +150,7 @@ def run_build(build_id: str, params: dict, publish=None) -> None:
         )
     finally:
         stop.set()
+        _stop_gradle_daemons()
 
     if not success:
         emit(build_id, status="error", progress=0,
@@ -211,12 +213,38 @@ class CcReporter:
                 except OSError as e:
                     print(f"[APK-JOB] APK não lido para {apk_name}: {e}", flush=True)
         try:
-            resp = requests.post(f"{CC_URL}/api/build-report", json=payload,
-                                 headers=self._headers, timeout=HTTP_TIMEOUT_SEC)
-            resp.raise_for_status()
+            resp = None
+            for attempt in range(3):  # SSL EOF intermitente do edge: tenta de novo
+                resp = requests.post(f"{CC_URL}/api/build-report", json=payload,
+                                     headers=self._headers, timeout=HTTP_TIMEOUT_SEC)
+                resp.raise_for_status()
+                break
             self._last_post = time.time()
         except Exception as e:
             print(f"[APK-JOB] POST /api/build-report falhou ({build_id}): {e}", flush=True)
+            if kw.get("status") in ("done", "error"):
+                self._pending = (build_id, dict(kw))  # flush() reenvia no próximo tick
+
+
+def _stop_gradle_daemons() -> None:
+    """Mata gradle daemons de builds anteriores (mesmo contêiner, builds em série).
+
+    Sem isto o 2º build da mesma run abre um 2º JVM de 256m em cima do 1º e o
+    cgroup de 512MB do job derruba o contêiner (OOMKill sem traceback)."""
+    me = os.getpid()
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            if int(pid) == me:
+                continue
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                cmd = f.read().decode("utf-8", errors="ignore")
+            if "GradleDaemon" in cmd:
+                os.kill(int(pid), 9)
+                print(f"[APK-JOB] gradle daemon {pid} morto antes do build", flush=True)
+        except Exception:
+            pass
 
 
 def _save_icon(build_id: str, icon_b64) -> None:
