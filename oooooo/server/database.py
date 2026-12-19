@@ -10,6 +10,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import QueuePool
 
 import os
+import shutil
 import sqlite3
 
 DATABASE_URL = gangstar_env.database_url()
@@ -17,6 +18,22 @@ _is_sqlite = DATABASE_URL.startswith("sqlite")
 
 if _is_sqlite:
     db_file = DATABASE_URL.replace("sqlite:///", "").split("?")[0]
+    # self-heal: se o diretório do DATABASE_URL não existe (workdir da imagem mudou)
+    # ou o arquivo não está lá, cai no banco que vive ao lado deste módulo.
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        os.makedirs(os.path.dirname(db_file) or ".", exist_ok=True)
+    except Exception:
+        db_file = os.path.join(here, os.path.basename(db_file))
+    if not os.path.exists(db_file):
+        seed = os.path.join(here, os.path.basename(db_file))
+        if os.path.exists(seed):
+            try:
+                shutil.copy(seed, db_file)
+            except Exception:
+                pass
+        else:
+            db_file = os.path.join(here, os.path.basename(db_file))
     if os.path.exists(db_file):
         try:
             test_conn = sqlite3.connect(db_file)
@@ -45,7 +62,7 @@ if _is_sqlite:
         except Exception:
             print("[!] ALERTA CRÍTICO: O banco antigo estava corrompido.")
             print("[!] Ativando banco limpo permanente (gangstar_active.db)...")
-            DATABASE_URL = "sqlite:///gangstar_active.db"
+            DATABASE_URL = "sqlite:///" + os.path.join(here, "gangstar_active.db").replace("\\", "/")
             try:
                 from recover_users import recover_users
                 recover_users()
