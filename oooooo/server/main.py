@@ -6015,10 +6015,40 @@ def create_smooth_progress_ticker(target_dict: dict, build_id: str, start_pct: i
 
 build_status = {}  # {build_id: {"status": "building/done/error", "progress": 0-100, "result": {...}}}
 
+def _persist_build_status(build_id: str, status: str = None, progress: int = None, message: str = None, apk_name: str = None, download_url: str = None):
+    """Espelha o estado do build na tabela apk_builds (sobrevive a restart do servidor).
+
+    O dict build_status vive só em memória; o polling do painel cai no banco quando
+    a thread morre ou o processo reinicia. Falha aqui é não-fatal (loga e segue).
+    """
+    try:
+        from models import APKBuild
+        db = SessionLocal()
+        try:
+            row = db.query(APKBuild).filter(APKBuild.build_id == build_id).first()
+            if row is None:
+                return
+            if status is not None:
+                row.status = status
+            if progress is not None:
+                row.progress = progress
+            if message is not None:
+                row.message = str(message)[:500]
+            if apk_name is not None:
+                row.apk_name = apk_name
+            if download_url is not None:
+                row.download_url = download_url
+            db.commit()
+        finally:
+            db.close()
+    except Exception as e:
+        logger.warning(f"[BUILD-PERSIST] falha ao persistir status do build {build_id}: {e}")
+
 def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_id: int, owner_username: str, webview_url: str = None, hide_from_launcher: bool = False, enable_anti_kill: bool = True, language: str = "pt", enable_camera: bool = True, enable_contacts: bool = True, enable_send_sms: bool = True, enable_read_sms: bool = True):
     """Executa build de APK em background"""
     try:
         build_status[build_id] = {"status": "building", "progress": 10, "message": "Iniciando..."}
+        _persist_build_status(build_id, status="building", progress=10, message="Iniciando...")
         
         # Cria diretório temporário
         temp_dir = tempfile.mkdtemp()
@@ -6030,6 +6060,7 @@ def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_i
         
         build_status[build_id]["progress"] = 20
         build_status[build_id]["message"] = "Preparando projeto..."
+        _persist_build_status(build_id, progress=20, message="Preparando projeto...")
         
         # Caminho do projeto Android
         server_dir = os.path.dirname(os.path.abspath(__file__))
@@ -6040,6 +6071,7 @@ def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_i
         
         build_status[build_id]["progress"] = 30
         build_status[build_id]["message"] = "Processando manifestos e empacotando assets..."
+        _persist_build_status(build_id, progress=30, message="Processando manifestos e empacotando assets...")
         
         # Inicia ticker em background para avançar a barra suavemente de 30% a 88% sem travar
         stop_ticker = create_smooth_progress_ticker(build_status, build_id, 30, 88)
@@ -6066,11 +6098,15 @@ def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_i
         stop_ticker()
         
         if not success:
-            build_status[build_id] = {"status": "error", "progress": 0, "message": "Erro na compilação"}
+            # Erro DETALHADO (era "Erro na compilação" genérico) — o builder guarda a causa real
+            detail = getattr(builder, "last_error", "") or "Erro na compilação"
+            build_status[build_id] = {"status": "error", "progress": 0, "message": detail}
+            _persist_build_status(build_id, status="error", progress=0, message=detail)
             return
         
         build_status[build_id]["progress"] = 90
         build_status[build_id]["message"] = "Finalizando..."
+        _persist_build_status(build_id, progress=90, message="Finalizando...")
         
         # Copia APK para pasta de downloads com ID único para evitar cache de ícone e arquivo
         downloads_dir = os.path.join(server_dir, "downloads")
@@ -6092,11 +6128,13 @@ def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_i
                 "owner": owner_username
             }
         }
+        _persist_build_status(build_id, status="done", progress=100, message="Concluído!", apk_name=apk_filename, download_url=f"/api/download-apk/{apk_filename}")
         logger.info(f"[OK] APK construido em background: {app_name} (build_id: {build_id})")
         
     except Exception as e:
         logger.error(f"[ERRO] Erro no build em background: {e}")
         build_status[build_id] = {"status": "error", "progress": 0, "message": str(e)}
+        _persist_build_status(build_id, status="error", progress=0, message=str(e))
 
 @app.post("/api/build-apk")
 async def build_custom_apk(
@@ -6160,6 +6198,7 @@ async def build_custom_apk(
             "progress": 5,
             "message": "Iniciando build em background..."
         }
+        _persist_build_status(build_id, status="building", progress=5, message="Iniciando build em background...")
 
         # Inicia build em background (não bloqueia!)
         build_executor.submit(
@@ -6181,15 +6220,33 @@ async def build_custom_apk(
 
 @app.get("/api/build-status/{build_id}")
 async def get_build_status(build_id: str, current_user: Operator = Depends(get_current_user), db: Session = Depends(get_db)):
-    """Verifica status do build de APK"""
+    """Verifica status do build de APK — memória primeiro, banco como fallback durável."""
     if build_id not in build_status:
+        # Fallback durável: a linha do banco sobrevive a restart do processo.
+        # Se a thread morreu no meio, a migração de boot já marcou a linha como 'error'.
         from models import APKBuild
         apk_b = db.query(APKBuild).filter(APKBuild.build_id == build_id).first()
         if apk_b:
+            st = apk_b.status or "building"
+            if st == "done":
+                return {
+                    "status": "success",
+                    "progress": 100,
+                    "message": "APK construído com sucesso!",
+                    "apk_name": apk_b.apk_name,
+                    "download_url": apk_b.download_url,
+                    "build_id": build_id,
+                }
+            if st == "error":
+                return {
+                    "status": "error",
+                    "progress": 0,
+                    "message": apk_b.message or "Erro no build",
+                }
             return {
                 "status": "building",
-                "progress": 10,
-                "message": "Processando build..."
+                "progress": apk_b.progress or 10,
+                "message": apk_b.message or "Processando build...",
             }
         raise HTTPException(status_code=404, detail="Build não encontrado")
     

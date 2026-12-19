@@ -37,9 +37,14 @@ def _load_env_file(path: Path, overwrite: bool = True) -> None:
 
 
 def bootstrap() -> None:
-    """Carrega .env.vps como fallback primeiro, e depois .env para que .env prevaleça."""
+    """Carrega .env.vps e .env como fallback — mas a ENV do runtime (Northflank/VPS) sempre vence.
+
+    Antes o .env entrava com overwrite=True e esmagava a env do runtime: na produção,
+    DATABASE_URL/SERVER_URL do serviço eram substituídos pelos valores da VPS morta
+    (o APK gerado apontava o C&C para um host que não existia mais).
+    """
     _load_env_file(_SERVER_DIR / ".env.vps", overwrite=False)
-    _load_env_file(_SERVER_DIR / ".env", overwrite=True)
+    _load_env_file(_SERVER_DIR / ".env", overwrite=False)
     os.environ.setdefault("DATABASE_URL", DEFAULT_DATABASE_URL)
     os.environ.setdefault("SERVER_URL", DEFAULT_PUBLIC_URL)
     os.environ.setdefault("GANGSTAR_PROFILE", "vps")
