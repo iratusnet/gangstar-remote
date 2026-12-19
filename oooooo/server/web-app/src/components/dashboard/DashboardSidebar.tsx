@@ -42,16 +42,16 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   const accountPopRef = useRef<HTMLDivElement | null>(null);
   const [accountPos, setAccountPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
 
-  // popover do perfil abre pra cima (padrao da ref), com clamp na viewport
+  // alinhado na MESMA LINHA da conta (top = linha), à direita; clamp na viewport quando a linha é colada no fundo
   useEffect(() => {
     if (!accountOpen) return;
     const el = accountPopRef.current;
     const r = accountRowRef.current?.getBoundingClientRect();
     if (!el || !r) return;
     const h = el.offsetHeight;
-    let top = r.top - h + 8;
-    if (top < 8) top = 8;
+    let top = r.top;
     if (top + h > window.innerHeight - 8) top = window.innerHeight - 8 - h;
+    if (top < 8) top = 8;
     setAccountPos({ left: r.right + 8, top });
   }, [accountOpen]);
 

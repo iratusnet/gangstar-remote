@@ -10,16 +10,16 @@ export default function NotifBell() {
   const popRef = useRef<HTMLDivElement | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
 
-  // abre pra cima (como a ref): bottom do popover na altura da linha, com clamp na viewport
+  // alinhado na MESMA LINHA do gatilho (top = linha), à direita; clamp na viewport quando a linha é colada no fundo
   useEffect(() => {
     if (!show) return;
     const el = popRef.current;
     const r = btnRef.current?.getBoundingClientRect();
     if (!el || !r) return;
     const h = el.offsetHeight;
-    let top = r.top - h + 8;
-    if (top < 8) top = 8;
+    let top = r.top;
     if (top + h > window.innerHeight - 8) top = window.innerHeight - 8 - h;
+    if (top < 8) top = 8;
     setPos({ left: r.right + 8, top });
   }, [show]);
   const [devices, setDevices] = useState<Device[]>([]);
