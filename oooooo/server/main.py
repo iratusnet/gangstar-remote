@@ -221,11 +221,10 @@ def _buildbox_watch(build_id: str, params: dict, icon_data: bytes = None) -> Non
         except Exception as e:
             logger.warning(f"[BUILD-JOB] download do APK falhou: {e}")
             final = {**final, "status": "error", "message": f"APK não chegou do buildbox: {e}"}
-    build_status[build_id] = {
-        "status": final.get("status", "done"),
-        "progress": final.get("progress", 100),
-        "message": final.get("message", ""),
-    }
+    mem = {"status": final.get("status", "done"), "progress": final.get("progress", 100), "message": final.get("message", "")}
+    if mem["status"] == "done":
+        mem["result"] = {"apk_name": final.get("apk_name"), "download_url": final.get("download_url"), "message": final.get("message", "")}
+    build_status[build_id] = mem
     _persist_build_status(
         build_id,
         status="done" if final.get("status") == "done" else "error",
@@ -6400,8 +6399,14 @@ async def build_custom_apk(
             _trigger_apk_job()
             _persist_build_status(build_id, status="queued", progress=5, message="Na fila do job de build...")
             threading.Thread(target=_buildbox_watch, args=(build_id, queue_params, icon_data), daemon=True).start()
+        elif queued:
+            # Job de fila (barramento = volume RWO): persiste "queued" e liga o run.
+            # O job (apk_job.py) lê a fila, compila e grava resultado+APK no volume;
+            # o cc lê via _build_result_file (GET /api/build-status cai no arquivo).
+            _persist_build_status(build_id, status="queued", progress=5, message="Na fila do job de build...")
+            _trigger_apk_job()
         else:
-            # Fallback in-process — comportamento de sempre (dev local / NF API fora)
+            # Fallback in-process — comportamento de sempre (dev local / volume fora)
             build_status[build_id] = {
                 "status": "building",
                 "progress": 5,
