@@ -232,19 +232,6 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           </div>
           </div>
       </div>
-
-      {/* Sair do painel — linha plana */}
-      <div className="flex flex-col gap-1 w-full pt-2">
-        <button
-          type="button"
-          onClick={onLogout}
-          title={t('sidebar.logout')}
-          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#e1e1e1] hover:bg-white/5 transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''}`}
-        >
-          <LogOut className="w-5 h-5 flex-shrink-0 text-[#8a8a8a]" />
-          <span className={`truncate text-[13px] font-medium ${collapsed ? 'hidden' : ''}`}>{t('sidebar.logout')}</span>
-        </button>
-      </div>
     </aside>
   );
 }
