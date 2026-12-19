@@ -64,7 +64,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   if (isMobile) {
     return (
       <nav className="fixed bottom-0 left-0 right-0 bg-[#070d1e]/95 backdrop-blur-xl border-t border-cyan-500/30 safe-bottom z-50">
-        <div className="grid grid-cols-5 h-3.5">
+        <div className="grid grid-cols-5 h-2.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = item.path === location.pathname;
@@ -83,7 +83,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
                       : 'text-cyan-400/80 hover:text-cyan-200'
                 }`}
               >
-                <Icon className={`w-3 h-3 ${active ? 'text-cyan-300' : 'text-cyan-400/70'}`} />
+                <Icon className={`w-2.5 h-2.5 ${active ? 'text-cyan-300' : 'text-cyan-400/70'}`} />
               </button>
             );
           })}
@@ -92,7 +92,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             onClick={onLogout}
             className="flex items-center justify-center text-red-400 font-bold hover:text-red-300"
           >
-            <LogOut className="w-3 h-3" />
+            <LogOut className="w-2.5 h-2.5" />
           </button>
         </div>
       </nav>
