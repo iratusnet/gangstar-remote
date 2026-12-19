@@ -295,3 +295,20 @@ O experimento do `MARK.json` (job escreve, cc lê via route existente) fechou a 
 | Job `gangstar-apk-builder` + `apk_job_server.py` + fila no volume ficam **dormindo** (custo $0 sem run) | repo | Servem se um dia existir service HTTP ou volume compartilhado; o wiring já os prefere quando as envs vêm ligadas |
 
 Conclusão honesta do gargalo: com free tier (2 serviços, cc a 0.2 vCPU) o build vive no contêiner do cc e demora ~5-10min por APK; o resto do painel (login, dashboards, downloads, C&C) não sente nada. Upgrade de plano derruba esse tempo pela metade ou menos.
+
+### 11.3 Atualização 19/12 (fim de tarde) — barramento HTTP invertido (job puxa, cc serve)
+
+O in-process tinha um defeito fatal no free tier: a cada ~11min o contêiner era reciclado (OOM/liveness) e o build **recomeçava do zero** — loop de morte que nunca terminava. E o job não consertava sozinho: job sem porta + volume sem compartilhamento = nada atravessava.
+
+A virada: **o job não precisa de porta — ele chama o cc.**
+
+| Peça | Quem | O quê |
+|---|---|---|
+| `GET /api/build-queue` | cc | Fila de builds `status='queued'` (params+ícone vêm da linha do banco — nada de arquivo/volume) |
+| `POST /api/build-report` | cc | Recebe progresso do job (throttle 4s; done/error sempre), espelha em memória+DB e grava o APK em base64 em `downloads/`+volume |
+| pull-loop | job (`apk_job.py`) | A cada 10s puxa a fila, compila, reporta; idle 30min → `sys.exit(0)` (job custa $0 parado) |
+| token interno | ambos | `GANGSTAR_INTERNAL_TOKEN` em `X-Gangstar-Token`; sem env → endpoints abrem (dev) |
+| caminho padrão | cc POST | fila do job (`GANGSTAR_USE_JOB_QUEUE` default ligado); in-process só com "0" explícito |
+| órfãos do boot | cc | linha `queued/building` sem resultado → volta pra `queued` + trigger do run (params/ícone já estão no banco) |
+
+Efeito no painel: polling continua idêntico (`/api/build-status` lê memória→arquivo→DB); a barra agora sobe por ~12-15min no job **sem corrida de liveness** (job não tem sonda) e o APK chega ao cc por HTTP quando o job termina. O gargalo remanescente é só CPU do free tier — documentado, sem mistério.
