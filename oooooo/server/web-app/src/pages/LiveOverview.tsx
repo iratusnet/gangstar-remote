@@ -5,7 +5,7 @@ import type { Device } from '../types';
 import DeviceScreen from '../components/DeviceScreen';
 import QuickVNCModal from '../components/dashboard/QuickVNCModal';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
-import NotifBell from '../components/dashboard/NotifBell';
+import PanelTopBar from '../components/dashboard/PanelTopBar';
 import { mapDeviceToCliente, maskIp } from '../utils/mapDeviceToCliente';
 import { 
   Camera, 
@@ -16,7 +16,6 @@ import {
   FileText, 
   Keyboard, 
   ExternalLink, 
-  RefreshCw, 
   Smartphone, 
   X,
   Send,
@@ -403,10 +402,22 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
       {/* ÁREA PRINCIPAL DA PÁGINA */}
       <div className={`flex-1 flex flex-col min-w-0 overflow-y-auto bg-transparent relative z-10 ${isMobile ? 'pb-16' : ''}`}>
         {/* Header Superior com Botão de Voltar ao Dashboard */}
-        <header className="sticky top-0 z-30 flex-shrink-0 bg-[#030919]/70 border-b border-cyan-500/30 px-4 sm:px-6 py-3 backdrop-blur-2xl shadow-[0_4px_25px_rgba(0,0,0,0.6)] flex items-center justify-between relative">
-          <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent"></div>
-          <div className="flex items-center gap-4">
-            {/* BOTÃO VOLTAR AO DASHBOARD */}
+        <PanelTopBar
+          online={onlineCount}
+          offline={offlineCount}
+          onRefresh={fetchDevices}
+          hideIps={hideIps}
+          onToggleIps={() => {
+            const next = !hideIps;
+            setHideIps(next);
+            localStorage.setItem('hide_ips', String(next));
+          }}
+        />
+
+        {/* Grid dos Cards dos Aparelhos em Tempo Real */}
+        <main className="flex-1 p-6 bg-transparent">
+          {/* Identidade da página — a navbar compartilhada é a mesma do painel */}
+          <div className="flex items-center gap-3 mb-4">
             <button
               onClick={() => navigate('/dashboard')}
               title="Voltar ao Dashboard de Dispositivos"
@@ -415,74 +426,16 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
               <ArrowLeft className="w-4 h-4 text-cyan-400 group-hover:-translate-x-0.5 transition-transform" />
               <span>Voltar ao Dashboard</span>
             </button>
-
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-full bg-cyan-500/20 border border-cyan-400/60 flex items-center justify-center shadow-[0_0_12px_rgba(0,240,255,0.5)] flex-shrink-0">
-                    <img
-                      src="/gangstar-logo.svg?v=2"
-                      alt="Gangstar Logo"
-                      className="w-4 h-4"
-                      style={{ filter: 'drop-shadow(0 0 6px rgba(0, 240, 255, 0.9))' }}
-                    />
-                  </div>
-                  <h1 className="text-base font-black tracking-wide bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent font-sans uppercase drop-shadow-[0_0_12px_rgba(0,240,255,0.7)]">
-                    GANGSTAR REMOTE 3.5
-                  </h1>
-                  <span className="text-xs font-bold text-cyan-400/90 ml-1">/ VISÃO GERAL</span>
-                </div>
-                <p className="text-[10px] text-slate-400 font-mono uppercase tracking-widest">MONITORAMENTO DE DISPOSITIVOS EM TEMPO REAL</p>
+            <div>
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-base font-black tracking-wide bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent font-sans uppercase drop-shadow-[0_0_12px_rgba(0,240,255,0.7)]">
+                  GANGSTAR REMOTE 3.5
+                </h1>
+                <span className="text-xs font-bold text-cyan-400/90 ml-1">/ VISÃO GERAL</span>
               </div>
-          </div>
-
-          {/* Indicadores de Status e Ações do Header */}
-          <div className="flex items-center gap-3">
-            {/* Badges Online / Offline */}
-            <div className="flex items-center gap-2 bg-[#080f22] border border-cyan-500/25 rounded-full px-3 py-1 text-xs">
-              <span className="flex items-center gap-1.5 text-emerald-400 font-bold font-mono">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
-                {onlineCount} online
-              </span>
-              <span className="text-slate-600">|</span>
-              <span className="flex items-center gap-1.5 text-red-400 font-bold font-mono">
-                <span className="w-2 h-2 rounded-full bg-red-500" />
-                {offlineCount} offline
-              </span>
-            </div>
-
-            {/* Botões de Ação do Header */}
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  const next = !hideIps;
-                  setHideIps(next);
-                  localStorage.setItem('hide_ips', String(next));
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all ${
-                  hideIps
-                    ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.25)]'
-                    : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40'
-                }`}
-                title={hideIps ? 'IPs Ocultos (Clique para Exibir)' : 'IPs Visíveis (Clique para Ocultar)'}
-              >
-                {hideIps ? <EyeOff className="w-4 h-4 text-amber-400" /> : <Eye className="w-4 h-4 text-cyan-400" />}
-                <span className="hidden sm:inline">{hideIps ? 'IPs Ocultos' : 'Exibir IPs'}</span>
-              </button>
-              <button
-                onClick={fetchDevices}
-                title="Atualizar Dispositivos"
-                className="p-2 rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all"
-              >
-                <RefreshCw className="w-4 h-4" />
-              </button>
-              <NotifBell />
+              <p className="text-[10px] text-slate-400 font-mono uppercase tracking-widest">MONITORAMENTO DE DISPOSITIVOS EM TEMPO REAL</p>
             </div>
           </div>
-        </header>
-
-        {/* Grid dos Cards dos Aparelhos em Tempo Real */}
-        <main className="flex-1 p-6 bg-transparent">
           {loading ? (
             <div className="h-64 flex flex-col items-center justify-center gap-3 text-slate-400">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-cyan-400"></div>
