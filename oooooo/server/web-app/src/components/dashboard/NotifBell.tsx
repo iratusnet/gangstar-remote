@@ -60,7 +60,7 @@ export default function NotifBell() {
       <button
         onClick={() => setShow((v) => !v)}
         title="Notificações do Painel"
-        className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all relative"
+        className="p-2 rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all relative"
       >
         <Bell className="w-4 h-4" />
         {notifs.length > 0 && (

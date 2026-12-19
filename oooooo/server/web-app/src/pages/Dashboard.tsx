@@ -777,7 +777,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               <button
                 type="button"
                 onClick={() => loadDevices(false)}
-                className="p-2.5 bg-slate-900/90 hover:bg-slate-800 rounded-xl border border-cyan-500/20 text-slate-300 hover:text-cyan-300 transition-all hover:shadow-[0_0_12px_rgba(0,240,255,0.2)] cursor-pointer"
+                className="p-2.5 bg-slate-900/90 hover:bg-slate-800 rounded-full border border-cyan-500/20 text-slate-300 hover:text-cyan-300 transition-all hover:shadow-[0_0_12px_rgba(0,240,255,0.2)] cursor-pointer"
                 title={t('nav.refresh')}
               >
                 <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-cyan-400' : ''}`} />
@@ -788,7 +788,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                   loadUserProfile();
                   setShowProfileModal(true);
                 }}
-                className="p-2.5 bg-slate-900/90 hover:bg-slate-800 rounded-xl border border-cyan-500/20 text-slate-300 hover:text-cyan-300 transition-all hover:shadow-[0_0_12px_rgba(0,240,255,0.2)] cursor-pointer"
+                className="p-2.5 bg-slate-900/90 hover:bg-slate-800 rounded-full border border-cyan-500/20 text-slate-300 hover:text-cyan-300 transition-all hover:shadow-[0_0_12px_rgba(0,240,255,0.2)] cursor-pointer"
                 title={t('nav.profile')}
               >
                 <User className="w-4 h-4" />
@@ -796,7 +796,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               <button
                 type="button"
                 onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
+                className={`p-2.5 rounded-full border transition-all cursor-pointer ${
                   isSidebarOpen 
                     ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300 shadow-[0_0_15px_rgba(0,240,255,0.3)]' 
                     : 'bg-slate-900/90 border-cyan-500/20 text-slate-400 hover:bg-slate-800 hover:text-white'
