@@ -17,7 +17,9 @@
 #   a distribuição do Gradle + dependências (AGP, AndroidX, OkHttp...) no
 #   cache da camada; os builds reais não dependem de rede para baixar nada.
 # ============================================================
-FROM python:3.12-slim
+# python:3.12-slim "cru" virou trixie (sem openjdk-17 no apt) — bookworm pinado
+# tem JDK 17 exato que AGP 8.2 / Gradle 8.2 querem (e o que o local.properties do repo já cita).
+FROM python:3.12-slim-bookworm
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
