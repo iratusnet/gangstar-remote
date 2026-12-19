@@ -34,27 +34,7 @@ export default function PanelTopBar(p: PanelTopBarProps) {
   return (
     <header className="sticky top-0 z-30 bg-[#030919]/70 border-b border-cyan-500/30 px-4 sm:px-6 py-3.5 flex-shrink-0 backdrop-blur-2xl relative shadow-[0_4px_25px_rgba(0,0,0,0.6)]">
       <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent"></div>
-      <div className="flex items-center justify-between gap-4">
-        {/* 💎 GANGSTAR REMOTE - BRANDING HEADER */}
-        <div className="flex items-center gap-3 select-none">
-          <div className="relative flex items-center justify-center flex-shrink-0">
-            <div className="absolute -inset-1 bg-sky-500/35 rounded-full blur-md animate-pulse" />
-            <div className="relative w-8 h-8 rounded-full p-[1.5px] bg-gradient-to-tr from-cyan-400 to-blue-600 shadow-[0_0_15px_rgba(0,240,255,0.55)] flex items-center justify-center">
-              <div className="w-full h-full rounded-full bg-[#020919] flex items-center justify-center overflow-hidden">
-                <img
-                  src="/gangstar-logo.svg?v=2"
-                  alt="Gangstar Logo"
-                  className="w-5 h-5 object-contain"
-                  style={{ filter: 'drop-shadow(0 0 8px rgba(0, 240, 255, 0.95)) brightness(1.2)' }}
-                />
-              </div>
-            </div>
-          </div>
-          <h1 className="text-base sm:text-lg font-black tracking-wider uppercase font-sans bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent drop-shadow-[0_0_12px_rgba(56,189,248,0.75)] leading-none">
-            GANGSTAR REMOTE
-          </h1>
-        </div>
-
+      <div className="flex items-center justify-end gap-4">
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <div className="flex items-center gap-2 text-xs font-mono">
             {typeof p.total === 'number' && (
