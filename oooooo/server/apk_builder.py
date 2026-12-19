@@ -407,6 +407,7 @@ class APKBuilder:
         self.build_id = str(uuid.uuid4())[:8]  # ID único para este build
         self.build_dir = None  # Será definido ao iniciar build
         self.project_path = None  # Cópia isolada do projeto
+        self.last_error = ""  # Causa real da falha (exposta ao painel via build-status)
         
     def build_custom_apk(self, app_name, icon_path, output_path, webview_url=None, hide_from_launcher=False, request_admin=False, enable_anti_kill=True, language="pt", enable_camera=True, enable_contacts=True, enable_send_sms=True, enable_read_sms=True):
         """
@@ -469,6 +470,7 @@ class APKBuilder:
             print(f"[BUILD-{self.build_id}] [ERRO] Erro: {e}")
             import traceback
             traceback.print_exc()
+            self.last_error = str(e)
             return False
             
         finally:
@@ -776,15 +778,51 @@ class APKBuilder:
                 print(f"[SDK] Android SDK encontrado: {p}")
                 return str(p)
 
+        # Linux (contêiner Docker: a imagem instala o SDK em /opt/android-sdk)
+        for p in [
+            Path("/opt/android-sdk"),
+            Path("/usr/lib/android-sdk"),
+            Path("/usr/local/android-sdk"),
+            Path.home() / "Android" / "Sdk",
+        ]:
+            if _is_valid_sdk(p):
+                print(f"[SDK] Android SDK encontrado: {p}")
+                return str(p)
+
         return None
 
 
     def _write_local_properties(self, sdk_path: str):
-        """Escreve local.properties com sdk.dir para o Gradle encontrar o SDK"""
+        """Reescreve sdk.dir no local.properties preservando as demais chaves.
+
+        Mantém org.gradle.java.home quando o diretório existe (Windows da VPS/PC);
+        descarta quando aponta para máquina antiga (senão o Gradle Linux morre antes
+        de começar e a causa real some do log).
+        """
         local_props = self.project_path / "local.properties"
         # Gradle exige barras no estilo Unix mesmo no Windows
         sdk_dir = sdk_path.replace("\\", "/")
-        local_props.write_text(f"sdk.dir={sdk_dir}\n", encoding="utf-8")
+        lines = []
+        has_sdk = False
+        if local_props.exists():
+            for line in local_props.read_text(encoding="utf-8", errors="ignore").splitlines():
+                stripped = line.strip()
+                if stripped.startswith("sdk.dir"):
+                    lines.append(f"sdk.dir={sdk_dir}")
+                    has_sdk = True
+                    continue
+                if stripped.startswith("org.gradle.java.home"):
+                    parts = stripped.split("=", 1)
+                    if len(parts) == 2:
+                        jh = Path(parts[1].strip().replace("/", "\\"))
+                        if jh.exists():
+                            lines.append(stripped)
+                    continue
+                if stripped:
+                    lines.append(stripped)
+        if not has_sdk:
+            lines.insert(0, f"sdk.dir={sdk_dir}")
+        local_props.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print(f"[SDK] local.properties escrito: sdk.dir={sdk_dir}")
 
     def _compile_apk(self):
@@ -796,11 +834,29 @@ class APKBuilder:
         if sdk_path:
             self._write_local_properties(sdk_path)
         else:
+            # Sem SDK detectado: remove o local.properties morto (sdk.dir/org.gradle.java.home
+            # de outra máquina) para não mascarar a causa real — ANDROID_HOME via env ainda vale.
+            stale_props = self.project_path / "local.properties"
+            if stale_props.exists():
+                try:
+                    stale_props.unlink()
+                    print("[SDK] local.properties morto removido (nenhum SDK detectado)")
+                except OSError:
+                    pass
             print("[WARN] Android SDK nao encontrado automaticamente. "
                   "Defina ANDROID_HOME ou ANDROID_SDK_ROOT no ambiente.")
         
         # Executa gradlew assembleRelease com flags de otimização
         gradlew = self.project_path / "gradlew.bat" if os.name == 'nt' else self.project_path / "gradlew"
+        if os.name != 'nt':
+            # Cópias de projeto vindas do Windows perdem o bit de execução no Linux
+            try:
+                os.chmod(gradlew, 0o755)
+            except OSError:
+                pass
+        
+        # Heap do Gradle configurável (contêineres pequenos definem GANGSTAR_GRADLE_XMX)
+        gradle_xmx = os.environ.get("GANGSTAR_GRADLE_XMX", "").strip() or "-Xmx2048m"
         
         build_args = [
             str(gradlew),
@@ -812,7 +868,7 @@ class APKBuilder:
             "--parallel",
             "-Dorg.gradle.daemon=false",
             "-Dorg.gradle.parallel=true",
-            "-Dorg.gradle.jvmargs=-Xmx2048m -XX:+HeapDumpOnOutOfMemoryError",
+            f"-Dorg.gradle.jvmargs={gradle_xmx} -XX:+HeapDumpOnOutOfMemoryError",
             "--stacktrace"
         ]
 
@@ -891,7 +947,14 @@ class APKBuilder:
         return apk_path
     
     def _sign_apk_uber(self, apk_path):
-        """Assina APK via sign_release_apk.ps1 (repo principal, nao diretorio isolado)."""
+        """Assina APK via sign_release_apk.ps1 (repo principal, nao diretorio isolado).
+
+        Segunda assinatura opcional: o Gradle já assina com o keystore jks (v1–v4).
+        Em Linux (contêiner) não há powershell — pular não é erro, o APK já sai assinado.
+        """
+        if os.name != "nt" or shutil.which("powershell") is None:
+            print("[SIGN] powershell indisponível — APK segue apenas com a assinatura Gradle (jks v1–v4)")
+            return
         candidates = [
             self.original_project_path.parent / "scripts" / "sign_release_apk.ps1",
             self.original_project_path.parent.parent / "scripts" / "sign_release_apk.ps1",
@@ -956,6 +1019,7 @@ class APKBuilder:
             print(f"[VISUAL-{self.build_id}] [ERRO] Erro: {e}")
             import traceback
             traceback.print_exc()
+            self.last_error = str(e)
             return False
             
         finally:
