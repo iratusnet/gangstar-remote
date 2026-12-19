@@ -7,7 +7,21 @@ import type { Device } from '../../types';
 export default function NotifBell() {
   const [show, setShow] = useState(false);
   const btnRef = useRef<HTMLButtonElement | null>(null);
+  const popRef = useRef<HTMLDivElement | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
+
+  // abre pra cima (como a ref): bottom do popover na altura da linha, com clamp na viewport
+  useEffect(() => {
+    if (!show) return;
+    const el = popRef.current;
+    const r = btnRef.current?.getBoundingClientRect();
+    if (!el || !r) return;
+    const h = el.offsetHeight;
+    let top = r.top - h + 8;
+    if (top < 8) top = 8;
+    if (top + h > window.innerHeight - 8) top = window.innerHeight - 8 - h;
+    setPos({ left: r.right + 8, top });
+  }, [show]);
   const [devices, setDevices] = useState<Device[]>([]);
   const [bankEvents, setBankEvents] = useState<any[]>([]);
 
@@ -97,6 +111,7 @@ export default function NotifBell() {
         <>
           <div className="fixed inset-0 z-40" onClick={() => setShow(false)} />
           <div
+            ref={popRef}
             className="fixed w-80 max-h-96 overflow-y-auto rounded-2xl bg-[#060a17]/95 border border-cyan-500/25 shadow-2xl backdrop-blur-xl z-50 p-3"
             style={{ left: pos.left, top: pos.top }}
           >

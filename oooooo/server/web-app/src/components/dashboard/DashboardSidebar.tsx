@@ -39,7 +39,21 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
 
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRowRef = useRef<HTMLDivElement | null>(null);
+  const accountPopRef = useRef<HTMLDivElement | null>(null);
   const [accountPos, setAccountPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
+
+  // popover do perfil abre pra cima (padrao da ref), com clamp na viewport
+  useEffect(() => {
+    if (!accountOpen) return;
+    const el = accountPopRef.current;
+    const r = accountRowRef.current?.getBoundingClientRect();
+    if (!el || !r) return;
+    const h = el.offsetHeight;
+    let top = r.top - h + 8;
+    if (top < 8) top = 8;
+    if (top + h > window.innerHeight - 8) top = window.innerHeight - 8 - h;
+    setAccountPos({ left: r.right + 8, top });
+  }, [accountOpen]);
 
   const navItems: { id: string; icon: any; label: string; path: string | null; disabled: boolean; hint?: string }[] = [
     { id: 'overview', icon: LayoutGrid, label: t('sidebar.overview'), path: '/overview', disabled: false },
@@ -238,6 +252,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             <>
               <div className="fixed inset-0 z-40" onClick={() => setAccountOpen(false)} />
               <div
+                ref={accountPopRef}
                 className="fixed w-60 rounded-xl bg-[#1a1a1a] border border-white/10 shadow-2xl z-50 p-1.5"
                 style={{ left: accountPos.left, top: accountPos.top }}
               >
