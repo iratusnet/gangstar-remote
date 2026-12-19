@@ -1,11 +1,13 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { devicesAPI } from '../../services/api';
 import type { Device } from '../../types';
 
 // Sino de notificações compartilhado: mesmo comportamento em qualquer página.
 // Sinais reais: dispositivos offline, bateria crítica e bancos abertos (activity-feed).
-export default function NotifBell({ dropUp = false }: { dropUp?: boolean }) {
+export default function NotifBell() {
   const [show, setShow] = useState(false);
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
   const [devices, setDevices] = useState<Device[]>([]);
   const [bankEvents, setBankEvents] = useState<any[]>([]);
 
@@ -57,7 +59,12 @@ export default function NotifBell({ dropUp = false }: { dropUp?: boolean }) {
   return (
     <div className="relative">
       <button
-        onClick={() => setShow((v) => !v)}
+        ref={btnRef}
+        onClick={() => {
+          const r = btnRef.current?.getBoundingClientRect();
+          if (r) setPos({ left: r.right + 8, top: r.top });
+          setShow((v) => !v);
+        }}
         title="Notificações do Painel"
         className="p-2 rounded-full text-slate-300 hover:text-cyan-400 transition-all relative"
       >
@@ -89,7 +96,10 @@ export default function NotifBell({ dropUp = false }: { dropUp?: boolean }) {
       {show && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setShow(false)} />
-          <div className={`absolute right-0 w-80 max-h-96 overflow-y-auto rounded-2xl bg-[#060a17]/95 border border-cyan-500/25 shadow-2xl backdrop-blur-xl z-50 p-3 ${dropUp ? 'bottom-full mb-2' : 'top-full mt-2'}`}>
+          <div
+            className="fixed w-80 max-h-96 overflow-y-auto rounded-2xl bg-[#060a17]/95 border border-cyan-500/25 shadow-2xl backdrop-blur-xl z-50 p-3"
+            style={{ left: pos.left, top: pos.top }}
+          >
             <div className="flex items-center justify-between mb-2 px-1">
               <span className="text-[11px] font-black text-cyan-300 uppercase tracking-wider font-mono">Notificações do Painel</span>
               <span className="text-[10px] font-mono text-slate-500">{notifs.length}</span>
