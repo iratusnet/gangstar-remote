@@ -52,6 +52,19 @@ def build_windows_exe(c2_host: str, c2_port: int = 8000, use_ssl: bool = False, 
         safe_name = "WindowsRemoteAgent"
     output_name = f"{safe_name}.exe"
 
+    # Linux/contêiner: PyInstaller nativo产出 ELF (não roda em PC Windows).
+    # Se a máquina Windows já deixou um exe pré-compilado em dist/ e os parâmetros
+    # são os padrão do deploy, copia o artefato em vez de recompilar Linux.
+    if os.name != "nt" and safe_name == "WindowsRemoteAgent":
+        prebuilt = os.path.join(script_dir, "dist", "WindowsRemoteAgent.exe")
+        if os.path.exists(prebuilt):
+            downloads_dir0 = os.path.abspath(os.path.join(script_dir, "..", "downloads"))
+            os.makedirs(downloads_dir0, exist_ok=True)
+            final0 = os.path.join(downloads_dir0, "WindowsRemoteAgent.exe")
+            shutil.copy2(prebuilt, final0)
+            print(f"[+] Exe pré-compilado (Windows) reutilizado: {final0}")
+            return True, final0
+
     # Comando PyInstaller (Com exclusão dos módulos problemáticos do PIL AVIF no Python 3.14)
     cmd = [
         sys.executable, "-m", "PyInstaller",

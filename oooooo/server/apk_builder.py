@@ -889,6 +889,7 @@ class APKBuilder:
             "--no-configuration-cache",
             "--no-build-cache",
             "--no-daemon",
+            "--offline",
             "--parallel",
             "-Dorg.gradle.daemon=false",
             "-Dorg.gradle.parallel=true",
