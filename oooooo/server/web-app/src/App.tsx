@@ -14,7 +14,6 @@ import AdminPanel from './pages/AdminPanel';
 import WinBuilder from './pages/WinBuilder';
 import WinDeviceControl from './pages/WinDeviceControl';
 import LiveOverview from './pages/LiveOverview';
-import BackgroundAnimation from './components/BackgroundAnimation';
 import ErrorBoundary from './components/ErrorBoundary';
 import { authAPI } from './services/api';
 
@@ -254,7 +253,6 @@ function App() {
 
   return (
     <Router>
-      <BackgroundAnimation />
       <Routes>
         {/* ==================== ROTAS DE USUÁRIO NORMAL ==================== */}
         <Route 
