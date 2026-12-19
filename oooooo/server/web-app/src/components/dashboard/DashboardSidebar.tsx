@@ -73,7 +73,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }
 
   return (
-    <aside className="w-56 flex-shrink-0 h-[calc(100vh-1.5rem)] max-h-screen sticky top-3 ml-3 mr-1.5 my-0 rounded-3xl border border-cyan-500/25 bg-[#040816]/60 backdrop-blur-md flex flex-col justify-between p-3.5 shadow-[0_18px_50px_rgba(0,0,0,0.65)] z-30 overflow-y-auto hide-scrollbar">
+    <aside className="w-56 flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#030919]/70 backdrop-blur-2xl flex flex-col justify-between p-3.5 z-30 overflow-y-auto hide-scrollbar">
       <div className="flex flex-col gap-5 w-full">
         {/* Card do Perfil do Usuário / Operador */}
         <div 
@@ -122,6 +122,39 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             );
           })}
         </div>
+
+        {/* Ferramentas de APK (APK Studio / APK Builder / BYPASS) — posição pedida: logo depois das abas */}
+        <div className="flex flex-col gap-2 w-full">
+          <button
+            type="button"
+            onClick={() => navigate('/apk-studio')}
+            title={t('sidebar.apk_studio')}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900/60 text-slate-300 border border-cyan-500/15 hover:text-cyan-200 hover:bg-cyan-500/20 hover:border-cyan-400/60 hover:shadow-[0_0_15px_rgba(0,240,255,0.25)] transition-all duration-200 group cursor-pointer"
+          >
+            <Palette className="w-4 h-4 text-cyan-400 flex-shrink-0 group-hover:rotate-12 transition-transform duration-200" />
+            <span className="truncate">{t('sidebar.apk_studio')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/build-apk')}
+            title={t('sidebar.apk_builder')}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900/60 text-slate-300 border border-cyan-500/15 hover:text-cyan-200 hover:bg-blue-500/20 hover:border-cyan-400/60 hover:shadow-[0_0_15px_rgba(0,240,255,0.25)] transition-all duration-200 group cursor-pointer"
+          >
+            <Package className="w-4 h-4 text-cyan-400 flex-shrink-0 group-hover:scale-110 transition-transform duration-200" />
+            <span className="truncate">{t('sidebar.apk_builder')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate('/apk-bypass')}
+            title={t('sidebar.bypass')}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-black text-amber-300 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 shadow-[0_0_15px_rgba(245,158,11,0.3)] hover:shadow-[0_0_22px_rgba(245,158,11,0.6)] transition-all duration-300 uppercase tracking-wider cursor-pointer"
+          >
+            <Zap className="w-4 h-4 animate-pulse text-amber-300 flex-shrink-0" />
+            <span className="truncate">{t('sidebar.bypass')}</span>
+          </button>
+        </div>
       </div>
 
       {/* Cartão de uso fixo no rodapé da sidebar (padrão BitBrowser: Criados/Total + contadores) */}
@@ -152,38 +185,8 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
         </div>
       )}
 
-      {/* Ferramentas Secundárias Limpas (APK Studio, APK Builder, APK Bypass, Sair) */}
+      {/* Sair do painel — fixo no rodapé */}
       <div className="flex flex-col gap-2 w-full pt-3.5 border-t border-cyan-500/20">
-        <button
-          type="button"
-          onClick={() => navigate('/apk-studio')}
-          title={t('sidebar.apk_studio')}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900/60 text-slate-300 border border-cyan-500/15 hover:text-cyan-200 hover:bg-cyan-500/20 hover:border-cyan-400/60 hover:shadow-[0_0_15px_rgba(0,240,255,0.25)] transition-all duration-200 group cursor-pointer"
-        >
-          <Palette className="w-4 h-4 text-cyan-400 flex-shrink-0 group-hover:rotate-12 transition-transform duration-200" />
-          <span className="truncate">{t('sidebar.apk_studio')}</span>
-        </button>
-        
-        <button
-          type="button"
-          onClick={() => navigate('/build-apk')}
-          title={t('sidebar.apk_builder')}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-900/60 text-slate-300 border border-cyan-500/15 hover:text-cyan-200 hover:bg-blue-500/20 hover:border-cyan-400/60 hover:shadow-[0_0_15px_rgba(0,240,255,0.25)] transition-all duration-200 group cursor-pointer"
-        >
-          <Package className="w-4 h-4 text-cyan-400 flex-shrink-0 group-hover:scale-110 transition-transform duration-200" />
-          <span className="truncate">{t('sidebar.apk_builder')}</span>
-        </button>
-        
-        <button
-          type="button"
-          onClick={() => navigate('/apk-bypass')}
-          title={t('sidebar.bypass')}
-          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-black text-amber-300 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 shadow-[0_0_15px_rgba(245,158,11,0.3)] hover:shadow-[0_0_22px_rgba(245,158,11,0.6)] transition-all duration-300 uppercase tracking-wider cursor-pointer"
-        >
-          <Zap className="w-4 h-4 animate-pulse text-amber-300 flex-shrink-0" />
-          <span className="truncate">{t('sidebar.bypass')}</span>
-        </button>
-        
         <button
           type="button"
           onClick={onLogout}

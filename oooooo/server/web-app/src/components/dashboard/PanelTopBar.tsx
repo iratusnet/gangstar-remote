@@ -32,8 +32,7 @@ export default function PanelTopBar(p: PanelTopBarProps) {
     localStorage.setItem('gangstar_theme', light ? 'light' : 'dark');
   }, [light]);
   return (
-    <header className="sticky top-0 z-30 bg-[#030919]/70 border-b border-cyan-500/30 px-4 sm:px-6 py-3.5 flex-shrink-0 backdrop-blur-2xl relative shadow-[0_4px_25px_rgba(0,0,0,0.6)]">
-      <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent"></div>
+    <header className="sticky top-0 z-30 bg-[#030919]/70 px-4 sm:px-6 py-3.5 flex-shrink-0 backdrop-blur-2xl relative rounded-bl-2xl">
       <div className="flex items-center justify-end gap-4">
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <div className="flex items-center gap-2 text-xs font-mono">
