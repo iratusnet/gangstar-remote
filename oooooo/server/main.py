@@ -8139,6 +8139,16 @@ async def list_studio_builds(
         file_exists = file_path_full.exists()
         file_size = file_path_full.stat().st_size if file_exists else 0
         
+        # Estado ao vivo: a barra suave (ticker 30→95 a cada 1.2s) mora no dict
+        # em memória; o banco só recebe progresso nas transições de estágio
+        # (10/20/30/90). Sem o merge, o badge ficava travado em "COMPILANDO
+        # 30%" por minutos enquanto o gradle trabalha — parecer morto sem estar.
+        live = build_status.get(b.build_id) or {}
+        row_status = b.status
+        row_progress = b.progress
+        if live.get("status") == "building" and row_status in ("building", "queued"):
+            row_progress = live.get("progress", b.progress)
+        
         result.append({
             "id": b.id,
             "build_id": b.build_id,
@@ -8151,8 +8161,8 @@ async def list_studio_builds(
             "size": file_size,
             # Estado real do build — sem isso o painel mostrava "PRONTO" para
             # build que morreu em erro (o badge era hardcoded no frontend).
-            "status": b.status,
-            "progress": b.progress,
+            "status": row_status,
+            "progress": row_progress,
             "message": b.message
         })
         
