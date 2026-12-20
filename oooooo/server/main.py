@@ -8117,18 +8117,30 @@ async def list_studio_builds(
         # O fs da imagem (/app/downloads) morre em todo swap de contêiner; o
         # espelho no volume (/app/volume/downloads) sobrevive. Sem varrer os
         # dois, o painel reportava file_exists=false e o download ia a 404.
-        for d in (downloads_dir, JOB_DOWNLOADS_DIR):
-            if not d.exists():
-                continue
-            for file_path in d.glob("*.apk"):
-                fname = file_path.name
-                if b.build_id in fname or (b.app_name and b.app_name.replace(" ", "_") in fname):
-                    actual_file = fname
-                    file_base = d
-                    break
-            if actual_file:
-                break
-        
+        #
+        # Duas passadas de propósito: a 1ª casa o build_id no nome (match
+        # canônico — cada card resolve o PRÓPRIO arquivo); a 2ª casa o nome
+        # do app só como fallback, para arquivos antigos sem ID no nome. Com
+        # o OR numa passada só, N cards do mesmo app resolves pro MESMO
+        # arquivo (o primeiro do glob): o card do 1E34C27C baixava o APK do
+        # 736B115C — o probe de 09:11 pegou.
+        dirs = (downloads_dir, JOB_DOWNLOADS_DIR)
+        app_slug = (b.app_name or "").replace(" ", "_")
+
+        def _find(pred):
+            for d in dirs:
+                if not d.exists():
+                    continue
+                for file_path in d.glob("*.apk"):
+                    if pred(file_path.name):
+                        return file_path.name, d
+            return None, None
+
+        actual_file, file_base = _find(lambda f: b.build_id in f)
+        if not actual_file and app_slug:
+            actual_file, file_base = _find(lambda f: app_slug in f)
+        file_base = file_base or downloads_dir
+
         if not actual_file:
             safe_name = "".join(c if c.isalnum() or c in "-_" else "_" for c in (b.app_name or "app"))
             actual_file = f"{safe_name}_{b.build_id}.apk"
@@ -8185,7 +8197,9 @@ async def clear_studio_builds(
     downloads_dir = Path(__file__).parent / "downloads"
     removed = 0
     for b in builds:
-        # resolve o APK do build (mesma lógica do list: build_id no nome ou app_name)
+        # resolve o APK do build: orfão por app-name também sai — clear-all é
+        # guloso de propósito (tudo do usuário some); as duas passadas do
+        # list são pra resolução por card, não pra isso.
         candidates = []
         if downloads_dir.exists():
             for fp in downloads_dir.glob("*.apk"):
