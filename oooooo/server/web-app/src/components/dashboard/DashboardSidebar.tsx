@@ -140,7 +140,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }
 
   return (
-    <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0a0a0a] flex flex-col justify-between z-30 overflow-y-auto hide-scrollbar`}>
+    <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0a0a0a] flex flex-col z-30 overflow-y-auto hide-scrollbar`}>
       {/* LogoRow na geometria do shell: min-height 40, padding-inline 20/8; logo 21x24 a (20,17);
           collapse = TopBarButton 28px, opacity .7 no resto como no ref */}
       <div className={`w-full flex items-center justify-between gap-2 h-10 mb-2 ${collapsed ? 'justify-center' : 'px-2.5'}`}>
@@ -218,8 +218,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
         )}
       </div>
 
-      {/* Rodapé na ordem da ref: linha de conta primeiro, cartão embaixo do divisor */}
-      <div className="w-full mt-auto pt-3.5 flex flex-col gap-2">
+      {/* Rodapé colado na nav (sem mt-auto): Configurações + conta + cartão seguem
+          as linhas h-8 contíguas da lista, px-2.5 e gap 0 — sem vão preto no meio. */}
+      <div className="w-full flex flex-col gap-0">
           {/* Settings acima da conta — no index o _StickyBottomNav abre com a row de Settings
               antes do bloco da loja; mesma anatomia de row de nav (ícone 16 + label 13 w450).
               Clique cai no AdminPanel, a superfície de configuração do painel hoje. */}
