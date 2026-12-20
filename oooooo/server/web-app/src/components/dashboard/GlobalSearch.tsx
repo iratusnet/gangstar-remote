@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { IconSearch } from './navIcons';
 import { devicesAPI } from '../../services/api';
 import type { Device } from '../../types';
 import { useTranslation } from '../../utils/i18n';
@@ -80,7 +80,7 @@ export default function GlobalSearch() {
       {/* Pill na geometria do shell da ref (.as-search): 29-32px de altura, raio 13,
           inset 14, fundo white/19 sobre #0a0a0a (= #303030), texto 13px weight 450 */}
       <div className="flex items-center gap-1.5 w-full h-8 px-5 rounded-[13px] bg-[#303030] text-[#e1e1e1] focus-within:bg-[#3a3a3a] transition-colors">
-        <Search className="w-4 h-4 text-[#e1e1e1] flex-shrink-0" strokeWidth={1.5} />
+        <IconSearch className="w-4 h-4 text-[#e1e1e1] flex-shrink-0" />
         <input
           ref={inputRef}
           value={q}

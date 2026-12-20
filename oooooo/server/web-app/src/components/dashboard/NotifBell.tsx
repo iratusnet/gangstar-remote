@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Bell, Filter, CheckCheck, WifiOff, BatteryLow, Zap } from 'lucide-react';
+import { IconBell, IconFilter, IconView, IconExit, IconSidekickVoice, IconOrder } from './navIcons';
 import api, { devicesAPI } from '../../services/api';
 import type { Device } from '../../types';
 
@@ -91,8 +91,8 @@ export default function NotifBell() {
         title="Notificações do Painel"
         className="w-8 h-8 rounded-lg flex items-center justify-center text-[#e1e1e1] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors relative"
       >
-        {/* Sino da MESMA biblioteca de todo o chrome: lucide, 16px, stroke 1.5, cor herdada */}
-        <Bell className="w-4 h-4" strokeWidth={1.5} />
+        {/* Sino exato da ref (nested svg do index: shell square-cap + badalo) */}
+        <IconBell className="w-4 h-4" />
         {unread.length > 0 && (
           <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-cyan-400" />
         )}
@@ -117,7 +117,7 @@ export default function NotifBell() {
                   onClick={() => setUnreadOnly((v) => !v)}
                   className="w-8 h-8 rounded-lg flex items-center justify-center text-white/70 hover:bg-white/5 disabled:text-white/25 disabled:hover:bg-transparent transition-colors"
                 >
-                  <Filter className="w-4 h-4" strokeWidth={1.5} />
+                  <IconFilter className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
@@ -125,7 +125,7 @@ export default function NotifBell() {
                   onClick={() => setReadIds(new Set(notifs.map((n) => n.id)))}
                   className="h-8 px-3 rounded-lg flex items-center gap-1.5 text-[13px] font-medium text-white/70 hover:bg-white/5 disabled:text-white/25 disabled:hover:bg-transparent transition-colors"
                 >
-                  <CheckCheck className="w-4 h-4" strokeWidth={1.5} />
+                  <IconView className="w-4 h-4" />
                   Marcar tudo como lido
                 </button>
               </div>
@@ -141,11 +141,11 @@ export default function NotifBell() {
                   {list.length === 0 ? (
                     <p className="text-[13px] text-white/50 text-center py-6">Tudo lido por aqui.</p>
                   ) : list.map((n) => {
-                    // Marcadores do feed na mesma biblioteca: ícone por tipo, monstro cromático, stroke 1.5
-                    const KindIcon = n.kind === 'offline' ? WifiOff : n.kind === 'battery' ? BatteryLow : Zap;
+                    // Marcadores do feed na mesma família do index: offline=exit, bateria=nível, banco=recibo
+                    const KindIcon = n.kind === 'offline' ? IconExit : n.kind === 'battery' ? IconSidekickVoice : IconOrder;
                     return (
                       <div key={n.id} className="flex items-start gap-2 p-2 rounded-lg bg-white/5">
-                        <KindIcon className="w-4 h-4 mt-0.5 flex-shrink-0 opacity-80" strokeWidth={1.5} />
+                        <KindIcon className="w-4 h-4 mt-0.5 flex-shrink-0 opacity-80" />
                         <div className="min-w-0">
                           <p className="text-[13px] font-semibold text-white/90 truncate">{n.title}</p>
                           <p className="text-[12px] text-white/45 truncate">{n.desc}</p>

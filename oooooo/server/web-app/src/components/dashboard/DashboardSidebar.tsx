@@ -1,19 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-  PanelLeft,
-  Home,
-  Monitor,
-  Smartphone,
-  Palette,
-  Package,
-  LogOut,
-  Zap,
-  ScrollText,
-  PlusCircle,
-  Code,
-  ChevronRight,
-} from 'lucide-react';
+  IconHome,
+  IconView,
+  IconContent,
+  IconEdit,
+  IconProduct,
+  IconGauge,
+  IconPlusCircle,
+  IconChevronRight,
+  IconLayoutSidebarLeft,
+  IconCode,
+  IconClockRevert,
+  IconExit,
+} from './navIcons';
 import { useTranslation } from '../../utils/i18n';
 import NotifBell from './NotifBell';
 import GlobalSearch from './GlobalSearch';
@@ -64,15 +64,15 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
     setAccountPos({ left: r.right + 8, top });
   }, [accountOpen]);
 
-  // Minhas sessões dentro da anatomia do nav da ref: uma linha = ícone 20px (stroke 1.5,
-  // cor herdada do texto como nos s-internal-icon da ref) + label 13px regular / medium no ativo.
+  // Minhas sessões: ícones da família do index (paths exatos dos s-internal-icon da ref),
+  // 16px stroke 1.5 cor herdada + label 13px regular / medium no ativo.
   const navItems: { id: string; icon: any; label: string; path: string }[] = [
-    { id: 'overview', icon: Home, label: t('sidebar.overview'), path: '/overview' },
-    { id: 'devices', icon: Smartphone, label: t('sidebar.devices'), path: '/dashboard' },
-    { id: 'windows', icon: Monitor, label: t('sidebar.windows'), path: '/win-builder' },
-    { id: 'apk-studio', icon: Palette, label: t('sidebar.apk_studio'), path: '/apk-studio' },
-    { id: 'apk-builder', icon: Package, label: t('sidebar.apk_builder'), path: '/build-apk' },
-    { id: 'bypass', icon: Zap, label: t('sidebar.bypass'), path: '/apk-bypass' },
+    { id: 'overview', icon: IconHome, label: t('sidebar.overview'), path: '/overview' },
+    { id: 'devices', icon: IconView, label: t('sidebar.devices'), path: '/dashboard' },
+    { id: 'windows', icon: IconContent, label: t('sidebar.windows'), path: '/win-builder' },
+    { id: 'apk-studio', icon: IconEdit, label: t('sidebar.apk_studio'), path: '/apk-studio' },
+    { id: 'apk-builder', icon: IconProduct, label: t('sidebar.apk_builder'), path: '/build-apk' },
+    { id: 'bypass', icon: IconGauge, label: t('sidebar.bypass'), path: '/apk-bypass' },
   ];
 
   if (isMobile) {
@@ -100,7 +100,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             onClick={onLogout}
             className="flex items-center justify-center text-red-400 font-bold hover:text-red-300"
           >
-            <LogOut className="w-2.5 h-2.5" strokeWidth={1.5} />
+            <IconExit className="w-2.5 h-2.5" />
           </button>
         </div>
       </nav>
@@ -128,7 +128,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           aria-keyshortcuts="Control+B Meta+B"
           className="w-8 h-8 rounded-lg flex items-center justify-center text-[#e1e1e1] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors cursor-pointer flex-shrink-0"
         >
-          <PanelLeft className="w-4 h-4" strokeWidth={1.5} />
+          <IconLayoutSidebarLeft className="w-4 h-4" />
         </button>
       </div>
 
@@ -155,7 +155,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
                 active ? 'bg-[#2e2e2e]' : 'hover:bg-white/5'
               }`}
             >
-              <Icon className={`w-4 h-4 flex-shrink-0 opacity-90 text-[#e1e1e1]`} strokeWidth={1.5} />
+              <Icon className={`w-4 h-4 flex-shrink-0 opacity-90 text-[#e1e1e1]`} />
               <span className={`truncate text-[13px] text-[#e1e1e1] ${active ? 'font-medium' : 'font-[450]'} ${collapsed ? 'hidden' : ''}`}>
                 {item.label}
               </span>
@@ -171,7 +171,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               className="w-full flex items-center gap-2 px-2.5 py-1 text-[12px] font-medium text-[#8a8a8a] rounded-md hover:bg-white/5 hover:text-[#e1e1e1] transition-colors cursor-pointer"
             >
               <span className="truncate">Apps</span>
-              <ChevronRight className="w-2 h-2 flex-shrink-0" strokeWidth={1.5} />
+              <IconChevronRight className="w-2 h-2 flex-shrink-0" />
             </button>
             <button
               type="button"
@@ -179,7 +179,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               title="Adicionar app — gerar APK"
               className="w-full flex items-center gap-[10px] px-2.5 h-8 rounded-md text-left text-[#8a8a8a] hover:bg-white/5 hover:text-[#e1e1e1] transition-colors cursor-pointer"
             >
-              <PlusCircle className="w-4 h-4 flex-shrink-0" strokeWidth={1.5} />
+              <IconPlusCircle className="w-4 h-4 flex-shrink-0" />
               <span className="truncate text-[13px] font-medium">Add</span>
             </button>
           </div>
@@ -225,7 +225,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
                   <span className="flex-1 min-w-0 truncate text-[14px] font-semibold text-[#303030]">
                     {username.charAt(0).toUpperCase() + username.slice(1)}
                   </span>
-                  <Code className="w-4 h-4 text-[#8a8a8a] flex-shrink-0" strokeWidth={1.5} />
+                  <IconCode className="w-4 h-4 text-[#8a8a8a] flex-shrink-0" />
                 </div>
 
                 <ul className="p-1">
@@ -234,7 +234,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
                       onClick={() => { setAccountOpen(false); navigate('/build-apk'); }}
                       className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#f4f6f8] text-[14px] text-[#303030] cursor-pointer"
                     >
-                      <PlusCircle className="w-4 h-4 text-[#616161] flex-shrink-0" />
+                      <IconPlusCircle className="w-4 h-4 text-[#616161] flex-shrink-0" />
                       <span>Novo APK</span>
                     </button>
                   </li>
@@ -264,7 +264,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
                       title={t('sidebar.soon')}
                       className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#616161] text-[14px] cursor-not-allowed"
                     >
-                      <ScrollText className="w-4 h-4 flex-shrink-0" strokeWidth={1.5} />
+                      <IconClockRevert className="w-4 h-4 flex-shrink-0" />
                       <span>{t('sidebar.logs')} · {t('sidebar.soon')}</span>
                     </button>
                   </li>
@@ -273,7 +273,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
                       onClick={() => { setAccountOpen(false); onLogout(); }}
                       className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#f4f6f8] text-[14px] text-[#303030] cursor-pointer"
                     >
-                      <LogOut className="w-4 h-4 text-[#616161] flex-shrink-0" strokeWidth={1.5} />
+                      <IconExit className="w-4 h-4 text-[#616161] flex-shrink-0" />
                       <span>{t('sidebar.logout')}</span>
                     </button>
                   </li>
