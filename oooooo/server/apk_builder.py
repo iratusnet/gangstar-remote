@@ -969,6 +969,16 @@ class APKBuilder:
                     print(f"[COMPILE] [INFO] Log detalhado salvo em: {persistent_log.resolve()}")
             except Exception as e_log:
                 print(f"[WARN] Erro ao salvar log persistente: {e_log}")
+            # returncode negativo = sinal (SIGTERM/SIGKILL): o contêiner matou o
+            # build no meio (restart/OOM), não foi o gradle que falhou. Sem essa
+            # distinção, texto de INFO do gradle ("single-use Daemon will be
+            # forked...") virava a "causa" no painel — um erro fantasma que
+            # mascarava o recycling storm.
+            if result.returncode < 0:
+                raise Exception(
+                    f"Build interrompido pelo sistema (sinal {-result.returncode}) — "
+                    "o contêiner reiniciou no meio do build; o boot refila sozinho."
+                )
             raise Exception(f"Erro ao compilar: {gradle_failure[:400] if gradle_failure else 'Erro desconhecido'}")
         
         apk_path = self.project_path / "app/build/outputs/apk/release/app-release.apk"

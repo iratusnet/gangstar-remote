@@ -1203,10 +1203,25 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                         
                         <div className="flex items-center justify-between mt-3 pt-3 border-t border-cyan-500/15">
                           <div className="flex items-center space-x-2">
-                            <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                              PRONTO
-                            </span>
+                            {build.status === 'error' ? (
+                              <span
+                                className="text-[10px] font-bold text-red-400 flex items-center gap-1 bg-red-950/60 border border-red-500/30 px-2 py-0.5 rounded-full"
+                                title={build.message || 'Build falhou'}
+                              >
+                                <span className="h-1.5 w-1.5 rounded-full bg-red-400"></span>
+                                ERRO
+                              </span>
+                            ) : build.status === 'building' ? (
+                              <span className="text-[10px] font-bold text-cyan-300 flex items-center gap-1 bg-cyan-950/60 border border-cyan-500/30 px-2 py-0.5 rounded-full">
+                                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                                COMPILANDO {build.progress || 0}%
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                PRONTO
+                              </span>
+                            )}
                             <span className="text-[10px] font-mono text-slate-400">
                               ({fileSizeFormatted})
                             </span>

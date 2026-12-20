@@ -8131,7 +8131,12 @@ async def list_studio_builds(
             "filename": actual_file,
             "download_url": f"/api/apk-studio/download/{actual_file}",
             "file_exists": file_exists,
-            "size": file_size
+            "size": file_size,
+            # Estado real do build — sem isso o painel mostrava "PRONTO" para
+            # build que morreu em erro (o badge era hardcoded no frontend).
+            "status": b.status,
+            "progress": b.progress,
+            "message": b.message
         })
         
     return result
