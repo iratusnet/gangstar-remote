@@ -162,6 +162,14 @@ export const IconCode = ({ className }: IconProps) => (
   </Stroke>
 );
 
+// type="settings" (a engrenagem da ref — row de Settings acima da conta no footer)
+export const IconSettings = ({ className }: IconProps) => (
+  <Stroke className={className}>
+    <path d="M8 10.25c1.25 0 2.25-1 2.25-2.25s-1-2.25-2.25-2.25-2.25 1-2.25 2.25 1 2.25 2.25 2.25" />
+    <path d="m13.32 6.5-.82-.29c-.06-.21-.17-.46-.29-.67a4.4 4.4 0 0 0-.42-.61l.21-.84c.06-.59-.21-1.18-.72-1.47l-.28-.18c-.54-.3-1.18-.24-1.62.15l-.63.55q-.75-.105-1.5 0l-.63-.55a1.4 1.4 0 0 0-1.62-.15l-.28.18c-.51.29-.78.88-.72 1.47l.21.84c-.32.39-.56.82-.74 1.28l-.8.29c-.55.2-.92.75-.92 1.32v.36c0 .57.37 1.12.92 1.32l.8.29c.09.21.19.46.32.67.12.21.27.42.42.61l-.21.84c-.06.59.21 1.18.72 1.47l.28.18c.53.3 1.17.24 1.62-.15l.63-.55q.75.105 1.5 0l.62.55c.45.39 1.09.45 1.63.15l.28-.18c.51-.29.72-.88.72-1.47l-.21-.84c.31-.39.56-.82.74-1.28l.79-.29c.56-.2.93-.75.93-1.32v-.36c0-.57-.37-1.12-.93-1.32" />
+  </Stroke>
+);
+
 // O raio original do BYPASS — o que a nav sempre teve. A família do index não tem
 // bolt, então esta é a exceção declarada: o path exato do zap, na linguagem visual
 // da família (viewBox 24 com stroke 2.25 = 1.5 visual a 16px, caps round, currentColor).

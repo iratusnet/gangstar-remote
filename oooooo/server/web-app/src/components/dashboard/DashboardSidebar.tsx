@@ -13,6 +13,7 @@ import {
   IconCode,
   IconClockRevert,
   IconExit,
+  IconSettings,
 } from './navIcons';
 import { useTranslation } from '../../utils/i18n';
 import NotifBell from './NotifBell';
@@ -188,6 +189,20 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
 
       {/* Rodapé na ordem da ref: linha de conta primeiro, cartão embaixo do divisor */}
       <div className="w-full mt-auto pt-3.5 flex flex-col gap-2">
+          {/* Settings acima da conta — no index o _StickyBottomNav abre com a row de Settings
+              antes do bloco da loja; mesma anatomia de row de nav (ícone 16 + label 13 w450).
+              Clique cai no AdminPanel, a superfície de configuração do painel hoje. */}
+          <button
+            type="button"
+            onClick={() => navigate('/admin')}
+            title={t('sidebar.settings')}
+            className={`w-full flex items-center gap-[10px] px-2.5 h-8 rounded-lg text-left transition-colors cursor-pointer hover:bg-white/5 ${collapsed ? 'justify-center px-0' : ''}`}
+          >
+            <IconSettings className="w-4 h-4 flex-shrink-0 opacity-90 text-[#e1e1e1]" />
+            <span className={`truncate text-[13px] font-[450] text-[#e1e1e1] ${collapsed ? 'hidden' : ''}`}>
+              {t('sidebar.settings')}
+            </span>
+          </button>
           {/* Conta do operador + sino de notificações na mesma linha, em frente ao usuário */}
           <div className="relative flex items-center gap-1.5 w-full">
           <div
