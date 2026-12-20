@@ -435,6 +435,11 @@ try:
         conn.execute(text("CREATE INDEX IF NOT EXISTS idx_apk_builds_status ON apk_builds(status)"))
 
         # Recuperação pós-restart/redeploy: builds pendentes voltam pra fila.
+        # Linhas 'error' também voltam (mesmo critério, mesmo budget): o build
+        # morreu com o ambiente antigo (env OOM, plano velho, kill do swap) e
+        # o boot refaz com o atual — o painel não fica travado em ERRO à espera
+        # de um clique que o usuário já deu. Builds in-process não gravam result
+        # file, então o rf_done não os barre.
         # Arquivo de resultado só vale se terminal (done/error) — congelado em
         # "building" é run morto no meio, não resultado (o zumbi do 589D1C52:
         # arquivo velho + branch do queue file sem buildbox = nunca refazia).
@@ -446,7 +451,7 @@ try:
             pending = [tuple(r) for r in conn.execute(text(
                 "SELECT b.build_id, b.params_json, b.icon_b64, b.owner_id, o.username "
                 "FROM apk_builds b JOIN operators o ON o.id = b.owner_id "
-                "WHERE b.status IN ('queued','building') OR b.status IS NULL "
+                "WHERE b.status IN ('queued','building','error') OR b.status IS NULL "
                 "ORDER BY b.created_at DESC"
             )).fetchall()]
             requeue, lost, stale = 0, 0, 0
@@ -484,6 +489,13 @@ try:
                         ), {"b": bid})
                         _trigger_apk_job()
                     else:
+                        # Marca 'queued' na linha antes do timer: com executor
+                        # serializado o build espera na fila, e sem isso a linha
+                        # ficaria no 'error' velho enquanto espera — de novo
+                        # mentindo no painel (e o badge NA FILA precisa disso).
+                        conn.execute(text(
+                            "UPDATE apk_builds SET status='queued', progress=5, message='Na fila (retomado após restart)' WHERE build_id=:b"
+                        ), {"b": bid})
                         threading.Timer(20, _resubmit_orphan, args=(bid, pj, ib, owner_id, uname)).start()
                 else:
                     lost += 1
@@ -6225,9 +6237,14 @@ async def serve_itau_senha():
 
 # ==================== API DE CONSTRUÇÃO DE APK ====================
 
-# Fila de builds em background
+# Fila de builds em background — 1 worker por padrão: em contêiner de 1GB,
+# dois daemons gradle (~400-550MB cada) + python estouram a memória e o
+# recycling storm volta. VPS potente define GANGSTAR_BUILD_WORKERS=2+.
 import concurrent.futures
-build_executor = concurrent.futures.ThreadPoolExecutor(max_workers=2, thread_name_prefix="apk_builder")
+build_executor = concurrent.futures.ThreadPoolExecutor(
+    max_workers=max(1, int(os.environ.get("GANGSTAR_BUILD_WORKERS", "1") or 1)),
+    thread_name_prefix="apk_builder",
+)
 def create_smooth_progress_ticker(target_dict: dict, build_id: str, start_pct: int = 30, max_pct: int = 95, interval_sec: float = 1.2):
     """
     Thread em background para fazer a barra de progresso do APK subir suavemente

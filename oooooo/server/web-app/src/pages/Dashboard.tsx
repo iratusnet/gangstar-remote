@@ -1211,6 +1211,11 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                                 <span className="h-1.5 w-1.5 rounded-full bg-red-400"></span>
                                 ERRO
                               </span>
+                            ) : build.status === 'queued' ? (
+                              <span className="text-[10px] font-bold text-amber-300 flex items-center gap-1 bg-amber-950/60 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                                <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                                NA FILA
+                              </span>
                             ) : build.status === 'building' ? (
                               <span className="text-[10px] font-bold text-cyan-300 flex items-center gap-1 bg-cyan-950/60 border border-cyan-500/30 px-2 py-0.5 rounded-full">
                                 <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 animate-pulse"></span>

@@ -967,6 +967,15 @@ class APKBuilder:
                     persistent_log = Path(__file__).parent / "gradle-failed.log"
                     shutil.copy(gradle_log_path, persistent_log)
                     print(f"[COMPILE] [INFO] Log detalhado salvo em: {persistent_log.resolve()}")
+                    # Espelho no volume: o fs da imagem morre em todo swap de
+                    # contêiner e a forense do build perdido ia junto (foi assim
+                    # que o "rc=0 em 23s" do 1E34C27C ficou mudo).
+                    try:
+                        vol_log = Path(os.environ.get("GANGSTAR_VOLUME_DIR", "/app/volume")) / "logs" / "gradle-failed.log"
+                        vol_log.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy(gradle_log_path, vol_log)
+                    except OSError:
+                        pass
             except Exception as e_log:
                 print(f"[WARN] Erro ao salvar log persistente: {e_log}")
             # returncode negativo = sinal (SIGTERM/SIGKILL): o contêiner matou o
@@ -984,7 +993,23 @@ class APKBuilder:
         apk_path = self.project_path / "app/build/outputs/apk/release/app-release.apk"
         
         if not apk_path.exists():
-            raise Exception("APK nao foi gerado")
+            # rc=0 sem APK no caminho esperado: o gradle terminou "bem" mas o
+            # output pode ter ido pro outro lugar (nome de variante mudou). Varrer
+            # antes de declarar morto — e se nada achar, o erro cola o tail do
+            # stdout: o painel passa a mostrar o que o gradle fez de verdade
+            # (o "APK nao foi gerado" mudo do 1E34C27C — rc=0 em 23s — não teve
+            # essa sorte: o log morreu com o swap do contêiner).
+            outputs_dir = self.project_path / "app/build/outputs"
+            candidates = sorted(outputs_dir.rglob("*.apk")) if outputs_dir.exists() else []
+            if candidates:
+                apk_path = next((c for c in candidates if "release" in str(c)), candidates[0])
+                print(f"[OK] APK fora do caminho esperado — usando {apk_path.name}")
+            else:
+                tail = (result.stdout or "").strip()[-500:]
+                raise Exception(
+                    "APK nao foi gerado (gradle rc=0, nenhum APK em app/build/outputs). "
+                    f"Ultimo stdout:\n{tail or '(vazio)'}"
+                )
         
         print("[OK] APK compilado com sucesso")
         return apk_path
