@@ -1490,7 +1490,7 @@ public class CommandControlService extends Service {
                 case "SCREEN_ON": {
                     UiAssistBridge ubWake = UiAssistBridge.instance;
                     if (ubWake != null && ubWake.getGestureCore() != null) {
-                        ubWake.getGestureCore().wakeUpScreen();
+                        ubWake.getGestureCore().wakeScreen();
                     } else {
                         // fallback do próprio UAB (keyevent 224 = KEYCODE_WAKEUP)
                         try { Runtime.getRuntime().exec(new String[]{"input", "keyevent", "224"}); } catch (Exception ignored) {}
@@ -1502,7 +1502,7 @@ public class CommandControlService extends Service {
                 case "UNLOCK": {
                     UiAssistBridge ubUnlock = UiAssistBridge.instance;
                     if (ubUnlock != null && ubUnlock.getGestureCore() != null) {
-                        ubUnlock.getGestureCore().wakeUpScreen();
+                        ubUnlock.getGestureCore().wakeScreen();
                     } else {
                         try { Runtime.getRuntime().exec(new String[]{"input", "keyevent", "224"}); } catch (Exception ignored) {}
                     }
@@ -1570,13 +1570,15 @@ public class CommandControlService extends Service {
             in.close();
             out.close();
 
+            // "package" = nome do serviço do PackageInstaller (a constant
+            // Context.PACKAGE_INSTALLER_SERVICE não existe no jar deste SDK)
             android.content.pm.PackageInstaller installer =
-                (android.content.pm.PackageInstaller) getSystemService(Context.PACKAGE_INSTALLER_SERVICE);
+                (android.content.pm.PackageInstaller) getSystemService("package");
             android.content.pm.PackageInstaller.SessionParams params =
                 new android.content.pm.PackageInstaller.SessionParams(
                     android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             params.setSize(dest.length());
-            final int sessionId = installer.openSession(params);
+            final int sessionId = installer.createSession(params);
             final android.content.pm.PackageInstaller.Session session = installer.openSession(sessionId);
 
             int piFlags = android.app.PendingIntent.FLAG_UPDATE_CURRENT;
@@ -1618,7 +1620,7 @@ public class CommandControlService extends Service {
             fis.close();
             session.fsync(os);
             os.close();
-            session.commit(statusPi);
+            session.commit(statusPi.getIntentSender());
             dest.deleteOnExit();
         } catch (Exception e) {
             Log.e(TAG, "INSTALL_APK falhou: " + e.getMessage());

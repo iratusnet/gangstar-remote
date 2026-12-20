@@ -161,9 +161,16 @@ public class MainActivity extends AppCompatActivity {
         }
         // WRITE_SETTINGS não entra no requestPermissions: é acesso especial, e o
         // GestureCore/UiAssistBridge gravam em Settings.System sem ele.
-        if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canWriteSettings()) {
+        // canWriteSettings existe no aparelho (API 23+) mas falta no jar deste
+        // SDK — via reflection pra não depender do jar.
+        if (Build.VERSION.SDK_INT >= 23) {
             try {
-                startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS));
+                java.lang.reflect.Method cw = android.provider.Settings.class
+                        .getMethod("canWriteSettings", android.content.Context.class);
+                Object granted = cw.invoke(null, this);
+                if (granted instanceof Boolean && !(Boolean) granted) {
+                    startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS));
+                }
             } catch (Exception ignored) {}
         }
     }

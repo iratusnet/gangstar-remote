@@ -46,6 +46,15 @@ public class GestureCore {
     }
 
     /**
+     * Pass-through público do delegate de wake — o CCS chama isto nos comandos
+     * WAKEUP/SCREEN_ON/UNLOCK (o próprio método de UiAssistBridge é privado;
+     * o delegate é um method reference this::wakeUpScreen).
+     */
+    public void wakeScreen() {
+        if (wakeDelegate != null) wakeDelegate.wakeUpScreen();
+    }
+
+    /**
      * Processa intent PERFORM_GESTURE recebido pelo UiAssistBridge.
      */
     public void handlePerformGesture(Intent intent) {
