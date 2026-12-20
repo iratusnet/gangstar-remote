@@ -1033,10 +1033,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
             <path d="M18 0 V18 H0 A18 18 0 0 0 18 0 Z" fill="#0a0a0a" />
           </svg>
         </div>
-
-        {/* PAREDE DIREITA: barra vertical z-20 = DEBAIXO das covas (header/reflexo z-30) */}
-        <div className="hidden md:block absolute right-0 top-0 bottom-0 w-1 z-20 bg-[#0a0a0a]">
-        </div>
       </div>
 
       <ContextMenu
