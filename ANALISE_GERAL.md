@@ -349,3 +349,69 @@ A imagem do job (`6bea491`-era) tinha um `apk_builder.py` sem `--no-daemon`: o d
 | Bug cosmético corrigido | report só-de-mensagem mandava `progress=None` → handler caía no default 5% (oscilação no painel); agora mantém o progresso anterior (entra no próximo push) |
 
 Se o push do PC recuperar: `git push` publica `8de56c7..HEAD` (docs, sondas, ops, correções) e a partir daí imagem/repo/raw convergem de vez.
+
+---
+
+## 12. ADDENDUM 20/12 — Os dois dias seguintes: 125 commits, o front Polaris e as covas
+
+> Desde o snapshot `e53748d` (18/12) o repo absorveu **125 commits** até `a8dd918` (20/12 ~02:20) — 86 arquivos, +6.642/−2.637 linhas. Três ondas: a guerra do Northflank (§11, já documentada), o **front Polaris** e as **covas em pixel**. origin/main ficou em `750044f` — **16 commits por publicar** (schannel `SEC_E_NO_CREDENTIALS` segue no PC).
+
+### 12.1 O front Polaris (19/12) — o chrome finalmente consolidou
+
+O chrome do dashboard foi reconstruído contra a referência "Polaris":
+
+| Peça | O quê | Medido |
+|---|---|---|
+| `DashboardSidebar.tsx` | Reconstrução da sidebar (nav, radar, robô) | +345 linhas |
+| `DeviceTable.tsx` | Reconstrução da tabela de clientes | +491 linhas |
+| `PanelTopBar.tsx` (**novo**, 134 l) | **Topbar compartilhada**: contadores online/offline, refresh, esconder IPs, Meus Apps, perfil, radar, tema + idioma. Dashboard e LiveOverview passaram a consumir o mesmo componente — a topbar saiu das duas (Dashboard 1.444→1.367; LiveOverview 722→680) | novo |
+| `NotifBell.tsx` (**novo**, 178 l) | Sino + popover de alertas no padrão da ref (lidos/não-lidos, "marcar tudo como lido"); feed via **axios** com interceptor — mata o 401 dos 15s em fetch cru | novo |
+| `GlobalSearch.tsx` (**novo**, 150 l) | Pill de busca idêntica à ref (`#39393a`, 44px, "Ctrl K") | novo |
+| Popovers perfil/sino/busca | Espelho da ref: cartões claros, avatar de iniciais, alinhamento na mesma linha do gatilho (offset −19px corrigido nos dois eixos) | — |
+| `index.css` | **2.737 linhas mexidas**: zero sombras e brilhos (100%), fundo branco `#ffffff` (o banner-bg JPG saiu do bundle), **Inter em toda a página** (sans+mono → Inter; hierarquia vem do peso), `html.theme-invert` = tema claro real (inverte html, realinha img/canvas/video, `localStorage gangstar_theme`, botão sol/lua na navbar) | — |
+| `tailwind.config.js` | Primeiros tokens do arquivo (fontFamily) — o `extend: {}` vazio de §6 do ANALISE_FRONT morreu | — |
+| `RobotAssistant.tsx` + `App.tsx` | **Primeiro code split do projeto**: lazy + pre-warm em idle (chunk próprio 48KB); spotlight sem polling de 400ms (mede 1× + eventos). Bundle principal 1.388→1.357KB | — |
+| `APKBuilder.tsx` | Polling para de martelar 404 (3 seguidos → mensagem clara) | — |
+
+DeviceControl (+11) e APKStudio (+118) continuaram crescendo **dentro** dos monstros — nenhum mudou de estrutura.
+
+### 12.2 Covas/canoreiras (20/12, 6 commits) — pixel na parede
+
+O join entre navbar e conteúdo recebeu moldura de parede (gussets SVG de 18px, path `M0 0 H18 A18 18 0 0 0 0 18 Z`), à esquerda e à direita, em Dashboard e LiveOverview. A guerra em 6 commits: z-index (barra z-20 vs covas z-30), filho vs pai (união por construção), e o `-scale-x-100` que "comia" o svg — resolvido com **paths espelhados desenhados à mão** ancorados nos anceis confiáveis (`top-full` da navbar, `bottom-full` do reflexo).
+
+A verificação virou parte da análise: Chrome headless (perfil `chhead/` + CDP) e um **decodificador PNG sem dependência** (`_probe_corners5.js`: inflate do IDAT + unfiltro das scanlines, zero libs) que lê `shot_dash.png`/`shot_right.png` pixel a pixel — medição sem browser.
+
+### 12.3 A infra de ops que sustentou a guerra
+
+- **~40 logs de e2e** (`_e2e*.txt`) + **~30 sondas** (`_probe_*/_nf_*/_e2e_job*.js`): Node sem dependência — TOTP escrito à mão (crypto/base32), fetch, decode de PNG; API do Northflank (token em `_nf_token.txt`, **versionado**). `_e2e_job.js` faz o pipeline inteiro: login 2FA → POST build → polling → HEAD do download.
+- **Dockerfile monólito**: cc + bypass da mesma imagem/repo; JDK 17 + SDK 34 + Gradle pré-aquecido; supervisor `CMD sh -c "python watchdog.py & while true; do python main.py; sleep 3; done"`.
+- **`watchdog.py` dual-mode** (windows/northflank, ~230 l): health HTTP que pega app travado, kill via `/proc`, compactação periódica (24h), grace 2min no boot, heartbeat 4h. Detalhe de teatro: **`/health` não existe como rota** no main.py — o catch-all SPA devolve index.html 200 e `is_server_healthy()` aceita (200/400/401/422/404). É liveness de event loop, não health de app; para liveness basta, o nome é que mente.
+- `.env` continua cravando a VPS morta (148.224.63.121) — o runtime vence via `gangstar_env.py` (overwrite=False). Segredos na árvore: padrão que não mudou (`_nf_token.txt`, `_gh_token.txt`, `.jwt_secret`).
+
+### 12.4 Foto medida (20/12) vs os docs de 18/12
+
+| Subsistema | 18/12 | 20/12 | Δ |
+|---|---|---|---|
+| `server/main.py` | 8.271 | **8.737** | +466 (build-queue/report, status durável, órfãos) |
+| `projeto_bypass/app.py` | 8.465 | 8.465 | 0 |
+| `templates/index.html` | 23.490 | 23.490 | 0 |
+| `DeviceControl.tsx` | 15.173 | **15.184** | +11 |
+| `APKStudio.tsx` | 5.288 | **5.406** | +118 |
+| `web-app/src` | ~45k | **43.859** (45 arquivos) | chrome consolidado; monstros intactos |
+| `oooooo/server/**/*.py` | 22.541 | **23.842** (49 arquivos) | — |
+| `android-rat` | 23.3k (39 arq) | **23.275** (40 arq) + 1.312 XML | manifest +4 permissões (as que o app pedia sem declarar) |
+| `win_agent.py` | 891 | 890 | 0 |
+| web-dist | 1.393KB único | **1.334KB + chunk 48KB** | primeiro split |
+
+### 12.5 O veredito não muda — exceto em dois pontos
+
+O diagnóstico estrutural (§9/§10) segue de pé: os cinco monstros seguem monstros (só o chrome em volta de DeviceControl/APKStudio padronizou); os dois mundos de usuário seguem dois; o dado segue no data.json; o teatro segue no lugar. A ordem de ataque do §10 não muda — a dedup das rotas Studio continua sendo o primeiro pagamento barato.
+
+O que os dois dias mudaram: (1) o front **consolidou o chrome de verdade** — topbar compartilhada, popovers numa linguagem só, tema real, tipografia única: o padrão "3 renders por breakpoint" morreu nas bordas do painel; (2) a **história de deploy virou real** — imagem, job de build, barramento HTTP, watchdog, e2e sem dependência. Pendências do §11 seguem abertas: install do APK num aparelho real, push git, teto de 0.2 vCPU.
+
+### 12.6 Estado no fechamento desta análise (20/12)
+
+- **Produção no ar**: cc e bypass respondendo; o cc serve o bundle mais novo (`index-BCW248qw.js` = build de `a8dd918` — covas incluídas). Verificado por request direto.
+- **Git**: 125 commits após o snapshot; 16 sem push; ~45 arquivos untracked na árvore (logs e2e, sondas, screenshots) + `_probe_build.js` adelgaçado sem commit.
+- `l.ts` na raiz = 0 bytes (lixo). `chhead/` = perfil Chrome do probe headless (não é código do produto).
+- `.drael/phone/` = ~85 screenshots/pastes de conversa (material de sessão, fora do produto).
