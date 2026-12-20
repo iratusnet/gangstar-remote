@@ -1,2 +1,9 @@
 flask==2.3.3
 werkzeug==2.3.7
+# 2FA TOTP (Google Authenticator): app.py:59-60. make_image() default é
+# PIL -> Pillow também é dependência real (qr.save PNG). Em produção o
+# contêiner monolito instala pelo requirements.txt do C&C (que já tem os
+# três); isto aqui é o caminho do clone fresco (pip install -r + python app.py).
+pyotp>=2.9.0
+qrcode>=7.4.2
+pillow>=10.2.0
