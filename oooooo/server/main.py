@@ -6269,19 +6269,25 @@ def create_smooth_progress_ticker(target_dict: dict, build_id: str, start_pct: i
 
 build_status = {}  # {build_id: {"status": "building/done/error", "progress": 0-100, "result": {...}}}
 
-def _persist_build_status(build_id: str, status: str = None, progress: int = None, message: str = None, apk_name: str = None, download_url: str = None):
+def _persist_build_status(build_id: str, status: str = None, progress: int = None, message: str = None, apk_name: str = None, download_url: str = None, owner_id: int = None, app_name: str = None):
     """Espelha o estado do build na tabela apk_builds (sobrevive a restart do servidor).
 
     O dict build_status vive só em memória; o polling do painel cai no banco quando
     a thread morre ou o processo reinicia. Falha aqui é não-fatal (loga e segue).
-    """
+
+    Linha apagada no meio (limpeza de apps) + build vivo: recria a linha com
+    dono/nome em vez de descartar o resultado — o app volta ao histórico sozinho
+    quando o build terminar."""
     try:
         from models import APKBuild
         db = SessionLocal()
         try:
             row = db.query(APKBuild).filter(APKBuild.build_id == build_id).first()
             if row is None:
-                return
+                if owner_id is None:
+                    return
+                row = APKBuild(build_id=build_id, owner_id=owner_id, app_name=app_name)
+                db.add(row)
             if status is not None:
                 row.status = status
             if progress is not None:
@@ -6302,7 +6308,7 @@ def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_i
     """Executa build de APK em background"""
     try:
         build_status[build_id] = {"status": "building", "progress": 10, "message": "Iniciando..."}
-        _persist_build_status(build_id, status="building", progress=10, message="Iniciando...")
+        _persist_build_status(build_id, status="building", progress=10, message="Iniciando...", owner_id=owner_id, app_name=app_name)
         
         # Cria diretório temporário
         temp_dir = tempfile.mkdtemp()
@@ -6355,7 +6361,7 @@ def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_i
             # Erro DETALHADO (era "Erro na compilação" genérico) — o builder guarda a causa real
             detail = getattr(builder, "last_error", "") or "Erro na compilação"
             build_status[build_id] = {"status": "error", "progress": 0, "message": detail}
-            _persist_build_status(build_id, status="error", progress=0, message=detail)
+            _persist_build_status(build_id, status="error", progress=0, message=detail, owner_id=owner_id, app_name=app_name)
             return
         
         build_status[build_id]["progress"] = 90
@@ -6382,13 +6388,13 @@ def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_i
                 "owner": owner_username
             }
         }
-        _persist_build_status(build_id, status="done", progress=100, message="Concluído!", apk_name=apk_filename, download_url=f"/api/download-apk/{apk_filename}")
+        _persist_build_status(build_id, status="done", progress=100, message="Concluído!", apk_name=apk_filename, download_url=f"/api/download-apk/{apk_filename}", owner_id=owner_id, app_name=app_name)
         logger.info(f"[OK] APK construido em background: {app_name} (build_id: {build_id})")
         
     except Exception as e:
         logger.error(f"[ERRO] Erro no build em background: {e}")
         build_status[build_id] = {"status": "error", "progress": 0, "message": str(e)}
-        _persist_build_status(build_id, status="error", progress=0, message=str(e))
+        _persist_build_status(build_id, status="error", progress=0, message=str(e), owner_id=owner_id, app_name=app_name)
 
 @app.post("/api/build-apk")
 async def build_custom_apk(
@@ -8105,6 +8111,57 @@ async def list_studio_builds(
         })
         
     return result
+
+
+@app.delete("/api/apk-studio/builds")
+async def clear_studio_builds(
+    current_user: Operator = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Exclui todos os apps criados pelo usuário: linhas do histórico, APKs em
+    downloads/ (local + volume) e os artefatos por build (results/queue/ícone).
+
+    Builds em voo (building/queued) também saem do histórico — mas o build que
+    estiver rodando recria a própria linha ao persistir (ver _persist_build_status),
+    então o app novo volta sozinho quando terminar."""
+    from models import APKBuild
+    builds = db.query(APKBuild).filter(APKBuild.owner_id == current_user.id).all()
+    downloads_dir = Path(__file__).parent / "downloads"
+    removed = 0
+    for b in builds:
+        # resolve o APK do build (mesma lógica do list: build_id no nome ou app_name)
+        candidates = []
+        if downloads_dir.exists():
+            for fp in downloads_dir.glob("*.apk"):
+                fname = fp.name
+                if b.build_id in fname or (b.app_name and b.app_name.replace(" ", "_") in fname):
+                    candidates.append(fp)
+        if not candidates:
+            safe_name = "".join(c if c.isalnum() or c in "-_" else "_" for c in (b.app_name or "app"))
+            candidates = [downloads_dir / f"{safe_name}_{b.build_id}.apk"]
+        for d in (downloads_dir, JOB_DOWNLOADS_DIR):
+            for fp in candidates:
+                target = d / fp.name
+                try:
+                    if target.exists():
+                        target.unlink()
+                        removed += 1
+                except Exception:
+                    pass
+        # artefatos por build no volume (espelho do job + pedido + ícone)
+        for p in (
+            JOB_RESULTS_DIR / f"{b.build_id}.json",
+            JOB_QUEUE_DIR / f"{b.build_id}.json",
+            JOB_QUEUE_DIR / f"icon_{b.build_id}.png",
+        ):
+            try:
+                if p.exists():
+                    p.unlink()
+            except Exception:
+                pass
+        db.delete(b)
+    db.commit()
+    return {"deleted_builds": len(builds), "removed_files": removed}
 
 # ========== PROJETOS DO APK STUDIO ==========
 
