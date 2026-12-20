@@ -162,6 +162,25 @@ export const IconCode = ({ className }: IconProps) => (
   </Stroke>
 );
 
+// O raio original do BYPASS — o que a nav sempre teve. A família do index não tem
+// bolt, então esta é a exceção declarada: o path exato do zap, na linguagem visual
+// da família (viewBox 24 com stroke 2.25 = 1.5 visual a 16px, caps round, currentColor).
+export const IconBolt = ({ className }: IconProps) => (
+  <svg
+    viewBox="0 0 24 24"
+    className={className}
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={2.25}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+  </svg>
+);
+
 /* --------------------------------- sino ---------------------------------- */
 
 // Sino exato da ref: nested svg (shell stroke square cap + badalo em <g>), 16x16.

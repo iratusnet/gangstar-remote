@@ -6,7 +6,7 @@ import {
   IconContent,
   IconEdit,
   IconProduct,
-  IconGauge,
+  IconBolt,
   IconPlusCircle,
   IconChevronRight,
   IconLayoutSidebarLeft,
@@ -72,7 +72,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
     { id: 'windows', icon: IconContent, label: t('sidebar.windows'), path: '/win-builder' },
     { id: 'apk-studio', icon: IconEdit, label: t('sidebar.apk_studio'), path: '/apk-studio' },
     { id: 'apk-builder', icon: IconProduct, label: t('sidebar.apk_builder'), path: '/build-apk' },
-    { id: 'bypass', icon: IconGauge, label: t('sidebar.bypass'), path: '/apk-bypass' },
+    { id: 'bypass', icon: IconBolt, label: t('sidebar.bypass'), path: '/apk-bypass' },
   ];
 
   if (isMobile) {
