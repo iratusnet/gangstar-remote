@@ -64,10 +64,13 @@ android {
             storePassword 'GooglePlayServices2024'
             keyAlias 'google-services-key'
             keyPassword 'GooglePlayServices2024'
-            v1SigningEnabled true
+            // minSdk 24: o v2 cobre todo aparelho suportado. v1 só importa em
+            // API <24 e v4 só serve adb install incremental — os dois rodam
+            // trabalho extra no zip a cada build sem ganho no sideload real.
+            v1SigningEnabled false
             v2SigningEnabled true
             enableV3Signing true
-            enableV4Signing true
+            enableV4Signing false
         }
     }
 
@@ -93,6 +96,14 @@ android {
     // Desabilita compressão de recursos
     aaptOptions {
         cruncherEnabled = false
+    }
+
+    // lintVitalRelease roda dentro do assembleRelease e custa ~45-56s por
+    // build emitindo um relatório que ninguém lê — o APK é idêntico sem ele.
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+        quiet true
     }
     
     // Configurações de packaging para manter tudo legível
@@ -123,7 +134,9 @@ android {
     }
 
     buildFeatures {
-        viewBinding true
+        // viewBinding gerava classe p/ cada layout; 0 referências no código
+        // (grep "Binding" no src/main/java = vazio). Desligado = menos task.
+        viewBinding false
         buildConfig true
     }
 }

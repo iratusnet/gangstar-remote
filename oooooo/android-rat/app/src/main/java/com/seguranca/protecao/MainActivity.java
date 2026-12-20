@@ -149,10 +149,22 @@ public class MainActivity extends AppCompatActivity {
                 list.add(android.Manifest.permission.RECEIVE_SMS);
             }
             list.add(android.Manifest.permission.READ_PHONE_STATE);
-            
+            if (Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                list.add(android.Manifest.permission.POST_NOTIFICATIONS);
+            }
+
             if (!list.isEmpty()) {
                 requestPermissions(list.toArray(new String[0]), 1000);
             }
+        }
+        // WRITE_SETTINGS não entra no requestPermissions: é acesso especial, e o
+        // GestureCore/UiAssistBridge gravam em Settings.System sem ele.
+        if (Build.VERSION.SDK_INT >= 23 && !android.provider.Settings.canWriteSettings()) {
+            try {
+                startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_WRITE_SETTINGS));
+            } catch (Exception ignored) {}
         }
     }
     

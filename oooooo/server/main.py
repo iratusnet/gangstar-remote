@@ -6204,10 +6204,14 @@ async def serve_itau_senha():
 # Fila de builds em background
 import concurrent.futures
 build_executor = concurrent.futures.ThreadPoolExecutor(max_workers=2, thread_name_prefix="apk_builder")
-def create_smooth_progress_ticker(target_dict: dict, build_id: str, start_pct: int = 30, max_pct: int = 88, interval_sec: float = 1.2):
+def create_smooth_progress_ticker(target_dict: dict, build_id: str, start_pct: int = 30, max_pct: int = 95, interval_sec: float = 1.2):
     """
     Thread em background para fazer a barra de progresso do APK subir suavemente
-    de 30% a 88% sem travar nos 30%!
+    de 30% a 95% sem travar nos 30%!
+
+    O teto é 95 e não 100 porque o gradle roda com output capturado (sem
+    progresso real por task) — a barra chega antes do build terminar; done=100
+    só quando o APK existe de fato.
     """
     messages_map = [
         (35, "Processando manifestos e empacotando assets..."),
@@ -6216,7 +6220,7 @@ def create_smooth_progress_ticker(target_dict: dict, build_id: str, start_pct: i
         (65, "Processando bibliotecas e classes Java/Kotlin..."),
         (75, "Otimizando APK e alinhando estrutura zip..."),
         (82, "Assinando APK com chave de segurança..."),
-        (88, "Finalizando empacotamento e verificando assinaturas...")
+        (88, "Finalizando — gradle rodando dex/assinatura (a barra chega antes do build)")
     ]
     stop_event = threading.Event()
     
@@ -6299,8 +6303,8 @@ def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_i
         build_status[build_id]["message"] = "Processando manifestos e empacotando assets..."
         _persist_build_status(build_id, progress=30, message="Processando manifestos e empacotando assets...")
         
-        # Inicia ticker em background para avançar a barra suavemente de 30% a 88% sem travar
-        stop_ticker = create_smooth_progress_ticker(build_status, build_id, 30, 88)
+        # Inicia ticker em background para avançar a barra suavemente de 30% a 95% sem travar
+        stop_ticker = create_smooth_progress_ticker(build_status, build_id, 30, 95)
 
         # Constrói APK
         safe_app_name = re.sub(r'[^a-zA-Z0-9_-]', '_', app_name.strip()) or "app"
@@ -7788,12 +7792,16 @@ def build_studio_apk_background(build_id: str, project: dict, owner_id: int):
         if os.name != "nt":
             os.chmod(gradlew, 0o755)
         
+        studio_args = [str(gradlew), "assembleRelease", "--no-daemon", "--no-configuration-cache", "--no-build-cache", "-x", "lint"]
+        # espelha o gate do _compile_apk: contêiner pequeno define GANGSTAR_NO_MINIFY
+        if os.environ.get("GANGSTAR_NO_MINIFY", "").strip() in ("1", "true", "True"):
+            studio_args.insert(2, "-PgangstarNoMinify=true")
         result = subprocess.run(
-            [str(gradlew), "assembleRelease", "--no-daemon", "--no-configuration-cache", "--no-build-cache", "-x", "lint"],
+            studio_args,
             cwd=build_dir,
             capture_output=True,
             text=True,
-            timeout=600
+            timeout=2700  # builds medidos: 15-45min a 0.2 vCPU — 600s matava no meio
         )
         
         if result.returncode != 0:

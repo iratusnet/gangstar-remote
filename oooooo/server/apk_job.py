@@ -72,7 +72,10 @@ def write_result(build_id: str, **kw) -> None:
 
 
 def _start_ticker(build_id: str, stop: threading.Event, emit=None) -> None:
-    """Mesma ideia do ticker do main.py: barra 30->88% suave enquanto o gradle roda."""
+    """Mesma ideia do ticker do main.py: barra 30->95% suave enquanto o gradle roda.
+
+    O teto é 95: o gradle roda com output capturado (sem progresso por task), então
+    a barra chega antes do build — done=100 só quando o APK existe de fato."""
     emit = emit or write_result
     messages = [
         (35, "Processando manifestos e empacotando assets..."),
@@ -81,7 +84,7 @@ def _start_ticker(build_id: str, stop: threading.Event, emit=None) -> None:
         (65, "Processando bibliotecas e classes Java/Kotlin..."),
         (75, "Otimizando APK e alinhando estrutura zip..."),
         (82, "Assinando APK com chave de segurança..."),
-        (88, "Finalizando empacotamento e verificando assinaturas..."),
+        (88, "Finalizando — gradle rodando dex/assinatura (a barra chega antes do build)"),
     ]
 
     def run():
@@ -95,7 +98,7 @@ def _start_ticker(build_id: str, stop: threading.Event, emit=None) -> None:
             if idx < len(messages) and pct >= messages[idx][0]:
                 emit(build_id, message=messages[idx][1])
                 idx = min(idx + 1, len(messages) - 1)
-            emit(build_id, progress=min(pct, 88))
+            emit(build_id, progress=min(pct, 95))
 
     t = threading.Thread(target=run, daemon=True)
     t.start()
@@ -192,9 +195,9 @@ class CcReporter:
             return
         self._post(build_id, kw)
 
-    def flush(self) -> None:
-        """Tenta reenviar um progresso pendente (rede caiu no último post)."""
-        if self._pending and time.time() - self._last_post >= REPORT_MIN_INTERVAL_SEC:
+    def flush(self, force: bool = False) -> None:
+        """Reenvia progresso pendente (rede caiu no post). force ignora o throttle."""
+        if self._pending and (force or time.time() - self._last_post >= REPORT_MIN_INTERVAL_SEC):
             build_id, kw = self._pending
             self._pending = None
             self._post(build_id, kw)
@@ -277,6 +280,7 @@ def main() -> None:
           f"idle_exit={IDLE_EXIT_SEC:.0f}s", flush=True)
 
     last_active = time.time()
+    last_reporter = None
     while True:
         try:
             items = _fetch_queue(headers)
@@ -286,6 +290,8 @@ def main() -> None:
 
         if not items:
             if time.time() - last_active > IDLE_EXIT_SEC:
+                if last_reporter is not None:
+                    last_reporter.flush(force=True)  # done pendente (rede caiu) não se perde no exit
                 print("[APK-JOB] fila vazia + silêncio — job encerrando", flush=True)
                 sys.exit(0)
             time.sleep(POLL_INTERVAL_SEC)
@@ -318,6 +324,7 @@ def main() -> None:
                 print(f"[APK-JOB] build {build_id} explodiu: {e}", flush=True)
                 reporter(build_id, status="error", progress=0, message=str(e))
             print(f"[APK-JOB] build {build_id} finalizado", flush=True)
+            last_reporter = reporter
         last_active = time.time()
 
 

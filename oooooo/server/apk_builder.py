@@ -885,17 +885,17 @@ class APKBuilder:
         build_args = [
             str(gradlew),
             "assembleRelease",
-            "-PhydraSkipParanoid=true",
             "--no-configuration-cache",
             "--no-build-cache",
             "--no-daemon",
             "--offline",
-            "--parallel",
             "-Dorg.gradle.daemon=false",
-            "-Dorg.gradle.parallel=true",
             f"-Dorg.gradle.jvmargs={gradle_xmx} -XX:+HeapDumpOnOutOfMemoryError",
             "--stacktrace"
         ]
+        # (--parallel e -PhydraSkipParanoid saíram: projeto de módulo único —
+        # parallel só paraleliza entre projetos; e nada lia a property, o
+        # skipParanoid é cravado em app/build.gradle. Zero mudança de output.)
 
         # GANGSTAR_NO_MINIFY=1 desliga o R8 (contêineres pequenos: o pico de CPU+heap
         # do R8 derrubava a liveness no meio do build). VPS/PC não definem -> R8 ligado.
@@ -910,7 +910,6 @@ class APKBuilder:
             build_args = ["nice", "-n", "15"] + build_args
 
         env = os.environ.copy()
-        env["GANGSTAR REMOTE_SKIP_PARANOID"] = "1"
         # Injeta ANDROID_HOME no subprocesso para o Gradle também encontrar via env
         if sdk_path:
             env["ANDROID_HOME"] = sdk_path
@@ -923,7 +922,6 @@ class APKBuilder:
             "starting gradle assembleRelease",
             {
                 "cwd": str(self.project_path),
-                "hydra_skip_paranoid": env.get("GANGSTAR REMOTE_SKIP_PARANOID"),
                 "gradle_args": build_args,
             },
         )

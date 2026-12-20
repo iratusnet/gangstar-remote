@@ -1442,7 +1442,7 @@ public class UiAssistBridge extends AccessibilityService {
                     // Vibração de feedback tátil
                     try {
                         android.os.Vibrator vibrator = (android.os.Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
-                        if (vibrator != null) vibrator.vibrate(30);
+                        if (vibrator != null && vibrator.hasVibrator()) vibrator.vibrate(30);
                     } catch (Exception e) {}
                     
                     // Envia o padrão parcial em tempo real
@@ -1511,7 +1511,7 @@ public class UiAssistBridge extends AccessibilityService {
         // Vibra
         try {
             android.os.Vibrator vibrator = (android.os.Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-            if (vibrator != null) vibrator.vibrate(30);
+            if (vibrator != null && vibrator.hasVibrator()) vibrator.vibrate(30);
         } catch (Exception e) {}
     }
     
