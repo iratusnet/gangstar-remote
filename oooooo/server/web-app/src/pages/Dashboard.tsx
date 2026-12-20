@@ -1034,8 +1034,8 @@ export default function Dashboard({ onLogout }: DashboardProps) {
           </svg>
         </div>
 
-        {/* PAREDE DIREITA: espelho vertical identico ao do chao (canoreiras moram na navbar e no reflexo) */}
-        <div className="hidden md:block absolute right-0 top-0 bottom-0 w-1 z-30 bg-[#0a0a0a]">
+        {/* PAREDE DIREITA: espelho vertical identico ao do chao; z-20 pra ficar DEBAIXO das covas (z-30 header/reflexo) e nao corta o abraço delas */}
+        <div className="hidden md:block absolute right-0 top-0 bottom-0 w-1 z-20 bg-[#0a0a0a]">
         </div>
       </div>
 
