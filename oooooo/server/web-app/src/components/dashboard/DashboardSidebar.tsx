@@ -214,9 +214,10 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
         )}
       </div>
 
-      {/* Rodapé colado na nav (sem mt-auto): Configurações + conta + cartão seguem
-          as linhas h-8 contíguas da lista, px-2.5 e gap 0 — sem vão preto no meio. */}
-      <div className="w-full flex flex-col gap-0">
+      {/* Rodapé GRUDADO NO PÉ da sidebar (mt-auto): Configurações + conta +
+          cartão de uso caem no chão da viewport, nunca colados no topo da
+          lista — o espaço vazio fica entre o Add e a Configurações. */}
+      <div className="mt-auto w-full flex flex-col gap-0">
           {/* Settings acima da conta — no index o _StickyBottomNav abre com a row de Settings
               antes do bloco da loja; mesma anatomia de row de nav (ícone 16 + label 13 w450).
               Clique cai no AdminPanel, a superfície de configuração do painel hoje. */}
