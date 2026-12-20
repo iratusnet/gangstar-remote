@@ -18,6 +18,7 @@ import {
 import { useTranslation } from '../../utils/i18n';
 import NotifBell from './NotifBell';
 import GlobalSearch from './GlobalSearch';
+import AddAppsModal from './AddAppsModal';
 
 interface DashboardSidebarProps {
   onLogout: () => void;
@@ -68,6 +69,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }, [collapsed]);
 
   const [accountOpen, setAccountOpen] = useState(false);
+  const [addAppsOpen, setAddAppsOpen] = useState(false);
   const [accountEmail, setAccountEmail] = useState('');
 
   useEffect(() => {
@@ -205,8 +207,8 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             </button>
             <button
               type="button"
-              onClick={() => navigate('/build-apk')}
-              title="Adicionar app — gerar APK"
+              onClick={() => setAddAppsOpen(true)}
+              title="Adicionar app — ver os selecionados"
               className="w-full flex items-center gap-[10px] px-2.5 h-8 rounded-md text-left text-[#8a8a8a] hover:bg-white/5 hover:text-[#e1e1e1] transition-colors cursor-pointer"
             >
               <IconPlusCircle className="w-4 h-4 flex-shrink-0" />
@@ -339,6 +341,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             </>
           )}
       </div>
+      <AddAppsModal open={addAppsOpen} onClose={() => setAddAppsOpen(false)} />
     </aside>
   );
 }
