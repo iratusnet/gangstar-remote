@@ -36,7 +36,10 @@ export default function PanelTopBar(p: PanelTopBarProps) {
       <svg aria-hidden className="absolute left-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
         <path d="M0 0 H18 A18 18 0 0 0 0 18 Z" fill="#0a0a0a" />
       </svg>
-      {/* canoreira direita mora DENTRO da barra da parede (filha) — união por construção, sem stacking separado */}
+      {/* espelho exato: mesma cova da esquerda com flip, ancorada no bottom-full da navbar (join direito) */}
+      <svg aria-hidden className="absolute right-0 top-full w-[18px] h-[18px] -scale-x-100 pointer-events-none" viewBox="0 0 18 18">
+        <path d="M0 0 H18 A18 18 0 0 0 0 18 Z" fill="#0a0a0a" />
+      </svg>
       <div className="flex items-center justify-end gap-4">
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <div className="flex items-center gap-2 text-xs font-mono">
