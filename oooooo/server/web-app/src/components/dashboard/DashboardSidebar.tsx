@@ -32,7 +32,6 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   const username = (typeof window !== 'undefined' && localStorage.getItem('username')) || 'OPERADOR';
 
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('gangstar_sidebar_collapsed') === '1');
-  const [appsOpen, setAppsOpen] = useState(true);
 
   useEffect(() => {
     localStorage.setItem('gangstar_sidebar_collapsed', collapsed ? '1' : '0');
@@ -109,7 +108,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }
 
   return (
-    <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0a0a0a] flex flex-col justify-between z-30 overflow-y-auto hide-scrollbar`}>
+    <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#1a1a1a] flex flex-col justify-between z-30 overflow-y-auto hide-scrollbar`}>
       {/* LogoRow — mesma estrutura da ref: logo à esquerda, controle de recolher quadrado à direita */}
       <div className={`w-full flex items-center justify-between gap-2 mb-2 ${collapsed ? 'justify-center' : 'px-1'}`}>
         {!collapsed && (
@@ -163,58 +162,32 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           );
         })}
 
-        {/* Seção Apps — heading subdued + caret-right, padrão do nav admin da ref */}
+        {/* Seção Apps — heading subdued + caret-right ESTÁTICO e Add sempre visível: no nav da
+            ref o heading não colapsa a seção (o caret é afa de entrar, não toggle) */}
         {!collapsed && (
           <div className="w-full pt-3">
             <button
               type="button"
-              onClick={() => setAppsOpen((v) => !v)}
               className="w-full flex items-center gap-2 px-3 py-1.5 text-[13px] font-normal text-[#8a8a8a] hover:text-[#e1e1e1] transition-colors cursor-pointer"
             >
               <span className="truncate">Apps</span>
-              <ChevronRight className={`w-3 h-3 flex-shrink-0 transition-transform ${appsOpen ? 'rotate-90' : ''}`} strokeWidth={1.5} />
+              <ChevronRight className="w-3 h-3 flex-shrink-0" strokeWidth={1.5} />
             </button>
-            {appsOpen && (
-              <button
-                type="button"
-                onClick={() => navigate('/build-apk')}
-                title="Adicionar app — gerar APK"
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left text-[#8a8a8a] hover:bg-white/5 hover:text-[#e1e1e1] transition-colors cursor-pointer"
-              >
-                <PlusCircle className="w-5 h-5 flex-shrink-0" strokeWidth={1.5} />
-                <span className="truncate text-[13px] font-normal">Add</span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => navigate('/build-apk')}
+              title="Adicionar app — gerar APK"
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left text-[#8a8a8a] hover:bg-white/5 hover:text-[#e1e1e1] transition-colors cursor-pointer"
+            >
+              <PlusCircle className="w-5 h-5 flex-shrink-0" strokeWidth={1.5} />
+              <span className="truncate text-[13px] font-normal">Add</span>
+            </button>
           </div>
         )}
       </div>
 
-      {/* Cartão de uso no rodapé — cores neutras do admin */}
+      {/* Rodapé na ordem da ref: linha de conta primeiro, cartão embaixo do divisor */}
       <div className="w-full mt-auto pt-3.5 flex flex-col gap-2">
-          {usage && !collapsed && (
-          <div className="rounded-xl bg-[#262626] p-3">
-            <div className="flex items-center justify-between text-[11px] font-medium text-[#8a8a8a]">
-              <span>Aparelhos Online/Total</span>
-              <span className="text-[#e1e1e1]">{usage.online}/{usage.total}</span>
-            </div>
-            <div className="mt-1.5 h-1.5 rounded-full bg-[#3f3f3f] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#e1e1e1] transition-all duration-500"
-                style={{ width: `${usage.total ? Math.round((usage.online / usage.total) * 100) : 0}%` }}
-              />
-            </div>
-            <div className="mt-2.5 space-y-1.5 text-[11px]">
-              <div className="flex items-center justify-between text-[#8a8a8a]">
-                <span>APKs guardados</span>
-                <span className="text-[#e1e1e1]">{usage.apps}</span>
-              </div>
-              <div className="flex items-center justify-between text-[#8a8a8a]">
-                <span>Offline</span>
-                <span className="text-[#e1e1e1]">{usage.offline}</span>
-              </div>
-            </div>
-          </div>
-          )}
           {/* Conta do operador + sino de notificações na mesma linha, em frente ao usuário */}
           <div className="relative flex items-center gap-1.5 w-full">
           <div
@@ -227,8 +200,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             title={`Perfil do Usuário: ${username}`}
             className={`flex-1 min-w-0 flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-left cursor-pointer transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
           >
-            {/* Linha de conta da ref: avatar de iniciais em círculo + nome */}
-            <div className="w-8 h-8 rounded-full bg-[#303030] flex items-center justify-center flex-shrink-0 text-[11px] font-bold text-[#e1e1e1]">
+            {/* Avatar da linha de conta: quadrado arredondado colorido (s-avatar da ref),
+                mesmo amarelo do header do popover — não o círculo cinza */}
+            <div className="w-8 h-8 rounded-md bg-[#ffc453] flex items-center justify-center flex-shrink-0 text-[11px] font-bold text-[#1a1a1a]">
               {username.slice(0, 2).toUpperCase()}
             </div>
             <div className={`min-w-0 ${collapsed ? 'hidden' : ''}`}>
@@ -311,6 +285,35 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             <NotifBell />
           </div>
           </div>
+          {/* Cartão de uso no FIM sob hairline — ordem do rodapé da ref: linha de conta em cima,
+              cartão de assinatura embaixo do divisor (antes vivia acima da conta) */}
+          {usage && !collapsed && (
+            <>
+              <div className="h-px bg-white/10 mt-1" />
+              <div className="rounded-xl bg-[#262626] p-3">
+                <div className="flex items-center justify-between text-[11px] font-medium text-[#8a8a8a]">
+                  <span>Aparelhos Online/Total</span>
+                  <span className="text-[#e1e1e1]">{usage.online}/{usage.total}</span>
+                </div>
+                <div className="mt-1.5 h-1.5 rounded-full bg-[#3f3f3f] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#e1e1e1] transition-all duration-500"
+                    style={{ width: `${usage.total ? Math.round((usage.online / usage.total) * 100) : 0}%` }}
+                  />
+                </div>
+                <div className="mt-2.5 space-y-1.5 text-[11px]">
+                  <div className="flex items-center justify-between text-[#8a8a8a]">
+                    <span>APKs guardados</span>
+                    <span className="text-[#e1e1e1]">{usage.apps}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[#8a8a8a]">
+                    <span>Offline</span>
+                    <span className="text-[#e1e1e1]">{usage.offline}</span>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
       </div>
     </aside>
   );

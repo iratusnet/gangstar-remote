@@ -77,9 +77,10 @@ export default function GlobalSearch() {
 
   return (
     <div className="relative flex-1 max-w-md min-w-[180px]">
-      {/* Pill idêntica à ref em TUDO: altura 56px, raio 16, texto/atalho 16px na mesma luz, ícone 20px, padding 16 — a ref é chunky e o tamanho acompanha */}
-      <div className="flex items-center gap-3 w-full h-14 px-4 rounded-2xl bg-[#303030] text-[#e1e1e1] focus-within:bg-[#3a3a3a] transition-colors">
-        <Search className="w-5 h-5 text-[#e1e1e1] flex-shrink-0" strokeWidth={1.5} />
+      {/* Pill na escala do nav da ref: MESMA altura das linhas (~40px), raio 10, texto 14 —
+          o crop da ref tem a pill do tamanho de uma linha de nav, nao uma bolha 56px */}
+      <div className="flex items-center gap-2 w-full h-10 px-3 rounded-[10px] bg-[#303030] text-[#e1e1e1] focus-within:bg-[#3a3a3a] transition-colors">
+        <Search className="w-[18px] h-[18px] text-[#e1e1e1] flex-shrink-0" strokeWidth={1.5} />
         <input
           ref={inputRef}
           value={q}
@@ -90,9 +91,9 @@ export default function GlobalSearch() {
           onFocus={() => setOpen(true)}
           placeholder={t('nav.search')}
           aria-keyshortcuts="Control+K Meta+K"
-          className="flex-1 bg-transparent outline-none text-[16px] text-[#e1e1e1] placeholder-[#e1e1e1] min-w-0"
+          className="flex-1 bg-transparent outline-none text-[14px] text-[#e1e1e1] placeholder-[#e1e1e1] min-w-0"
         />
-        <span className="text-[16px] text-[#e1e1e1] flex-shrink-0">Ctrl K</span>
+        <span className="text-[14px] text-[#e1e1e1] flex-shrink-0">Ctrl K</span>
       </div>
       {open && (
         <>

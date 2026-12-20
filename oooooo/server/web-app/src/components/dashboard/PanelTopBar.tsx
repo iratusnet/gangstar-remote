@@ -31,7 +31,7 @@ export default function PanelTopBar(p: PanelTopBarProps) {
     localStorage.setItem('gangstar_theme', light ? 'light' : 'dark');
   }, [light]);
   return (
-    <header className="sticky top-0 z-30 bg-[#0a0a0a] px-4 sm:px-6 py-3.5 flex-shrink-0 relative">
+    <header className="sticky top-0 z-30 bg-[#1a1a1a] px-4 sm:px-6 py-3.5 flex-shrink-0 relative">
       {/* cova do join: SVG vetorial (mesma geometria do gusset anterior) = AA perfeita, sem serrilha e sem blur */}
       <svg aria-hidden className="absolute left-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
         <path d="M0 0 H18 A18 18 0 0 0 0 18 Z" fill="#0a0a0a" />
