@@ -47,7 +47,13 @@ const j = async (path, opts = {}) => {
   let last = '';
   while (Date.now() < deadline) {
     await wait(6000);
-    const s = await j('/api/build-status/' + bid, { headers: H });
+    let s;
+    try {
+      s = await j('/api/build-status/' + bid, { headers: H });
+    } catch (e) {
+      console.log(`${el()} poll => falha de rede (${e.message.slice(0, 40)})`);
+      continue;
+    }
     const b = s.body || {};
     const line = `${el()} poll => ${s.status} ${b.status} ${b.progress}% | ${String(b.message || '').slice(0, 90)}`;
     if (line !== last) { console.log(line); last = line; }
