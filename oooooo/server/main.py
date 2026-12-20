@@ -6527,10 +6527,9 @@ async def get_build_status(build_id: str, current_user: Operator = Depends(get_c
                     }
                 if st == "error":
                     return {"status": "error", "progress": 0, "message": data.get("message") or "Erro no build"}
-                return {
-                    "status": "building", "progress": data.get("progress") or 5,
-                    "message": data.get("message") or "Compilando no job de build...",
-                }
+                # "building" congelado = run morto no meio (o zumbi do 589D1C52):
+                # cai no DB, que o report do job espelha ao vivo — o arquivo não
+                # mascara a linha "error/superseded" da migração de boot.
             except Exception:
                 pass
         # Fallback durável: a linha do banco sobrevive a restart do processo.
