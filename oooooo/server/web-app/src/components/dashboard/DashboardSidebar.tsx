@@ -23,6 +23,7 @@ interface DashboardSidebarProps {
   onLogout: () => void;
   isMobile?: boolean;
   usage?: { total: number; online: number; offline: number; apps: number };
+  showTopUsageCard?: boolean;
 }
 
 type UsageData = NonNullable<DashboardSidebarProps['usage']>;
@@ -77,7 +78,7 @@ function UsageCard({ usage, mirrored = false }: { usage: UsageData; mirrored?: b
   );
 }
 
-export default function DashboardSidebar({ onLogout, isMobile, usage }: DashboardSidebarProps) {
+export default function DashboardSidebar({ onLogout, isMobile, usage, showTopUsageCard = true }: DashboardSidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
@@ -188,8 +189,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
       {/* Reflexo do cartão de uso do pé: entra entre o header e o Buscar, mesma
           caixa/cores/tipografia/números do `usage`, ordem vertical invertida.
           Hairline embaixo (mb-1 + mb-2 do wrapper = 12px) espelha a de cima do
-          cartão do pé (mt-1 + gap-2 = 12px). */}
-      {usage && !collapsed && (
+          cartão do pé (mt-1 + gap-2 = 12px). Visão Geral pede showTopUsageCard=false
+          e fica só com o do pé. */}
+      {usage && !collapsed && showTopUsageCard && (
         <div className="flex flex-col gap-2 mb-2">
           <UsageCard usage={usage} mirrored />
           <div className="h-px bg-white/10 mb-1" />

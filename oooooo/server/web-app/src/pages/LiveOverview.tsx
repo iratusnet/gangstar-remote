@@ -400,6 +400,7 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
         onLogout={onLogout}
         isMobile={isMobile}
         usage={{ total: devices.length, online: onlineCount, offline: offlineCount, apps: 0 }}
+        showTopUsageCard={false}
       />
 
       {/* ÁREA PRINCIPAL DA PÁGINA */}
