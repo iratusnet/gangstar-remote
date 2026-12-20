@@ -5,7 +5,7 @@ import type { Device } from '../types';
 import DeviceScreen from '../components/DeviceScreen';
 import QuickVNCModal from '../components/dashboard/QuickVNCModal';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
-import PanelTopBar from '../components/dashboard/PanelTopBar';
+import { PanelTopBarShell, PanelControls } from '../components/dashboard/PanelTopBar';
 import { mapDeviceToCliente, maskIp } from '../utils/mapDeviceToCliente';
 import { 
   Camera, 
@@ -404,18 +404,9 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
 
       {/* ÁREA PRINCIPAL DA PÁGINA */}
       <div className={`flex-1 flex flex-col h-full min-w-0 overflow-hidden bg-transparent relative z-10`}>
-        {/* Header Superior com Botão de Voltar ao Dashboard */}
-        <PanelTopBar
-          online={onlineCount}
-          offline={offlineCount}
-          onRefresh={fetchDevices}
-          hideIps={hideIps}
-          onToggleIps={() => {
-            const next = !hideIps;
-            setHideIps(next);
-            localStorage.setItem('hide_ips', String(next));
-          }}
-        />
+        {/* Header Superior: navbar de cima intacta (casca sticky + gussets do join) —
+            só os elementos (pills/botões) saíram dela pra baixo do MONITORAMENTO */}
+        <PanelTopBarShell />
 
         {/* Grid dos Cards dos Aparelhos em Tempo Real */}
         <main className="flex-1 p-6 bg-transparent overflow-auto">
@@ -430,6 +421,23 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
               </div>
               <p className="text-[10px] text-slate-400 font-mono uppercase tracking-widest">MONITORAMENTO DE DISPOSITIVOS EM TEMPO REAL</p>
             </div>
+          </div>
+
+          {/* Elementos que saíram da navbar de cima: no fluxo do conteúdo, abaixo
+              do MONITORAMENTO, acima dos cards/estado vazio. Mesmas props e
+              mesmo alinhamento à direita de antes. */}
+          <div className="mb-4">
+            <PanelControls
+              online={onlineCount}
+              offline={offlineCount}
+              onRefresh={fetchDevices}
+              hideIps={hideIps}
+              onToggleIps={() => {
+                const next = !hideIps;
+                setHideIps(next);
+                localStorage.setItem('hide_ips', String(next));
+              }}
+            />
           </div>
           {loading ? (
             <div className="h-64 flex flex-col items-center justify-center gap-3 text-slate-400">

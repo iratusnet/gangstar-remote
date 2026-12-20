@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { Eye, EyeOff, RefreshCw, User, Smartphone, Activity, Sun, Moon } from 'lucide-react';
 import LanguageSelector from '../LanguageSelector';
 import { useTranslation } from '../../utils/i18n';
@@ -124,10 +124,15 @@ export function PanelControls(p: PanelTopBarProps) {
   );
 }
 
-// Faixa sticky das outras páginas (LiveOverview/WinBuilder): gussets do join + os mesmos controles.
-export default function PanelTopBar(p: PanelTopBarProps) {
+// Casca da faixa sticky: header #0a0a0a + gussets do join (covas de 18px nos
+// cantos). Children = os controles (PanelControls) quando a página quer eles
+// dentro da faixa; a página pode renderizar a casca vazia e pôr os controles
+// no fluxo do conteúdo (LiveOverview: abaixo do MONITORAMENTO...).
+export function PanelTopBarShell({ children }: { children?: ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 bg-[#0a0a0a] px-4 sm:px-6 py-3.5 flex-shrink-0 relative">
+    <header className="sticky top-0 z-30 bg-[#0a0a0a] px-4 sm:px-6 py-3.5 flex-shrink-0 relative min-h-[62px]">
+      {/* min-h-[62px] = 28px de padding + 34px que os controles seguravam: a casca
+          vazia (LiveOverview) fica com a mesma altura da cheia, só sem elementos */}
       {/* cova do join: SVG vetorial (mesma geometria do gusset anterior) = AA perfeita, sem serrilha e sem blur */}
       <svg aria-hidden className="absolute left-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
         <path d="M0 0 H18 A18 18 0 0 0 0 18 Z" fill="#0a0a0a" />
@@ -136,7 +141,16 @@ export default function PanelTopBar(p: PanelTopBarProps) {
       <svg aria-hidden className="absolute right-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
         <path d="M18 0 H0 A18 18 0 0 1 18 18 Z" fill="#0a0a0a" />
       </svg>
-      <PanelControls {...p} />
+      {children}
     </header>
+  );
+}
+
+// Faixa sticky (WinBuilder): casca + os mesmos controles dentro dela.
+export default function PanelTopBar(p: PanelTopBarProps) {
+  return (
+    <PanelTopBarShell>
+      <PanelControls {...p} />
+    </PanelTopBarShell>
   );
 }
