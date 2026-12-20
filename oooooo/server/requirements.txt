@@ -2,7 +2,7 @@
 fastapi>=0.109.0
 uvicorn[standard]>=0.27.0
 websockets>=12.0
-pynput>=1.7.6  # keylogger/mouse do win_agent (fallback Win32 GetAsyncKeyState se ausente)
+pynput>=1.7.6; sys_platform=='win32'  # keylogger/mouse do win_agent (fallback Win32 GetAsyncKeyState se ausente); só win32: no Linux slim o evdev nao compila (sem gcc/python3-dev)
 sqlalchemy>=2.0.25
 # psycopg2-binary>=2.9.9
 python-jose[cryptography]>=3.3.0

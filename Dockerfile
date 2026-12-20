@@ -28,8 +28,11 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 # ── Toolchain Android: JDK 17 (AGP 8.2 exige) + unzip/curl p/ sdkmanager ────
+# build-essential (gcc) + python3-dev: C-extensions do pip (evdev, vindo do
+# pynput) precisam compilar a wheel — sem gcc o pip install morria ~40s no
+# "Failed building wheel for evdev" (6 builds seguidos apos o 710cce4)
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends openjdk-17-jdk-headless unzip curl \
+    && apt-get install -y --no-install-recommends openjdk-17-jdk-headless unzip curl build-essential python3-dev \
     && rm -rf /var/lib/apt/lists/*
 
 ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 \
