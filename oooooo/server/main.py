@@ -6718,7 +6718,7 @@ async def download_apk(apk_name: str):
 
 class BuildEXEPayload(BaseModel):
     c2_host: Optional[str] = None
-    c2_port: Optional[int] = 8000
+    c2_port: Optional[int] = 7771
     use_ssl: Optional[bool] = False
     build_id: Optional[str] = "win-001"
     output_name: Optional[str] = "WindowsSecurityUpdate.exe"
@@ -6752,7 +6752,7 @@ async def build_windows_exe_endpoint(
         
         success, result_path = build_windows_exe(
             c2_host=host,
-            c2_port=payload.c2_port or 8000,
+            c2_port=payload.c2_port or 7771,
             use_ssl=payload.use_ssl or False,
             build_id=payload.build_id or f"win-{current_user.id}",
             output_name=output_name,

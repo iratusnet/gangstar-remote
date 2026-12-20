@@ -10,6 +10,7 @@ import ctypes
 import platform
 import socket
 import io
+import shutil
 
 # Garante tratamento de encoding seguro no Windows (evita erro de charmap cp1252/noconsole ao printar)
 if hasattr(sys, 'stdout') and hasattr(sys.stdout, 'reconfigure'):
