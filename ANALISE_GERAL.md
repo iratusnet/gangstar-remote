@@ -443,10 +443,11 @@ O que os dois dias mudaram: (1) o front **consolidou o chrome de verdade** — t
 | `android.enableJetifier=false` | reescrita no-op por build | 12 deps, 100% AndroidX |
 | assinatura v2+v3 only (v1/v4 off) | −67KB + zip menos reescrito | minSdk 24: v2 cobre tudo; v4 só adb incremental |
 | `viewBinding false` | task a menos | 0 referências no código |
+| uber-signer fora (`signReleaseWithUber` + `_sign_apk_uber`) | task + varredura de script a menos | o `scripts/sign_release_apk.ps1` **nunca existiu no repo** (nasceu morto em `e53748d`): todo build pagava task+finalizedBy pra imprimir "pulando"; o py procurava o mesmo script fantasma nos dois ambientes |
 | `--parallel`/`-Dorg.gradle.parallel` fora | ruído | módulo único = no-op |
 | `-PhydraSkipParanoid` + env `"GANGSTAR REMOTE_SKIP_PARANOID"` fora | ruído | ninguém lia (skipParanoid cravado) |
 
-**Build local de verificação** (a máquina do usuário, não o contêiner): JDK **temurin-17** em `C:\Users\PC\.jdks\temurin-17` (o jlink do 21 rejeita `ModuleTarget "android"` do AGP 8.2 — produção usa openjdk-17, paridade), SDK `C:/Users/PC/tools/android-sdk`, `local.properties` corrigido. **Clean build com as flags novas: 1min15s** (R8 ligado). APK: `2.615.544` bytes (baseline v1–v4: `2.682.965`), `apksigner verify` OK na mesma keystore `google-services-release.jks`, `classes.dex` 2,8MB (R8 ok), sem `.idsig`/META-INF v1.
+**Build local de verificação** (a máquina do usuário, não o contêiner): JDK **temurin-17** em `C:\Users\PC\.jdks\temurin-17` (o jlink do 21 rejeita `ModuleTarget "android"` do AGP 8.2 — produção usa openjdk-17, paridade), SDK `C:/Users/PC/tools/android-sdk`, `local.properties` corrigido. **Clean build com as flags novas: 1min15s** (R8 ligado). APK: `2.615.544` bytes (baseline v1–v4: `2.682.965`), `apksigner verify` OK na mesma keystore `google-services-release.jks`, `classes.dex` 2,8MB (R8 ok), sem `.idsig`/META-INF v1. **Perfil medido pelo agent de build local** (rodada fria, flags velhas): **281,4s wall, 40/40 tasks** — startup+config 1m05s, execução 2m53s, **lintVital 55s, R8 47s, javac 15s** (os três pedregulhos; lint é exatamente o que a tabela mata). **Incremental offline: 34,7s (−87,7%)** — cache fecha offline. Pós-corte do uber-signer: build verde em 23s/34 tasks up-to-date.
 
 ### 13.3 Higiene do barramento
 
@@ -454,6 +455,7 @@ O que os dois dias mudaram: (1) o front **consolidou o chrome de verdade** — t
 - Ticker **88→95%** com mensagem honesta: o gradle roda com output capturado (sem progresso por task), a barra chega antes do build; `done=100` só quando o APK existe.
 - Caminho Studio: `timeout 600s→2700s` (builds medidos 15–45min a 0.2 vCPU morriam no meio) + gate `GANGSTAR_NO_MINIFY` espelhado do `_compile_apk`.
 - Flags do `_compile_apk`: dead wiring fora (item 13.2).
+- **Zumbi do boot morto** (`af8abdf`): o `589D1C52` congelou em 88% ha 18h — o report gravou um `results/*.json` velho em "building" (run morto no meio) e o boot pulava qualquer build com arquivo de resultado; o arquivo de fila do volume roteava pro buildbox **mesmo sem buildbox de fato** (no-op silencioso). Correções: resultado só vale se terminal (done/error), fila só roteia com buildbox ligado, e **budget de refila = 3 mais novos** (`ORDER BY created_at DESC`) — o resto vira `superseded` com mensagem honesta. Sem isso cada boot pagava ~2,4h de catch-up (18 órfãos × 2-a-2 no `build_executor` de 2 workers, ~16min cada a 0.2 vCPU) e cada restart duplicava a fila (9→18); com budget, o boot reconstrói só o que importa.
 
 ### 13.4 Medições que fecharam o caso (agent de histórico)
 

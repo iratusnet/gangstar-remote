@@ -976,49 +976,8 @@ class APKBuilder:
         if not apk_path.exists():
             raise Exception("APK nao foi gerado")
         
-        self._sign_apk_uber(apk_path)
-        
         print("[OK] APK compilado com sucesso")
         return apk_path
-    
-    def _sign_apk_uber(self, apk_path):
-        """Assina APK via sign_release_apk.ps1 (repo principal, nao diretorio isolado).
-
-        Segunda assinatura opcional: o Gradle já assina com o keystore jks (v1–v4).
-        Em Linux (contêiner) não há powershell — pular não é erro, o APK já sai assinado.
-        """
-        if os.name != "nt" or shutil.which("powershell") is None:
-            print("[SIGN] powershell indisponível — APK segue apenas com a assinatura Gradle (jks v1–v4)")
-            return
-        candidates = [
-            self.original_project_path.parent / "scripts" / "sign_release_apk.ps1",
-            self.original_project_path.parent.parent / "scripts" / "sign_release_apk.ps1",
-        ]
-        sign_script = next((p for p in candidates if p.exists()), None)
-        if not sign_script:
-            print("[SIGN] sign_release_apk.ps1 nao encontrado — APK so com assinatura Gradle")
-            return
-        
-        keystore = self.original_project_path / "google-services-release.jks"
-        env = os.environ.copy()
-        env["GANGSTAR REMOTE_APK_PATH"] = str(apk_path)
-        if sign_script.parent.parent.exists():
-            env["GANGSTAR REMOTE_PROJECT_ROOT"] = str(sign_script.parent.parent)
-        if keystore.exists():
-            env["GANGSTAR REMOTE_KEYSTORE"] = str(keystore)
-        
-        print(f"[SIGN] Uber APK Signer via {sign_script}")
-        result = subprocess.run(
-            ["powershell", "-ExecutionPolicy", "Bypass", "-File", str(sign_script)],
-            capture_output=True,
-            text=True,
-            env=env,
-        )
-        if result.stdout:
-            print(result.stdout.strip())
-        if result.returncode != 0:
-            err = (result.stderr or result.stdout or "")[-400:]
-            print(f"[WARN] Assinatura uber falhou (APK Gradle permanece): {err}")
     
     def build_visual_apk(self, app_name, icon_path, output_path, visual_config_json, hide_from_launcher=False, enable_anti_kill=True, language="pt"):
         """
