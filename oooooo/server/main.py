@@ -434,27 +434,49 @@ try:
                     pass
         conn.execute(text("CREATE INDEX IF NOT EXISTS idx_apk_builds_status ON apk_builds(status)"))
 
-        # Recuperação pós-restart/redeploy: builds pendentes voltam pro job.
-        # A fila mora no volume (sobrevive ao swap); sem arquivo de resultado e
-        # com fila presente = refazer. Fila e resultado ambos ausentes = error claro.
+        # Recuperação pós-restart/redeploy: builds pendentes voltam pra fila.
+        # Arquivo de resultado só vale se terminal (done/error) — congelado em
+        # "building" é run morto no meio, não resultado (o zumbi do 589D1C52:
+        # arquivo velho + branch do queue file sem buildbox = nunca refazia).
+        # O arquivo de fila é vestígio (o job puxa a fila do banco): só roteia
+        # pro buildbox quando ele existe de fato. Órfãos velhos (além dos 3
+        # mais novos) viram superseded — senão cada restart faz o executor
+        # refazer dias de sondas velhas antes do build do usuário.
         try:
             pending = [tuple(r) for r in conn.execute(text(
                 "SELECT b.build_id, b.params_json, b.icon_b64, b.owner_id, o.username "
                 "FROM apk_builds b JOIN operators o ON o.id = b.owner_id "
-                "WHERE b.status IN ('queued','building') OR b.status IS NULL"
+                "WHERE b.status IN ('queued','building') OR b.status IS NULL "
+                "ORDER BY b.created_at DESC"
             )).fetchall()]
-            requeue, lost = 0, 0
+            requeue, lost, stale = 0, 0, 0
+            fresh_budget = 3
             for bid, pj, ib, owner_id, uname in pending:
                 rf = _build_result_file(bid)
-                qf = JOB_QUEUE_DIR / f"{bid}.json"
+                rf_done = False
                 if rf.exists():
-                    continue  # resultado do job já existe — GET prioriza o arquivo
-                elif qf.exists():
+                    try:
+                        rf_done = json.loads(rf.read_text(encoding="utf-8")).get("status") in ("done", "error")
+                    except Exception:
+                        rf_done = False
+                if rf_done:
+                    continue  # resultado real — GET prioriza o arquivo
+                qf = JOB_QUEUE_DIR / f"{bid}.json"
+                if fresh_budget <= 0:
+                    stale += 1
+                    conn.execute(text(
+                        "UPDATE apk_builds SET status='error', message='Supersedido por restart — gere o APK novamente se precisar' WHERE build_id=:b"
+                    ), {"b": bid})
+                    continue
+                if qf.exists() and _buildbox_url():
+                    # o arquivo de fila só roteia pro buildbox quando ele está ligado
+                    fresh_budget -= 1
                     requeue += 1
                     _buildbox_resume(bid)
                 elif pj:
                     # Órfão com params no banco: volta pra fila do job (caminho padrão)
                     # ou re-envia in-process quando o job está desligado.
+                    fresh_budget -= 1
                     requeue += 1
                     if os.environ.get("GANGSTAR_USE_JOB_QUEUE", "1") == "1":
                         conn.execute(text(
@@ -469,7 +491,9 @@ try:
                         "UPDATE apk_builds SET status='error', message='Servidor reiniciou e a fila sumiu — gere o APK novamente' WHERE build_id=:b"
                     ), {"b": bid})
             if requeue:
-                print(f"♻️ {requeue} build(s) re-enfileirados para o job após restart")
+                print(f"♻️ {requeue} build(s) re-enfileirados após restart")
+            if stale:
+                print(f"♻️ {stale} órfão(s) antigo(s) marcados superseded (budget de refila = 3 mais novos)")
             if lost:
                 print(f"♻️ {lost} build(s) órfão(s) marcados como error (fila ausente)")
         except Exception as e:
