@@ -15,7 +15,8 @@ import {
 import { useTranslation } from '../../utils/i18n';
 import NotifBell from './NotifBell';
 import GlobalSearch from './GlobalSearch';
-import AddAppsModal from './AddAppsModal';
+import AddAppsModal, { type AppPick } from './AddAppsModal';
+import InstallAppModal from './InstallAppModal';
 
 interface DashboardSidebarProps {
   onLogout: () => void;
@@ -67,6 +68,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
 
   const [accountOpen, setAccountOpen] = useState(false);
   const [addAppsOpen, setAddAppsOpen] = useState(false);
+  const [installApp, setInstallApp] = useState<AppPick | null>(null);
   const [accountEmail, setAccountEmail] = useState('');
 
   useEffect(() => {
@@ -336,7 +338,16 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             </>
           )}
       </div>
-      <AddAppsModal open={addAppsOpen} onClose={() => setAddAppsOpen(false)} />
+      <AddAppsModal
+        open={addAppsOpen}
+        onClose={() => setAddAppsOpen(false)}
+        onPick={(app) => { setAddAppsOpen(false); setInstallApp(app); }}
+      />
+      <InstallAppModal
+        app={installApp}
+        onBack={() => { setInstallApp(null); setAddAppsOpen(true); }}
+        onInstall={(app) => { setInstallApp(null); navigate(app.path); }}
+      />
     </aside>
   );
 }

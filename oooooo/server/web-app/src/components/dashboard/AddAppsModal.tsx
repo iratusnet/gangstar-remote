@@ -8,7 +8,7 @@ import { IconEdit, IconProduct, IconBolt } from './navIcons';
 // (heading + parágrafo subdued em cima, app card embaixo: ícone 40px, título,
 // nota com estrela e botão icon-only de abrir). Os 3 apps do painel, no lugar
 // dos apps da App Store da ref.
-interface AppPick {
+export interface AppPick {
   title: string;
   heading: string;
   desc: string;
@@ -18,7 +18,7 @@ interface AppPick {
   rating: string;
 }
 
-const APPS: AppPick[] = [
+export const APPS: AppPick[] = [
   {
     title: 'APK Studio',
     heading: 'Top app de montagem de APK',
@@ -48,7 +48,7 @@ const APPS: AppPick[] = [
   },
 ];
 
-export default function AddAppsModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function AddAppsModal({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (app: AppPick) => void }) {
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -62,10 +62,9 @@ export default function AddAppsModal({ open, onClose }: { open: boolean; onClose
 
   if (!open) return null;
 
-  const pick = (path: string) => {
-    onClose();
-    navigate(path);
-  };
+  // Baixar (e o título) abrem a tela "Instalar app" da ref — a sidebar troca
+  // este modal pelo InstallAppModal; só o rodapé "Meus Apps" navega direto.
+  const pick = (app: AppPick) => onPick(app);
 
   return (
     <div
@@ -115,7 +114,7 @@ export default function AddAppsModal({ open, onClose }: { open: boolean; onClose
                       <div className="flex-1 min-w-0 flex flex-col gap-1">
                         <button
                           type="button"
-                          onClick={() => pick(app.path)}
+                          onClick={() => pick(app)}
                           aria-label={`Abrir ${app.title}`}
                           className="block max-w-full text-left text-[15px] font-medium text-[#303030] truncate cursor-pointer hover:underline"
                         >
@@ -130,8 +129,8 @@ export default function AddAppsModal({ open, onClose }: { open: boolean; onClose
                     {/* _ActionContainer: margin-left space-100 (4px) do InlineStack */}
                     <button
                       type="button"
-                      onClick={() => pick(app.path)}
-                      aria-label={`Abrir ${app.title}`}
+                      onClick={() => pick(app)}
+                      aria-label={`Baixar ${app.title}`}
                       title={`Abrir ${app.title}`}
                       className="w-8 h-8 ml-1 shrink-0 rounded-lg bg-white border border-[#d2d2d3] hover:bg-[#f6f6f7] flex items-center justify-center text-[#303030] cursor-pointer"
                     >
@@ -148,7 +147,7 @@ export default function AddAppsModal({ open, onClose }: { open: boolean; onClose
             Descubra mais em{' '}
             <button
               type="button"
-              onClick={() => pick('/dashboard')}
+              onClick={() => { onClose(); navigate('/dashboard'); }}
               className="underline text-[#303030] cursor-pointer"
             >
               Meus Apps
