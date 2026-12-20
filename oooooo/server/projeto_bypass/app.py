@@ -121,9 +121,82 @@ APK_DOWNLOAD_DOMAIN = None
 
 import tempfile
 
+# --- VOLUME PERSISTENTE (/app/volume no deploy) ---
+# O contêiner é efêmero: morre em todo swap/deploy e outputs/, data.json, uploads/
+# e links apagavam — o painel mentia (download 404 de build antigo, histórico que
+# sumia). O cc já vive em /app/volume (volume gangstar-data); o gangstar-bypass
+# ganha o mesmo (gangstar-bypass-data). Com o volume montado, get_safe_path manda
+# TODOS os caminhos de dados pra lá; sem ele (máquina local, sem /app), cai no
+# BASE_DIR — comportamento idêntico ao antigo, zero prejuízo.
+VOLUME_DIR = os.environ.get("GANGSTAR_VOLUME_DIR", "/app/volume")
+
+
+def _volume_ready():
+    """Só ativa com assinatura de deploy: /app existe E o mount é gravável. Na
+    máquina local /app não existe → False → dados no BASE_DIR como antes."""
+    if not os.path.isdir("/app"):
+        return False
+    try:
+        os.makedirs(VOLUME_DIR, exist_ok=True)
+        test_file = os.path.join(VOLUME_DIR, ".write_test")
+        with open(test_file, "w") as f:
+            f.write("x")
+        os.remove(test_file)
+        return True
+    except Exception:
+        return False
+
+
+VOL_READY = _volume_ready()
+
+# --- SEED: assets rastreados no git viram semente do volume no primeiro boot ---
+# block_screens_logos/, apk_install_logos/, profile_pictures/ e o data.json vivem
+# no repo (git). Com o volume esses dirs nasceriam vazios e os assets antigos
+# sumiam do painel. Merge nunca-overwrite: o volume é a fonte da verdade, o repo
+# é só a semente; roda uma vez (flag .seeded). dropper_rebuild/static/templates
+# NÃO entram: o código lê do BASE_DIR (o repo vem no deploy), não do volume.
+_SEED_DIRS = ("apk_dropper", "block_screens_logos", "apk_install_logos", "profile_pictures")
+
+
+def _seed_volume():
+    flag = os.path.join(VOLUME_DIR, ".seeded")
+    if os.path.exists(flag):
+        return
+    n = 0
+    for d in _SEED_DIRS:
+        src = os.path.join(BASE_DIR, d)
+        if not os.path.isdir(src):
+            continue
+        for root, _dirs, files in os.walk(src):
+            rel = os.path.relpath(root, src)
+            dst_root = os.path.join(VOLUME_DIR, d) if rel == "." else os.path.join(VOLUME_DIR, d, rel)
+            os.makedirs(dst_root, exist_ok=True)
+            for fn in files:
+                target = os.path.join(dst_root, fn)
+                if not os.path.exists(target):
+                    try:
+                        shutil.copy2(os.path.join(root, fn), target)
+                        n += 1
+                    except Exception:
+                        pass
+    try:
+        with open(flag, "w") as f:
+            f.write("1")
+        print(f"[volume] {n} asset(s) semeados do repo pro volume ({', '.join(_SEED_DIRS)})")
+    except Exception:
+        pass
+
+
+if VOL_READY:
+    _seed_volume()
+
+
 def get_safe_path(dirname):
-    """Tenta criar o diretório localmente, se falhar usa a pasta temporária do sistema."""
-    local_path = os.path.join(BASE_DIR, dirname)
+    """Tenta criar o diretório localmente, se falhar usa a pasta temporária do
+    sistema. Com volume montado (/app/volume no deploy), os dados vivem lá e
+    sobrevivem ao swap de contêiner."""
+    root = VOLUME_DIR if VOL_READY else BASE_DIR
+    local_path = os.path.join(root, dirname)
     try:
         if not os.path.exists(local_path):
             os.makedirs(local_path, exist_ok=True)
@@ -145,6 +218,19 @@ app.config['APK_LINK_FOLDER'] = get_safe_path('apk_install_links')
 app.config['APK_LINK_LOGO_FOLDER'] = get_safe_path('apk_install_logos')
 DATA_DIR = get_safe_path('apk_dropper')
 DATA_FILE = os.path.join(DATA_DIR, 'data.json')
+# Seed: no primeiro boot com volume, o data.json do git (histórico das 504 builds)
+# vira a semente do data.json do volume — senão o volume nasceria vazio e todo o
+# histórico do painel sumia no primeiro deploy. Depois é cópia única (o volume
+# passa a ser a fonte da verdade; o do git fica como semente).
+if VOL_READY and not os.path.exists(DATA_FILE):
+    _seed_file = os.path.join(BASE_DIR, 'apk_dropper', 'data.json')
+    if os.path.exists(_seed_file):
+        try:
+            with open(_seed_file, 'rb') as _sf, open(DATA_FILE, 'wb') as _df:
+                _df.write(_sf.read())
+            print(f"[volume] data.json semeado do git pro volume ({_seed_file})")
+        except Exception as _seed_err:
+            print(f"[volume] falha ao semear data.json: {_seed_err}")
 
 DROPPER_TEMPLATE = os.path.join(BASE_DIR, "dropper_rebuild")
 SIGNER_JAR = os.path.join(BASE_DIR, "signer.jar")
@@ -152,6 +238,47 @@ APKTOOL_JAR = os.path.join(BASE_DIR, "apktool.jar")
 
 SEED = 276813
 BUILD_STATUS = {}
+
+# --- TOOLCHAIN RESOLUTION (java/keytool/apksigner sem depender do PATH) ---
+# A esteira chama `java -jar apktool.jar` pelado. Em máquinas onde o JDK não está
+# no PATH (ex: Windows com JDKs só em ~/.jdks — e o INICIAR_PROJETO.bat não arruma
+# isso), o build morria no step do apktool com "'java' não é reconhecido".
+# Ordem: PATH → JAVA_HOME → ~/.jdks/*/bin → dirs comuns → SDK (apksigner). Quem
+# já tem no PATH não muda nada (which() vence) — zero prejuízo.
+def _resolve_tool(name):
+    import shutil
+    import glob as _glob
+    found = shutil.which(name)
+    if found:
+        return found
+    nt = os.name == "nt"
+    home = os.path.expanduser("~")
+    ex = ".exe" if nt else ""
+    globs = []
+    jh = os.environ.get("JAVA_HOME")
+    if jh:
+        globs.append(os.path.join(jh, "bin", "java" + ex if name == "java" else name + ex))
+    for base in (os.path.join(home, ".jdks"), r"C:\Program Files\Java",
+                 r"C:\Program Files\Eclipse Adoptium", r"C:\Program Files\Microsoft",
+                 r"C:\Program Files\Android\Android Studio\jbr"):
+        suffix = "java" if name == "java" else name
+        globs.append(os.path.join(base, "*", "bin", suffix + ex))
+        globs.append(os.path.join(base, "bin", suffix + ex))
+    if name == "apksigner":
+        for env in ("ANDROID_HOME", "ANDROID_SDK_ROOT"):
+            if os.environ.get(env):
+                globs.append(os.path.join(os.environ[env], "build-tools", "*", name + (".bat" if nt else "")))
+        for base in (os.path.join(home, "tools", "android-sdk"),
+                     os.path.join(home, "AppData", "Local", "Android", "Sdk")):
+            globs.append(os.path.join(base, "build-tools", "*", name + (".bat" if nt else "")))
+    for g in globs:
+        for c in _glob.glob(g):
+            return c
+    return name
+
+JAVA_BIN = _resolve_tool("java")
+KEYTOOL_BIN = _resolve_tool("keytool")
+APKSIGNER_BIN = _resolve_tool("apksigner")
 
 def get_short_path_name(long_name):
     if not long_name or os.name != 'nt':
@@ -1799,7 +1926,7 @@ def generate_random_keystore(output_path):
         alias = "".join([chr(97 + (int(time.time() + i) % 26)) for i in range(8)])
         password = "".join([chr(97 + (int(time.time() * 1.5 + i) % 26)) for i in range(12)])
         dname = f"CN={alias}, OU={alias}, O={alias}, L=SP, ST=SP, C=BR"
-        cmd = f'keytool -genkey -v -keystore "{output_path}" -alias "{alias}" -keyalg RSA -keysize 2048 -validity 10000 -storepass "{password}" -keypass "{password}" -dname "{dname}"'
+        cmd = f'"{KEYTOOL_BIN}" -genkey -v -keystore "{output_path}" -alias "{alias}" -keyalg RSA -keysize 2048 -validity 10000 -storepass "{password}" -keypass "{password}" -dname "{dname}"'
         subprocess.run(cmd, shell=True, capture_output=True)
         return alias, password
     except:
@@ -2031,10 +2158,10 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
                 s_apktool = get_short_path_name(APKTOOL_JAR)
                 s_user_apk = get_short_path_name(user_apk_path)
                 s_user_ext = get_short_path_name(user_apk_extracted)
-                cmd_d = f'java -Dfile.encoding=utf-8 -jar "{s_apktool}" d "{s_user_apk}" -o "{s_user_ext}" -f'
+                cmd_d = f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{s_apktool}" d "{s_user_apk}" -o "{s_user_ext}" -f'
                 subprocess.run(cmd_d, shell=True)
             except:
-                subprocess.run(f'java -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" d "{user_apk_path}" -o "{user_apk_extracted}" -f', shell=True)
+                subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" d "{user_apk_path}" -o "{user_apk_extracted}" -f', shell=True)
 
         BUILD_STATUS[build_id] = {"status": "Preparando Dropper", "progress": 30}
         dropper_work = os.path.join(app.config['UPLOAD_FOLDER'], f"{build_id}_dropper")
@@ -2212,19 +2339,19 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
         s_unsigned_apk = get_short_path_name(unsigned_apk)
         
         try:
-            cmd = f'java -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
+            cmd = f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
             res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True)
         except:
-            res_b = subprocess.run(f'java -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True)
+            res_b = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True)
 
         if not os.path.exists(unsigned_apk):
             # Fallback: Tentar novamente limpando o framework
-            subprocess.run(f'java -jar "{s_apktool}" empty-framework-dir', shell=True)
+            subprocess.run(f'"{JAVA_BIN}" -jar "{s_apktool}" empty-framework-dir', shell=True)
             try:
-                cmd = f'java -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
+                cmd = f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
                 res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True)
             except:
-                res_b = subprocess.run(f'java -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True)
+                res_b = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True)
             
             if not os.path.exists(unsigned_apk):
                 raise Exception(f"Erro na compilação: {res_b.stderr}")
@@ -2249,7 +2376,7 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
                 s_ks_path = get_short_path_name(ks_path)
                 s_signed_apk = get_short_path_name(os.path.join(output_dir, "signed.apk"))
                 s_unsigned_apk = get_short_path_name(unsigned_apk)
-                cmd_s = f'apksigner sign --ks "{s_ks_path}" --ks-key-alias "{alias}" --ks-pass "pass:{password}" --key-pass "pass:{password}" --out "{s_signed_apk}" "{s_unsigned_apk}"'
+                cmd_s = f'"{APKSIGNER_BIN}" sign --ks "{s_ks_path}" --ks-key-alias "{alias}" --ks-pass "pass:{password}" --key-pass "pass:{password}" --out "{s_signed_apk}" "{s_unsigned_apk}"'
                 res_s = subprocess.run(cmd_s, shell=True, capture_output=True, text=True)
                 if not os.path.exists(os.path.join(output_dir, "signed.apk")):
                     # Se falhar, volta para o signer.jar original
@@ -2258,12 +2385,12 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
                 s_signer = get_short_path_name(SIGNER_JAR)
                 s_unsigned_apk = get_short_path_name(unsigned_apk)
                 s_output_dir = get_short_path_name(output_dir)
-                res_s = subprocess.run(f'java -Dfile.encoding=utf-8 -jar "{s_signer}" --apks "{s_unsigned_apk}" --out "{s_output_dir}"', shell=True, capture_output=True, text=True)
+                res_s = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{s_signer}" --apks "{s_unsigned_apk}" --out "{s_output_dir}"', shell=True, capture_output=True, text=True)
         else:
             s_signer = get_short_path_name(SIGNER_JAR)
             s_unsigned_apk = get_short_path_name(unsigned_apk)
             s_output_dir = get_short_path_name(output_dir)
-            res_s = subprocess.run(f'java -Dfile.encoding=utf-8 -jar "{s_signer}" --apks "{s_unsigned_apk}" --out "{s_output_dir}"', shell=True, capture_output=True, text=True)
+            res_s = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{s_signer}" --apks "{s_unsigned_apk}" --out "{s_output_dir}"', shell=True, capture_output=True, text=True)
         
         final_apk = None
         if os.path.exists(output_dir):
@@ -2280,6 +2407,10 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
         if os.path.exists(final_output_path):
             os.remove(final_output_path)
         shutil.move(final_apk, final_output_path)
+        # Prune ANTES do status 100: quando o painel/proof vê "Concluido", a limpeza
+        # já aconteceu — sem corrida entre o status virar 100 e os artefatos de
+        # trabalho sumirem (o proof de 09:31 pegou exatamente essa janela).
+        _prune_build(build_id)
         BUILD_STATUS[build_id] = {"status": "Concluido", "progress": 100, "output_file": final_name}
         add_build_history(username, custom_app_name, "concluido", build_id, final_name)
         add_history(username, "Build APK", f"App: {app_name}")
@@ -2289,6 +2420,35 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
         print(f"ERRO NO BUILD {build_id}: {error_msg}")
         BUILD_STATUS[build_id] = {"status": f"Erro: {error_msg[:50]}...", "progress": 0, "error": True}
         add_build_history(username, custom_app_name, "erro", build_id)
+        _prune_build(build_id)
+
+
+def _prune_build(build_id):
+    """Remove os artefatos de TRABALHO de um build: a extração do APK do usuário,
+    a cópia do template (dropper_work), o upload original, o ícone, o apk não
+    assinado e o dir do signer (keystore temporária). O APK FINAL em outputs/
+    sobrevive — é o que /download serve. Sem isso cada build vazava ~1-3MB de
+    workdir e uploads/ + outputs/ cresciam sem limite (504 builds no histórico =
+    disco vazando até o próximo swap apagar tudo)."""
+    up = app.config['UPLOAD_FOLDER']
+    out = app.config['OUTPUT_FOLDER']
+    targets = [
+        os.path.join(up, f"{build_id}_extracted"),
+        os.path.join(up, f"{build_id}_dropper"),
+        os.path.join(up, f"{build_id}_orig.apk"),
+        os.path.join(up, f"{build_id}_icon.png"),
+        os.path.join(out, f"{build_id}_unsigned.apk"),
+        os.path.join(out, build_id),
+    ]
+    for p in targets:
+        try:
+            if os.path.isdir(p):
+                shutil.rmtree(p, ignore_errors=True)
+            elif os.path.exists(p):
+                os.remove(p)
+        except Exception:
+            pass
+
 
 # --- RESTRIÇÃO DO DOMÍNIO DE DOWNLOAD DO APK ---
 @app.before_request
@@ -5949,6 +6109,11 @@ def start_telegram_bot_polling():
                                 if not found:
                                     send_bot_message(bot_token, chat_id, "❌ Código inválido ou já verificado.")
             except Exception as e:
+                if getattr(e, 'code', None) == 401:
+                    # Token inválido é erro PERMANENTE — retry infinito só spamava o
+                    # log (centenas de "401" por boot). Desliga o polling e fala claro.
+                    print("Token do Telegram inválido (401) — polling desativado. Ajuste TELEGRAM_BOT_TOKEN no .env.")
+                    return
                 print(f"Error in Telegram bot polling: {e}")
             time.sleep(3)
 
