@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { Bell, Filter, CheckCheck, WifiOff, BatteryLow, Zap } from 'lucide-react';
 import api, { devicesAPI } from '../../services/api';
 import type { Device } from '../../types';
 
@@ -90,27 +91,8 @@ export default function NotifBell() {
         title="Notificações do Painel"
         className="w-8 h-8 rounded-lg flex items-center justify-center text-[#e1e1e1] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors relative"
       >
-        {/* Sino Polaris idêntico à ref (paths do código de referência) */}
-        <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" className="w-4 h-4">
-          <svg fill="none" height="12" overflow="visible" viewBox="0 0 14 12" width="14" x="1.0752" y="0.5">
-            <path
-              d="M6.9248 0.75C8.99587 0.75 10.6748 2.42893 10.6748 4.5V5.00977C10.6748 6.29017 11.3489 7.47646 12.4482 8.13281L12.5127 8.1709C13.4997 8.76015 13.1761 10.266 12.0342 10.3975L9.51367 10.6865L8.06641 10.75H5.69531L4.23926 10.6758L1.81641 10.3975C0.674456 10.2661 0.350866 8.76017 1.33789 8.1709L1.40234 8.13281C2.50173 7.47646 3.17478 6.29017 3.1748 5.00977V4.5C3.1748 2.42908 4.85394 0.750245 6.9248 0.75Z"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="square"
-              strokeLinejoin="round"
-              strokeWidth="1.5"
-            />
-          </svg>
-          <g transform="translate(5.31836 10.75)">
-            <path
-              d="M4.48926 0.75C4.50624 0.83121 4.52166 0.919096 4.53613 1.01074C4.58832 1.34113 4.61426 1.67011 4.61426 1.84961C4.61423 2.85179 3.77009 3.70215 2.68164 3.70215C1.59342 3.7019 0.750024 2.85165 0.75 1.84961C0.75 1.67011 0.775937 1.34113 0.828125 1.01074C0.842603 0.919093 0.858015 0.75 0.875 0.75H4.48926Z"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            />
-          </g>
-        </svg>
+        {/* Sino da MESMA biblioteca de todo o chrome: lucide, 16px, stroke 1.5, cor herdada */}
+        <Bell className="w-4 h-4" strokeWidth={1.5} />
         {unread.length > 0 && (
           <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-cyan-400" />
         )}
@@ -135,7 +117,7 @@ export default function NotifBell() {
                   onClick={() => setUnreadOnly((v) => !v)}
                   className="w-8 h-8 rounded-lg flex items-center justify-center text-white/70 hover:bg-white/5 disabled:text-white/25 disabled:hover:bg-transparent transition-colors"
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></svg>
+                  <Filter className="w-4 h-4" strokeWidth={1.5} />
                 </button>
                 <button
                   type="button"
@@ -143,7 +125,7 @@ export default function NotifBell() {
                   onClick={() => setReadIds(new Set(notifs.map((n) => n.id)))}
                   className="h-8 px-3 rounded-lg flex items-center gap-1.5 text-[13px] font-medium text-white/70 hover:bg-white/5 disabled:text-white/25 disabled:hover:bg-transparent transition-colors"
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+                  <CheckCheck className="w-4 h-4" strokeWidth={1.5} />
                   Marcar tudo como lido
                 </button>
               </div>
@@ -158,15 +140,19 @@ export default function NotifBell() {
                 <div className="max-h-64 overflow-y-auto rounded-xl bg-white/5 p-1.5 flex flex-col gap-1.5">
                   {list.length === 0 ? (
                     <p className="text-[13px] text-white/50 text-center py-6">Tudo lido por aqui.</p>
-                  ) : list.map((n) => (
-                    <div key={n.id} className="flex items-start gap-2 p-2 rounded-lg bg-white/5">
-                      <span className="text-sm leading-none mt-0.5">{n.kind === 'offline' ? '📴' : n.kind === 'battery' ? '🔋' : '🚨'}</span>
-                      <div className="min-w-0">
-                        <p className="text-[13px] font-semibold text-white/90 truncate">{n.title}</p>
-                        <p className="text-[12px] text-white/45 truncate">{n.desc}</p>
+                  ) : list.map((n) => {
+                    // Marcadores do feed na mesma biblioteca: ícone por tipo, monstro cromático, stroke 1.5
+                    const KindIcon = n.kind === 'offline' ? WifiOff : n.kind === 'battery' ? BatteryLow : Zap;
+                    return (
+                      <div key={n.id} className="flex items-start gap-2 p-2 rounded-lg bg-white/5">
+                        <KindIcon className="w-4 h-4 mt-0.5 flex-shrink-0 opacity-80" strokeWidth={1.5} />
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-semibold text-white/90 truncate">{n.title}</p>
+                          <p className="text-[12px] text-white/45 truncate">{n.desc}</p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

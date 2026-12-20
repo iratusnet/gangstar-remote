@@ -100,7 +100,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             onClick={onLogout}
             className="flex items-center justify-center text-red-400 font-bold hover:text-red-300"
           >
-            <LogOut className="w-2.5 h-2.5" />
+            <LogOut className="w-2.5 h-2.5" strokeWidth={1.5} />
           </button>
         </div>
       </nav>
@@ -128,7 +128,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           aria-keyshortcuts="Control+B Meta+B"
           className="w-8 h-8 rounded-lg flex items-center justify-center text-[#e1e1e1] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors cursor-pointer flex-shrink-0"
         >
-          <PanelLeft className="w-4 h-4" />
+          <PanelLeft className="w-4 h-4" strokeWidth={1.5} />
         </button>
       </div>
 
@@ -225,7 +225,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
                   <span className="flex-1 min-w-0 truncate text-[14px] font-semibold text-[#303030]">
                     {username.charAt(0).toUpperCase() + username.slice(1)}
                   </span>
-                  <Code className="w-4 h-4 text-[#8a8a8a] flex-shrink-0" />
+                  <Code className="w-4 h-4 text-[#8a8a8a] flex-shrink-0" strokeWidth={1.5} />
                 </div>
 
                 <ul className="p-1">
@@ -264,7 +264,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
                       title={t('sidebar.soon')}
                       className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#616161] text-[14px] cursor-not-allowed"
                     >
-                      <ScrollText className="w-4 h-4 flex-shrink-0" />
+                      <ScrollText className="w-4 h-4 flex-shrink-0" strokeWidth={1.5} />
                       <span>{t('sidebar.logs')} · {t('sidebar.soon')}</span>
                     </button>
                   </li>
@@ -273,7 +273,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
                       onClick={() => { setAccountOpen(false); onLogout(); }}
                       className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#f4f6f8] text-[14px] text-[#303030] cursor-pointer"
                     >
-                      <LogOut className="w-4 h-4 text-[#616161] flex-shrink-0" />
+                      <LogOut className="w-4 h-4 text-[#616161] flex-shrink-0" strokeWidth={1.5} />
                       <span>{t('sidebar.logout')}</span>
                     </button>
                   </li>
