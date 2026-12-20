@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Star, Import, X } from 'lucide-react';
+import { Star, Download, X } from 'lucide-react';
 import { IconEdit, IconProduct, IconBolt } from './navIcons';
 
 // Modal "Selecionados para você" — mesma anatomia do Polaris-Modal-Dialog da ref:
@@ -25,7 +25,7 @@ const APPS: AppPick[] = [
     desc: 'Monte e edite seu APK do agente com visual, módulos e temas prontos.',
     path: '/apk-studio',
     Icon: IconEdit,
-    tile: 'bg-[#efe9ff] text-[#6b4fd8]',
+    tile: 'bg-white border border-[#e3e3e3] text-[#303030]',
     rating: '4.9',
   },
   {
@@ -34,7 +34,7 @@ const APPS: AppPick[] = [
     desc: 'Gere o APK final do agente com as configurações do painel e suba pra produção.',
     path: '/build-apk',
     Icon: IconProduct,
-    tile: 'bg-[#e6f4ff] text-[#006ad3]',
+    tile: 'bg-white border border-[#e3e3e3] text-[#303030]',
     rating: '4.8',
   },
   {
@@ -43,7 +43,7 @@ const APPS: AppPick[] = [
     desc: 'Gere o bypass do APK e proteja seu app contra as detecções mais comuns.',
     path: '/apk-bypass',
     Icon: IconBolt,
-    tile: 'bg-[#fff3d6] text-[#b26a00]',
+    tile: 'bg-white border border-[#e3e3e3] text-[#303030]',
     rating: '4.7',
   },
 ];
@@ -87,9 +87,9 @@ export default function AddAppsModal({ open, onClose }: { open: boolean; onClose
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="w-8 h-8 rounded-full hover:bg-[#f0f0f0] flex items-center justify-center text-[#303030] cursor-pointer"
+            className="w-8 h-8 rounded-lg hover:bg-[#f6f6f7] flex items-center justify-center text-[#303030] cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
@@ -97,40 +97,45 @@ export default function AddAppsModal({ open, onClose }: { open: boolean; onClose
         <div className="overflow-y-auto px-4 py-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {APPS.map((app) => (
-              <div key={app.title} className="border border-[#e3e3e3] rounded-xl bg-white overflow-hidden">
-                {/* Heading + parágrafo subdued (padding da ref: pt-3 px-4) */}
+              <div key={app.title} className="border border-[#d2d2d3] rounded-xl bg-white overflow-hidden">
+                {/* Heading + parágrafo subdued: heading 16px semibold, parágrafo
+                    15px subdued, gap space-100 (4px); header padding pt-3 (space-300) px-4 */}
                 <div className="px-4 pt-3">
-                  <h3 className="text-[15px] font-semibold text-[#303030]">{app.heading}</h3>
-                  <p className="text-[13px] leading-snug text-[#616161] mt-0.5">{app.desc}</p>
+                  <h3 className="text-base font-semibold text-[#303030]">{app.heading}</h3>
+                  <p className="text-[15px] leading-[20px] text-[#616161] mt-1">{app.desc}</p>
                 </div>
-                {/* App card: superfície secundária, raio só embaixo, padding 16 */}
-                <div className="mt-3 bg-[#f6f6f7] px-4 py-4 rounded-b-xl">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${app.tile}`}>
-                      <app.Icon className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <button
-                        type="button"
-                        onClick={() => pick(app.path)}
-                        aria-label={`Abrir ${app.title}`}
-                        className="block max-w-full text-left text-[14px] font-medium text-[#303030] truncate cursor-pointer hover:underline"
-                      >
-                        {app.title}
-                      </button>
-                      <div className="flex items-center gap-1 text-[13px] text-[#616161]">
-                        <span>{app.rating}</span>
-                        <Star className="w-4 h-4 fill-current" />
+                {/* App card: superfície secundária #f6f6f7, raio só embaixo
+                    (border-end 300), padding 16px; gap de 16px do header acima */}
+                <div className="mt-4 bg-[#f6f6f7] px-4 py-4 rounded-b-xl">
+                  <div className="flex items-center">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${app.tile}`}>
+                        <app.Icon className="w-6 h-6" />
+                      </div>
+                      <div className="flex-1 min-w-0 flex flex-col gap-1">
+                        <button
+                          type="button"
+                          onClick={() => pick(app.path)}
+                          aria-label={`Abrir ${app.title}`}
+                          className="block max-w-full text-left text-[15px] font-medium text-[#303030] truncate cursor-pointer hover:underline"
+                        >
+                          {app.title}
+                        </button>
+                        <div className="flex items-center gap-0.5 text-[15px] tabular-nums text-[#616161]">
+                          <span>{app.rating}</span>
+                          <Star className="w-4 h-4 fill-current" />
+                        </div>
                       </div>
                     </div>
+                    {/* _ActionContainer: margin-left space-100 (4px) do InlineStack */}
                     <button
                       type="button"
                       onClick={() => pick(app.path)}
                       aria-label={`Abrir ${app.title}`}
                       title={`Abrir ${app.title}`}
-                      className="w-8 h-8 shrink-0 rounded-full bg-white border border-[#c9c9c9] hover:bg-[#f0f0f0] flex items-center justify-center text-[#303030] cursor-pointer"
+                      className="w-8 h-8 ml-1 shrink-0 rounded-lg bg-white border border-[#d2d2d3] hover:bg-[#f6f6f7] flex items-center justify-center text-[#303030] cursor-pointer"
                     >
-                      <Import className="w-4 h-4" />
+                      <Download className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   </div>
                 </div>
@@ -139,7 +144,7 @@ export default function AddAppsModal({ open, onClose }: { open: boolean; onClose
           </div>
 
           {/* Rodapé da ref: "Descubra mais em ..." */}
-          <p className="text-[13px] text-[#616161] mt-4">
+          <p className="text-[15px] leading-[20px] text-[#616161] mt-4">
             Descubra mais em{' '}
             <button
               type="button"
