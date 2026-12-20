@@ -4,7 +4,7 @@ import { devicesAPI, apkStudioAPI, authAPI, getApiBaseUrl } from '../services/ap
 import type { Device } from '../types';
 import { RefreshCw, Package, Volume2, VolumeX, Activity, Trash2, Smartphone, Sparkles, Download, X, User, Wifi, Copy } from 'lucide-react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
-import { PanelControls } from '../components/dashboard/PanelTopBar';
+import { PanelTopBarShell, PanelControls } from '../components/dashboard/PanelTopBar';
 import DeviceTable from '../components/dashboard/DeviceTable';
 import ContextMenu from '../components/dashboard/ContextMenu';
 import QuickVNCModal from '../components/dashboard/QuickVNCModal';
@@ -709,6 +709,10 @@ export default function Dashboard({ onLogout }: DashboardProps) {
       />
 
       <div className={`flex-1 flex flex-col h-full min-w-0 relative z-10 overflow-hidden`}>
+        {/* Navbar de cima de volta (casca vazia: os elementos moram no fluxo do
+            conteúdo, acima dos Alertas Financeiros). Mesma coluna flex-1 da tira
+            fina do chão (h-1 no rodapé) — largura idêntica por construção. */}
+        <PanelTopBarShell />
         <div className="flex-1 flex overflow-hidden">
           <main className="flex-1 p-4 sm:p-6 overflow-auto">
           {/* 🚀 PAINEL PREMIUM DE ESTATÍSTICAS (PING SERVIDOR, APARELHOS E APPS GUARDADOS) */}
