@@ -6375,6 +6375,14 @@ def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_i
         apk_filename = f"{safe_app_name}_{build_id}.apk"
         final_apk = os.path.join(downloads_dir, apk_filename)
         shutil.copy(output_apk, final_apk)
+        # Espelho no volume (persistente): o download já cai no volume como
+        # fallback, mas o build in-process só gravava no fs da imagem — todo
+        # swap de contêiner levava o APK embora e o link morria em 404.
+        try:
+            JOB_DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
+            shutil.copy(output_apk, JOB_DOWNLOADS_DIR / apk_filename)
+        except Exception as e:
+            logger.warning(f"[BUILD] espelho do APK no volume falhou: {e}")
         shutil.rmtree(temp_dir)
         
         build_status[build_id] = {
