@@ -7979,6 +7979,11 @@ async def download_studio_apk(
             alt_path = downloads_dir / f"{filename}.apk"
             if alt_path.exists():
                 apk_path = alt_path
+            elif (JOB_DOWNLOADS_DIR / filename).exists():
+                # Espelho do volume: o fs da imagem (/app/downloads) morre em todo
+                # swap de contêiner, mas o APK espelhado em /app/volume/downloads
+                # sobrevive — mesmo fallback que o /api/download-apk já tinha.
+                apk_path = JOB_DOWNLOADS_DIR / filename
             else:
                 raise HTTPException(status_code=404, detail="APK não encontrado no servidor")
     
@@ -8091,18 +8096,29 @@ async def list_studio_builds(
     
     for b in builds:
         actual_file = None
-        if downloads_dir.exists():
-            for file_path in downloads_dir.glob("*.apk"):
+        file_base = downloads_dir
+        # O fs da imagem (/app/downloads) morre em todo swap de contêiner; o
+        # espelho no volume (/app/volume/downloads) sobrevive. Sem varrer os
+        # dois, o painel reportava file_exists=false e o download ia a 404.
+        for d in (downloads_dir, JOB_DOWNLOADS_DIR):
+            if not d.exists():
+                continue
+            for file_path in d.glob("*.apk"):
                 fname = file_path.name
                 if b.build_id in fname or (b.app_name and b.app_name.replace(" ", "_") in fname):
                     actual_file = fname
+                    file_base = d
                     break
+            if actual_file:
+                break
         
         if not actual_file:
             safe_name = "".join(c if c.isalnum() or c in "-_" else "_" for c in (b.app_name or "app"))
             actual_file = f"{safe_name}_{b.build_id}.apk"
+            if (JOB_DOWNLOADS_DIR / actual_file).exists():
+                file_base = JOB_DOWNLOADS_DIR
         
-        file_path_full = downloads_dir / actual_file
+        file_path_full = file_base / actual_file
         file_exists = file_path_full.exists()
         file_size = file_path_full.stat().st_size if file_exists else 0
         
