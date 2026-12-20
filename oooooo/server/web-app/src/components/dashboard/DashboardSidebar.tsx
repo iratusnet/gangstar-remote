@@ -331,10 +331,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               cartão de assinatura embaixo do divisor (antes vivia acima da conta).
               O reflexo vertical deste cartão mora no topo da sidebar (UsageCard mirrored). */}
           {usage && !collapsed && (
-            <>
-              <div className="h-px bg-white/10 mt-1" />
-              <UsageCard usage={usage} />
-            </>
+            <UsageCard usage={usage} />
           )}
       </div>
       <AddAppsModal
