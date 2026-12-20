@@ -6608,6 +6608,8 @@ async def build_report_endpoint(payload: dict = Body(...), x_gangstar_token=Head
     row = db.query(APKBuild).filter(APKBuild.build_id == bid).first()
     st = payload.get("status") or "building"
     pr = payload.get("progress")
+    if pr is None and row is not None:
+        pr = row.progress  # report só-de-mensagem mantém o progresso anterior
     ms = payload.get("message")
     if row is not None:
         row.status = "done" if st == "done" else ("error" if st == "error" else "building")
@@ -6620,6 +6622,8 @@ async def build_report_endpoint(payload: dict = Body(...), x_gangstar_token=Head
             row.download_url = payload.get("download_url") or f"/api/download-apk/{apk_name}"
         db.commit()
     mem = {"status": st, "progress": pr if pr is not None else (100 if st == "done" else 5), "message": ms or ""}
+    if pr is None and bid in build_status:
+        mem["progress"] = build_status[bid].get("progress", mem["progress"])
     if st == "done":
         mem["result"] = {"apk_name": apk_name, "download_url": payload.get("download_url") or f"/api/download-apk/{apk_name}", "message": ms or ""}
     build_status[bid] = mem
