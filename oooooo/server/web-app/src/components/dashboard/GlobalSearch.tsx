@@ -77,10 +77,10 @@ export default function GlobalSearch() {
 
   return (
     <div className="relative flex-1 max-w-md min-w-[180px]">
-      {/* Pill na escala do nav da ref: MESMA altura das linhas (~40px), raio 10, texto 14 —
-          o crop da ref tem a pill do tamanho de uma linha de nav, nao uma bolha 56px */}
-      <div className="flex items-center gap-2 w-full h-10 px-3 rounded-[10px] bg-[#303030] text-[#e1e1e1] focus-within:bg-[#3a3a3a] transition-colors">
-        <Search className="w-[18px] h-[18px] text-[#e1e1e1] flex-shrink-0" strokeWidth={1.5} />
+      {/* Pill na geometria do shell da ref (.as-search): 29-32px de altura, raio 13,
+          inset 14, fundo white/19 sobre #0a0a0a (= #303030), texto 13px weight 450 */}
+      <div className="flex items-center gap-2 w-full h-8 px-4 rounded-[13px] bg-[#303030] text-[#e1e1e1] focus-within:bg-[#3a3a3a] transition-colors">
+        <Search className="w-4 h-4 text-[#e1e1e1] flex-shrink-0" strokeWidth={1.5} />
         <input
           ref={inputRef}
           value={q}
@@ -91,9 +91,9 @@ export default function GlobalSearch() {
           onFocus={() => setOpen(true)}
           placeholder={t('nav.search')}
           aria-keyshortcuts="Control+K Meta+K"
-          className="flex-1 bg-transparent outline-none text-[14px] text-[#e1e1e1] placeholder-[#e1e1e1] min-w-0"
+          className="flex-1 bg-transparent outline-none text-[13px] font-[450] text-[#e1e1e1] placeholder-[#e1e1e1] min-w-0"
         />
-        <span className="text-[14px] text-[#e1e1e1] flex-shrink-0">Ctrl K</span>
+        <span className="text-[13px] font-[450] text-[#e1e1e1] flex-shrink-0">Ctrl K</span>
       </div>
       {open && (
         <>

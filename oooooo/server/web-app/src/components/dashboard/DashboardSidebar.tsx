@@ -108,14 +108,15 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }
 
   return (
-    <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#1a1a1a] flex flex-col justify-between z-30 overflow-y-auto hide-scrollbar`}>
-      {/* LogoRow — mesma estrutura da ref: logo à esquerda, controle de recolher quadrado à direita */}
-      <div className={`w-full flex items-center justify-between gap-2 mb-2 ${collapsed ? 'justify-center' : 'px-1'}`}>
+    <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0a0a0a] flex flex-col justify-between z-30 overflow-y-auto hide-scrollbar`}>
+      {/* LogoRow na geometria do shell: min-height 40, padding-inline 20/8; logo 21x24 a (20,17);
+          collapse = TopBarButton 28px, opacity .7 no resto como no ref */}
+      <div className={`w-full flex items-center justify-between gap-2 h-10 mb-2 ${collapsed ? 'justify-center' : 'px-2.5'}`}>
         {!collapsed && (
           <img
             src="/gangastar-logo.svg"
             alt="Gangstar"
-            className="w-7 h-7 flex-shrink-0 select-none"
+            className="w-[21px] h-6 flex-shrink-0 select-none"
             draggable={false}
           />
         )}
@@ -125,9 +126,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           title={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
           aria-label={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
           aria-keyshortcuts="Control+B Meta+B"
-          className="w-9 h-9 rounded-lg flex items-center justify-center text-[#8a8a8a] hover:bg-white/5 hover:text-white transition-colors cursor-pointer flex-shrink-0"
+          className="w-7 h-7 rounded-lg flex items-center justify-center text-[#e1e1e1] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors cursor-pointer flex-shrink-0"
         >
-          <PanelLeft className="w-5 h-5" />
+          <PanelLeft className="w-4 h-4" />
         </button>
       </div>
 
@@ -138,9 +139,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
         </div>
       )}
 
-      {/* Lista plana — anatomia do nav da ref: linha ícone+label com gap curto, ativo = fundo
-          preenchido charcoal + label medium; hover = superfície sutil; ícone herda a cor do texto */}
-      <div className="flex flex-col gap-1 w-full">
+      {/* Lista na geometria do shell: linhas de 30-32px CONTÍGUAS (gap 0), ícone 16px a 20px da
+          borda (10 do aside + 10 do row), gap ícone-label 10, label 13px weight 450 / medium no ativo */}
+      <div className="flex flex-col w-full">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = item.path === location.pathname;
@@ -150,37 +151,36 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               type="button"
               onClick={() => navigate(item.path)}
               aria-current={active ? 'page' : undefined}
-              className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''} ${
-                active ? 'bg-[#303030]' : 'hover:bg-white/5'
+              className={`w-full flex items-center gap-[10px] px-2.5 h-8 rounded-lg text-left transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''} ${
+                active ? 'bg-[#2e2e2e]' : 'hover:bg-white/5'
               }`}
             >
-              <Icon className="w-5 h-5 flex-shrink-0 text-[#e1e1e1]" strokeWidth={1.5} />
-              <span className={`truncate text-[13px] text-[#e1e1e1] ${active ? 'font-medium' : 'font-normal'} ${collapsed ? 'hidden' : ''}`}>
+              <Icon className={`w-4 h-4 flex-shrink-0 opacity-90 text-[#e1e1e1]`} strokeWidth={1.5} />
+              <span className={`truncate text-[13px] text-[#e1e1e1] ${active ? 'font-medium' : 'font-[450]'} ${collapsed ? 'hidden' : ''}`}>
                 {item.label}
               </span>
             </button>
           );
         })}
 
-        {/* Seção Apps — heading subdued + caret-right ESTÁTICO e Add sempre visível: no nav da
-            ref o heading não colapsa a seção (o caret é afa de entrar, não toggle) */}
+        {/* Heading da ref: 12px medium subdued, padding 12/4-8, hover fill; caret 5x8 estático */}
         {!collapsed && (
           <div className="w-full pt-3">
             <button
               type="button"
-              className="w-full flex items-center gap-2 px-3 py-1.5 text-[13px] font-normal text-[#8a8a8a] hover:text-[#e1e1e1] transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2 px-3 py-1 text-[12px] font-medium text-[#8a8a8a] rounded-md hover:bg-white/5 hover:text-[#e1e1e1] transition-colors cursor-pointer"
             >
               <span className="truncate">Apps</span>
-              <ChevronRight className="w-3 h-3 flex-shrink-0" strokeWidth={1.5} />
+              <ChevronRight className="w-2 h-2 flex-shrink-0" strokeWidth={1.5} />
             </button>
             <button
               type="button"
               onClick={() => navigate('/build-apk')}
               title="Adicionar app — gerar APK"
-              className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left text-[#8a8a8a] hover:bg-white/5 hover:text-[#e1e1e1] transition-colors cursor-pointer"
+              className="w-full flex items-center gap-[10px] px-2.5 h-8 rounded-md text-left text-[#8a8a8a] hover:bg-white/5 hover:text-[#e1e1e1] transition-colors cursor-pointer"
             >
-              <PlusCircle className="w-5 h-5 flex-shrink-0" strokeWidth={1.5} />
-              <span className="truncate text-[13px] font-normal">Add</span>
+              <PlusCircle className="w-4 h-4 flex-shrink-0" strokeWidth={1.5} />
+              <span className="truncate text-[13px] font-medium">Add</span>
             </button>
           </div>
         )}
@@ -198,15 +198,15 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               setAccountOpen((v) => !v);
             }}
             title={`Perfil do Usuário: ${username}`}
-            className={`flex-1 min-w-0 flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-left cursor-pointer transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
+            className={`flex-1 min-w-0 flex items-center gap-[10px] px-2.5 h-8 rounded-lg hover:bg-white/5 text-left cursor-pointer transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
           >
-            {/* Avatar da linha de conta: quadrado arredondado colorido (s-avatar da ref),
-                mesmo amarelo do header do popover — não o círculo cinza */}
-            <div className="w-8 h-8 rounded-md bg-[#ffc453] flex items-center justify-center flex-shrink-0 text-[11px] font-bold text-[#1a1a1a]">
+            {/* Avatar da linha de conta: quadrado arredondado colorido 20px (s-avatar small da ref),
+                mesmo amarelo do header do popover */}
+            <div className="w-5 h-5 rounded-md bg-[#ffc453] flex items-center justify-center flex-shrink-0 text-[10px] font-bold text-[#1a1a1a]">
               {username.slice(0, 2).toUpperCase()}
             </div>
             <div className={`min-w-0 ${collapsed ? 'hidden' : ''}`}>
-              <span className="block text-[13px] font-semibold text-[#e1e1e1] truncate">{username.charAt(0).toUpperCase() + username.slice(1)}</span>
+              <span className="block text-[13px] font-[450] text-[#e1e1e1] truncate">{username.charAt(0).toUpperCase() + username.slice(1)}</span>
             </div>
           </div>
           {accountOpen && (
