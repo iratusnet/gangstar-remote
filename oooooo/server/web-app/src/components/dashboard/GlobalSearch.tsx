@@ -79,7 +79,7 @@ export default function GlobalSearch() {
     <div className="relative flex-1 max-w-md min-w-[180px]">
       {/* Pill idêntica à ref em TUDO: altura 56px, raio 16, texto/atalho 16px na mesma luz, ícone 20px, padding 16 — a ref é chunky e o tamanho acompanha */}
       <div className="flex items-center gap-3 w-full h-14 px-4 rounded-2xl bg-[#303030] text-[#e1e1e1] focus-within:bg-[#3a3a3a] transition-colors">
-        <Search className="w-5 h-5 text-[#e1e1e1] flex-shrink-0" />
+        <Search className="w-5 h-5 text-[#e1e1e1] flex-shrink-0" strokeWidth={1.5} />
         <input
           ref={inputRef}
           value={q}

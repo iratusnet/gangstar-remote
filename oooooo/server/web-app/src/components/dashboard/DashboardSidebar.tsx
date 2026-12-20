@@ -2,14 +2,13 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   PanelLeft,
-  LayoutGrid,
+  Home,
   Monitor,
   Smartphone,
   Palette,
   Package,
   LogOut,
   Zap,
-  User,
   ScrollText,
   PlusCircle,
   Code,
@@ -66,32 +65,31 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
     setAccountPos({ left: r.right + 8, top });
   }, [accountOpen]);
 
-  const navItems: { id: string; icon: any; label: string; path: string | null; disabled: boolean; hint?: string }[] = [
-    { id: 'overview', icon: LayoutGrid, label: t('sidebar.overview'), path: '/overview', disabled: false },
-    { id: 'devices', icon: Smartphone, label: t('sidebar.devices'), path: '/dashboard', disabled: false },
-    { id: 'windows', icon: Monitor, label: t('sidebar.windows'), path: '/win-builder', disabled: false },
+  // Minhas sessões dentro da anatomia do nav da ref: uma linha = ícone 20px (stroke 1.5,
+  // cor herdada do texto como nos s-internal-icon da ref) + label 13px regular / medium no ativo.
+  const navItems: { id: string; icon: any; label: string; path: string }[] = [
+    { id: 'overview', icon: Home, label: t('sidebar.overview'), path: '/overview' },
+    { id: 'devices', icon: Smartphone, label: t('sidebar.devices'), path: '/dashboard' },
+    { id: 'windows', icon: Monitor, label: t('sidebar.windows'), path: '/win-builder' },
+    { id: 'apk-studio', icon: Palette, label: t('sidebar.apk_studio'), path: '/apk-studio' },
+    { id: 'apk-builder', icon: Package, label: t('sidebar.apk_builder'), path: '/build-apk' },
+    { id: 'bypass', icon: Zap, label: t('sidebar.bypass'), path: '/apk-bypass' },
   ];
 
   if (isMobile) {
     return (
       <nav className="fixed bottom-0 left-0 right-0 bg-[#070d1e]/95 backdrop-blur-xl border-t border-cyan-500/30 safe-bottom z-50">
         <div className="grid grid-cols-5 h-2.5">
-          {navItems.map((item) => {
+          {navItems.slice(0, 3).map((item) => {
             const Icon = item.icon;
             const active = item.path === location.pathname;
             return (
               <button
                 key={item.id}
                 type="button"
-                disabled={item.disabled}
-                title={item.hint}
-                onClick={() => item.path && !item.disabled && navigate(item.path)}
+                onClick={() => navigate(item.path)}
                 className={`flex items-center justify-center font-bold transition-all ${
-                  item.disabled
-                    ? 'text-slate-600 cursor-not-allowed'
-                    : active
-                      ? 'text-cyan-300 font-black scale-105'
-                      : 'text-cyan-400/80 hover:text-cyan-200'
+                  active ? 'text-cyan-300 font-black scale-105' : 'text-cyan-400/80 hover:text-cyan-200'
                 }`}
               >
                 <Icon className={`w-2.5 h-2.5 ${active ? 'text-cyan-300' : 'text-cyan-400/70'}`} />
@@ -127,6 +125,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           onClick={() => setCollapsed((v) => !v)}
           title={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
           aria-label={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
+          aria-keyshortcuts="Control+B Meta+B"
           className="w-9 h-9 rounded-lg flex items-center justify-center text-[#8a8a8a] hover:bg-white/5 hover:text-white transition-colors cursor-pointer flex-shrink-0"
         >
           <PanelLeft className="w-5 h-5" />
@@ -140,7 +139,8 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
         </div>
       )}
 
-      {/* Lista plana — mesmo padrão do nav do admin: linha ícone + label, ativo = fundo preenchido */}
+      {/* Lista plana — anatomia do nav da ref: linha ícone+label com gap curto, ativo = fundo
+          preenchido charcoal + label medium; hover = superfície sutil; ícone herda a cor do texto */}
       <div className="flex flex-col gap-1 w-full">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -149,73 +149,40 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             <button
               key={item.id}
               type="button"
-              disabled={item.disabled}
-              title={item.disabled ? item.hint : item.label}
-              onClick={() => item.path && !item.disabled && navigate(item.path)}
-              className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''} ${
-                item.disabled
-                  ? 'text-[#666] cursor-not-allowed'
-                  : active
-                    ? 'bg-[#2e2e2e] text-white'
-                    : 'text-[#e1e1e1] hover:bg-white/5'
+              onClick={() => navigate(item.path)}
+              aria-current={active ? 'page' : undefined}
+              className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''} ${
+                active ? 'bg-[#303030]' : 'hover:bg-white/5'
               }`}
             >
-              <Icon className={`w-5 h-5 flex-shrink-0 ${active ? 'text-white' : item.disabled ? 'text-[#666]' : 'text-[#8a8a8a]'}`} />
-              <span className={`truncate text-[13px] font-medium ${active ? 'font-semibold' : ''} ${collapsed ? 'hidden' : ''}`}>{item.label}</span>
+              <Icon className="w-5 h-5 flex-shrink-0 text-[#e1e1e1]" strokeWidth={1.5} />
+              <span className={`truncate text-[13px] text-[#e1e1e1] ${active ? 'font-medium' : 'font-normal'} ${collapsed ? 'hidden' : ''}`}>
+                {item.label}
+              </span>
             </button>
           );
         })}
 
-        <button
-          type="button"
-          onClick={() => navigate('/apk-studio')}
-          title={t('sidebar.apk_studio')}
-          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[#e1e1e1] hover:bg-white/5 transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''}`}
-        >
-          <Palette className="w-5 h-5 text-[#8a8a8a] flex-shrink-0" />
-          <span className={`truncate text-[13px] font-medium ${collapsed ? 'hidden' : ''}`}>{t('sidebar.apk_studio')}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => navigate('/build-apk')}
-          title={t('sidebar.apk_builder')}
-          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[#e1e1e1] hover:bg-white/5 transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''}`}
-        >
-          <Package className="w-5 h-5 text-[#8a8a8a] flex-shrink-0" />
-          <span className={`truncate text-[13px] font-medium ${collapsed ? 'hidden' : ''}`}>{t('sidebar.apk_builder')}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => navigate('/apk-bypass')}
-          title={t('sidebar.bypass')}
-          className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[#e1e1e1] hover:bg-white/5 transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''}`}
-        >
-          <Zap className="w-5 h-5 text-[#8a8a8a] flex-shrink-0" />
-          <span className={`truncate text-[13px] font-medium ${collapsed ? 'hidden' : ''}`}>{t('sidebar.bypass')}</span>
-        </button>
-
-        {/* Seção Apps — heading com caret + linha Add, padrão do nav admin */}
+        {/* Seção Apps — heading subdued + caret-right, padrão do nav admin da ref */}
         {!collapsed && (
           <div className="w-full pt-3">
             <button
               type="button"
               onClick={() => setAppsOpen((v) => !v)}
-              className="w-full flex items-center gap-2 px-3 py-1.5 text-[13px] font-medium text-[#8a8a8a] hover:text-[#e1e1e1] transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2 px-3 py-1.5 text-[13px] font-normal text-[#8a8a8a] hover:text-[#e1e1e1] transition-colors cursor-pointer"
             >
               <span className="truncate">Apps</span>
-              <ChevronRight className={`w-3 h-3 flex-shrink-0 transition-transform ${appsOpen ? 'rotate-90' : ''}`} />
+              <ChevronRight className={`w-3 h-3 flex-shrink-0 transition-transform ${appsOpen ? 'rotate-90' : ''}`} strokeWidth={1.5} />
             </button>
             {appsOpen && (
               <button
                 type="button"
                 onClick={() => navigate('/build-apk')}
                 title="Adicionar app — gerar APK"
-                className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[#e1e1e1] hover:bg-white/5 transition-colors cursor-pointer"
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left text-[#8a8a8a] hover:bg-white/5 hover:text-[#e1e1e1] transition-colors cursor-pointer"
               >
-                <PlusCircle className="w-5 h-5 text-[#8a8a8a] flex-shrink-0" />
-                <span className="truncate text-[13px] font-medium">Add</span>
+                <PlusCircle className="w-5 h-5 flex-shrink-0" strokeWidth={1.5} />
+                <span className="truncate text-[13px] font-normal">Add</span>
               </button>
             )}
           </div>
@@ -260,8 +227,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             title={`Perfil do Usuário: ${username}`}
             className={`flex-1 min-w-0 flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-left cursor-pointer transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
           >
-            <div className="w-8 h-8 rounded-lg bg-[#2e2e2e] flex items-center justify-center flex-shrink-0">
-              <User className="w-4 h-4 text-[#e1e1e1]" />
+            {/* Linha de conta da ref: avatar de iniciais em círculo + nome */}
+            <div className="w-8 h-8 rounded-full bg-[#303030] flex items-center justify-center flex-shrink-0 text-[11px] font-bold text-[#e1e1e1]">
+              {username.slice(0, 2).toUpperCase()}
             </div>
             <div className={`min-w-0 ${collapsed ? 'hidden' : ''}`}>
               <span className="block text-[13px] font-semibold text-[#e1e1e1] truncate">{username.charAt(0).toUpperCase() + username.slice(1)}</span>
