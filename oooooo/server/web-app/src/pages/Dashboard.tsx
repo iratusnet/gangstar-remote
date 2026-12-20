@@ -1028,9 +1028,9 @@ export default function Dashboard({ onLogout }: DashboardProps) {
           <svg aria-hidden className="absolute left-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
             <path d="M0 0 V18 H18 A18 18 0 0 1 0 0 Z" fill="#0a0a0a" />
           </svg>
-          {/* espelho exato: mesma cova do chão com flip, ancorada no bottom-full do reflexo (join direito) */}
-          <svg aria-hidden className="absolute right-0 bottom-full w-[18px] h-[18px] -scale-x-100 pointer-events-none" viewBox="0 0 18 18">
-            <path d="M0 0 V18 H18 A18 18 0 0 1 0 0 Z" fill="#0a0a0a" />
+          {/* espelho exato: path espelhado à mão da cova do chão (sem flip), ancorado no bottom-full do reflexo */}
+          <svg aria-hidden className="absolute right-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
+            <path d="M18 0 V18 H0 A18 18 0 0 0 18 0 Z" fill="#0a0a0a" />
           </svg>
         </div>
 

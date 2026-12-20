@@ -36,9 +36,9 @@ export default function PanelTopBar(p: PanelTopBarProps) {
       <svg aria-hidden className="absolute left-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
         <path d="M0 0 H18 A18 18 0 0 0 0 18 Z" fill="#0a0a0a" />
       </svg>
-      {/* espelho exato: mesma cova da esquerda com flip, ancorada no bottom-full da navbar (join direito) */}
-      <svg aria-hidden className="absolute right-0 top-full w-[18px] h-[18px] -scale-x-100 pointer-events-none" viewBox="0 0 18 18">
-        <path d="M0 0 H18 A18 18 0 0 0 0 18 Z" fill="#0a0a0a" />
+      {/* espelho exato: path espelhado à mão da cova esquerda (sem flip - scale-x-100 que comia o svg), ancorado no top-full da navbar */}
+      <svg aria-hidden className="absolute right-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
+        <path d="M18 0 H0 A18 18 0 0 1 18 18 Z" fill="#0a0a0a" />
       </svg>
       <div className="flex items-center justify-end gap-4">
         <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
