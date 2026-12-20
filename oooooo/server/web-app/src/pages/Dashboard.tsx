@@ -1028,14 +1028,16 @@ export default function Dashboard({ onLogout }: DashboardProps) {
           <svg aria-hidden className="absolute left-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
             <path d="M0 0 V18 H18 A18 18 0 0 1 0 0 Z" fill="#0a0a0a" />
           </svg>
-          {/* espelho da canoreira esquerda: mesmo fillet no canto superior-direito do reflexo */}
-          <svg aria-hidden className="absolute right-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
-            <path d="M18 0 V18 H0 A18 18 0 0 0 18 0 Z" fill="#0a0a0a" />
-          </svg>
         </div>
 
-        {/* PAREDE DIREITA: espelho vertical identico ao do chao; z-20 pra ficar DEBAIXO das covas (z-30 header/reflexo) e nao corta o abraço delas */}
+        {/* PAREDE DIREITA: barra + as duas canoreiras FILHAS (topo e base) = uma árvore só, união perfeita com a barra */}
         <div className="hidden md:block absolute right-0 top-0 bottom-0 w-1 z-20 bg-[#0a0a0a]">
+          <svg aria-hidden className="absolute top-0 right-0 w-[18px] h-[18px] -scale-x-100 pointer-events-none" viewBox="0 0 18 18">
+            <path d="M0 0 H18 A18 18 0 0 0 0 18 Z" fill="#0a0a0a" />
+          </svg>
+          <svg aria-hidden className="absolute bottom-0 right-0 w-[18px] h-[18px] -scale-x-100 pointer-events-none" viewBox="0 0 18 18">
+            <path d="M0 0 V18 H18 A18 18 0 0 1 0 0 Z" fill="#0a0a0a" />
+          </svg>
         </div>
       </div>
 
