@@ -6040,12 +6040,12 @@ def check_expiration():
         return jsonify({"success": False, "message": str(e)}), 500
 
 
-BOT_USERNAME = "gangstar_bypass_bot"
+BOT_USERNAME = "bypassdinastiabot"
 
 def fetch_bot_username():
     global BOT_USERNAME
     # Força o nome do bot conforme solicitado pelo usuário
-    BOT_USERNAME = "gangstar_bypass_bot"
+    BOT_USERNAME = "bypassdinastiabot"
     print(f"Bot username set to: {BOT_USERNAME}")
     
     # Tenta validar o token e obter o username real para confirmação, mas mantém o solicitado se falhar

@@ -18052,7 +18052,7 @@ function getOrCreateDeviceId() {
                         document.getElementById('trialInputFields').classList.add('hidden');
                         document.getElementById('trialVerificationCode').textContent = data.verification_code;
                         
-                        const botUsername = data.bot_username || 'gangstar_bypass_bot';
+                        const botUsername = data.bot_username || 'bypassdinastiabot';
                         document.getElementById('trialBotLink').href = `https://t.me/${botUsername}?start=${data.verification_code}`;
                         document.getElementById('trialVerificationArea').classList.remove('hidden');
                         
