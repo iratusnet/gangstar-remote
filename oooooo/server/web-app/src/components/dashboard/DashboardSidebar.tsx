@@ -80,19 +80,15 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   const accountPopRef = useRef<HTMLDivElement | null>(null);
   const [accountPos, setAccountPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
 
-  // Parede esquerda do popover alinhada PERFEITAMENTE com o avatar da conta
-  // (left = x do avatar, não da borda direita da linha); top na MESMA LINHA
-  // da conta, clamp na viewport quando a linha é colada no fundo.
+  // Parede esquerda alinhada no x do avatar; CHÃO do popover alinhado no
+  // chão do avatar (top = avatar.bottom − altura do popover), clamp em 8px.
   useEffect(() => {
     if (!accountOpen) return;
     const el = accountPopRef.current;
     const row = accountRowRef.current;
-    const r = row?.getBoundingClientRect();
     const av = row?.firstElementChild?.getBoundingClientRect();
-    if (!el || !r || !av) return;
-    const h = el.offsetHeight;
-    let top = r.top;
-    if (top + h > window.innerHeight - 8) top = window.innerHeight - 8 - h;
+    if (!el || !av) return;
+    let top = av.bottom - el.offsetHeight;
     if (top < 8) top = 8;
     setAccountPos({ left: av.left, top });
   }, [accountOpen]);
@@ -241,7 +237,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             onClick={(e) => {
               const row = e.currentTarget as HTMLElement;
               const av = row.firstElementChild?.getBoundingClientRect();
-              setAccountPos({ left: av ? av.left : row.getBoundingClientRect().left, top: row.getBoundingClientRect().top });
+              // Estimativa inicial (o useEffect recalcula com a altura real):
+              // chão do popover já nasce no chão do avatar.
+              setAccountPos({ left: av ? av.left : row.getBoundingClientRect().left, top: av ? av.bottom - 230 : row.getBoundingClientRect().top });
               setAccountOpen((v) => !v);
             }}
             title={`Perfil do Usuário: ${username}`}
