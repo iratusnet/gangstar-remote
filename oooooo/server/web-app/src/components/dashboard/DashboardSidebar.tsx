@@ -23,62 +23,38 @@ interface DashboardSidebarProps {
   onLogout: () => void;
   isMobile?: boolean;
   usage?: { total: number; online: number; offline: number; apps: number };
-  showTopUsageCard?: boolean;
 }
 
 type UsageData = NonNullable<DashboardSidebarProps['usage']>;
 
 // Cartão de uso do pé da sidebar: caixa #262626 r12 p-3, linhas 11px subdued,
 // valores em #e1e1e1, barra de progresso 6px sobre trilho #3f3f3f.
-// `mirrored` = reflexo vertical IDÊNTICO: mesma caixa/cores/tipografia/números,
-// ordem invertida — Offline/APKs em cima, progresso (mt-2.5) no meio e o label
-// de Aparelhos (mt-1.5) por último. Mesma altura total (79px de conteúdo).
-function UsageCard({ usage, mirrored = false }: { usage: UsageData; mirrored?: boolean }) {
+// Ordem fixa (a versão espelhada do topo saiu de todas as páginas): label de
+// Aparelhos → progresso (mt-1.5) → stats (mt-2.5).
+function UsageCard({ usage }: { usage: UsageData }) {
   const pct = usage.total ? Math.round((usage.online / usage.total) * 100) : 0;
-  const label = (
-    <div className={`flex items-center justify-between text-[11px] font-medium text-[#8a8a8a] ${mirrored ? 'mt-1.5' : ''}`}>
-      <span>Aparelhos Online/Total</span>
-      <span className="text-[#e1e1e1]">{usage.online}/{usage.total}</span>
-    </div>
-  );
-  const progress = (
-    <div className={`${mirrored ? 'mt-2.5' : 'mt-1.5'} h-1.5 rounded-full bg-[#3f3f3f] overflow-hidden`}>
-      <div className="h-full rounded-full bg-[#e1e1e1] transition-all duration-500" style={{ width: `${pct}%` }} />
-    </div>
-  );
-  const stats = (
-    <div className={`${mirrored ? '' : 'mt-2.5'} space-y-1.5 text-[11px]`}>
-      {(mirrored
-        ? ([['Offline', usage.offline], ['APKs guardados', usage.apps]] as const)
-        : ([['APKs guardados', usage.apps], ['Offline', usage.offline]] as const)
-      ).map(([name, value]) => (
-        <div key={name} className="flex items-center justify-between text-[#8a8a8a]">
-          <span>{name}</span>
-          <span className="text-[#e1e1e1]">{value}</span>
-        </div>
-      ))}
-    </div>
-  );
   return (
     <div className="rounded-xl bg-[#262626] p-3">
-      {mirrored ? (
-        <>
-          {stats}
-          {progress}
-          {label}
-        </>
-      ) : (
-        <>
-          {label}
-          {progress}
-          {stats}
-        </>
-      )}
+      <div className="flex items-center justify-between text-[11px] font-medium text-[#8a8a8a]">
+        <span>Aparelhos Online/Total</span>
+        <span className="text-[#e1e1e1]">{usage.online}/{usage.total}</span>
+      </div>
+      <div className="mt-1.5 h-1.5 rounded-full bg-[#3f3f3f] overflow-hidden">
+        <div className="h-full rounded-full bg-[#e1e1e1] transition-all duration-500" style={{ width: `${pct}%` }} />
+      </div>
+      <div className="mt-2.5 space-y-1.5 text-[11px]">
+        {([['APKs guardados', usage.apps], ['Offline', usage.offline]] as const).map(([name, value]) => (
+          <div key={name} className="flex items-center justify-between text-[#8a8a8a]">
+            <span>{name}</span>
+            <span className="text-[#e1e1e1]">{value}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
-export default function DashboardSidebar({ onLogout, isMobile, usage, showTopUsageCard = true }: DashboardSidebarProps) {
+export default function DashboardSidebar({ onLogout, isMobile, usage }: DashboardSidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
@@ -185,18 +161,6 @@ export default function DashboardSidebar({ onLogout, isMobile, usage, showTopUsa
           <IconLayoutSidebarLeft className="w-4 h-4" />
         </button>
       </div>
-
-      {/* Reflexo do cartão de uso do pé: entra entre o header e o Buscar, mesma
-          caixa/cores/tipografia/números do `usage`, ordem vertical invertida.
-          Hairline embaixo (mb-1 + mb-2 do wrapper = 12px) espelha a de cima do
-          cartão do pé (mt-1 + gap-2 = 12px). Visão Geral pede showTopUsageCard=false
-          e fica só com o do pé. */}
-      {usage && !collapsed && showTopUsageCard && (
-        <div className="flex flex-col gap-2 mb-2">
-          <UsageCard usage={usage} mirrored />
-          <div className="h-px bg-white/10 mb-1" />
-        </div>
-      )}
 
       {/* Buscar — veio da navbar de cima para a navbar lateral */}
       {!collapsed && (
