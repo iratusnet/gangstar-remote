@@ -1,21 +1,36 @@
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
-import LoginPage from './pages/LoginPage';
-import Dashboard from './pages/Dashboard';
-import DeviceControl from './pages/DeviceControl';
-import APKBuilder from './pages/APKBuilder';
-import APKBuilderSelect from './pages/APKBuilderSelect';
-import APKBuilderVisual from './pages/APKBuilderVisual';
-import APKStudio from './pages/APKStudio';
-import APKBypassIframePage from './pages/APKBypassIframePage';
-import TelegramConfig from './pages/TelegramConfig';
-import AdminLogin from './pages/AdminLogin';
-import AdminPanel from './pages/AdminPanel';
-import WinBuilder from './pages/WinBuilder';
-import WinDeviceControl from './pages/WinDeviceControl';
-import LiveOverview from './pages/LiveOverview';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import ErrorBoundary from './components/ErrorBoundary';
 import { authAPI } from './services/api';
+
+// ---- Code splitting por rota ----
+// Cada página vira chunk próprio (o mesmo padrão que o RobotAssistant já usa
+// dentro de Dashboard/DeviceControl). O chrome — auth, router, loading — fica
+// no bundle principal; cada rota só baixa o que precisa.
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const DeviceControl = lazy(() => import('./pages/DeviceControl'));
+const APKBuilder = lazy(() => import('./pages/APKBuilder'));
+const APKBuilderSelect = lazy(() => import('./pages/APKBuilderSelect'));
+const APKBuilderVisual = lazy(() => import('./pages/APKBuilderVisual'));
+const APKStudio = lazy(() => import('./pages/APKStudio'));
+const APKBypassIframePage = lazy(() => import('./pages/APKBypassIframePage'));
+const TelegramConfig = lazy(() => import('./pages/TelegramConfig'));
+const AdminLogin = lazy(() => import('./pages/AdminLogin'));
+const AdminPanel = lazy(() => import('./pages/AdminPanel'));
+const WinBuilder = lazy(() => import('./pages/WinBuilder'));
+const WinDeviceControl = lazy(() => import('./pages/WinDeviceControl'));
+const LiveOverview = lazy(() => import('./pages/LiveOverview'));
+
+// Spinner do loading global — o MESMO JSX do estado de loading vira o fallback
+// das rotas lazy: zero mudança visual no que já roda.
+function PageLoader() {
+  return (
+    <div className="min-h-screen bg-[#0b1329] flex items-center justify-center">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+    </div>
+  );
+}
 
 interface UserInfo {
   id: number;
@@ -162,6 +177,16 @@ function App() {
     checkAuth();
   }, []);
 
+  // Pre-warm: assim que o auth resolve, o redirect já sabe o destino — aquecer
+  // o chunk provável em idle deixa a primeira navegação sem suspense visível
+  // (mesmo padrão do pre-warm do RobotAssistant).
+  useEffect(() => {
+    if (loading) return;
+    const warm = () => { void import(isAuthenticated ? './pages/Dashboard' : './pages/LoginPage'); };
+    if (window.requestIdleCallback) window.requestIdleCallback(warm);
+    else window.setTimeout(warm, 300);
+  }, [loading, isAuthenticated]);
+
   // Refresh token para usuário normal
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -244,15 +269,15 @@ function App() {
   }, [isAdminAuthenticated]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#0b1329] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   return (
     <Router>
+      {/* ErrorBoundary no nível do tree: chunk que falha ao baixar (rede ruim)
+          cai num card com botão de recarregar, não em tela branca */}
+      <ErrorBoundary fallbackTitle="Erro ao carregar o painel">
+      <Suspense fallback={<PageLoader />}>
       <Routes>
         {/* ==================== ROTAS DE USUÁRIO NORMAL ==================== */}
         <Route 
@@ -387,6 +412,8 @@ function App() {
           element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} />} 
         />
       </Routes>
+      </Suspense>
+      </ErrorBoundary>
     </Router>
   );
 }

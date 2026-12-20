@@ -22,3 +22,8 @@ oooooo/novo_app*.apk
 # ---- OS / editor ----
 Thumbs.db
 desktop.ini
+
+# ---- artefatos do tsc/vite (o build emite tsbuildinfo e vite.config.js ao lado do config) ----
+oooooo/server/web-app/*.tsbuildinfo
+oooooo/server/web-app/vite.config.js
+oooooo/server/web-app/vite.config.d.ts
