@@ -404,9 +404,9 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
 
       {/* ÁREA PRINCIPAL DA PÁGINA */}
       <div className={`flex-1 flex flex-col h-full min-w-0 overflow-hidden bg-transparent relative z-10`}>
-        {/* Header Superior: navbar de cima intacta (casca sticky + gussets do join) —
-            só os elementos (pills/botões) saíram dela pra baixo do MONITORAMENTO */}
-        <PanelTopBarShell />
+        {/* Header Superior: navbar de cima como tira fina (h-1, espelho da do
+            chão) — só os elementos (pills/botões) moram abaixo do MONITORAMENTO */}
+        <PanelTopBarShell thin />
 
         {/* Grid dos Cards dos Aparelhos em Tempo Real */}
         <main className="flex-1 p-6 bg-transparent overflow-auto">

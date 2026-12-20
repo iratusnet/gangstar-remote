@@ -709,10 +709,11 @@ export default function Dashboard({ onLogout }: DashboardProps) {
       />
 
       <div className={`flex-1 flex flex-col h-full min-w-0 relative z-10 overflow-hidden`}>
-        {/* Navbar de cima de volta (casca vazia: os elementos moram no fluxo do
-            conteúdo, acima dos Alertas Financeiros). Mesma coluna flex-1 da tira
-            fina do chão (h-1 no rodapé) — largura idêntica por construção. */}
-        <PanelTopBarShell />
+        {/* Navbar de cima como tira fina (h-1, 4px): espelho da tira do chão
+            do rodapé — mesma coluna flex-1, mesma largura (x=220 até a borda),
+            gussets de 18px pendendo pra baixo. Os elementos moram no fluxo do
+            conteúdo, acima dos Alertas Financeiros. */}
+        <PanelTopBarShell thin />
         <div className="flex-1 flex overflow-hidden">
           <main className="flex-1 p-4 sm:p-6 overflow-auto">
           {/* 🚀 PAINEL PREMIUM DE ESTATÍSTICAS (PING SERVIDOR, APARELHOS E APPS GUARDADOS) */}

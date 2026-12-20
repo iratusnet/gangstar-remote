@@ -128,7 +128,22 @@ export function PanelControls(p: PanelTopBarProps) {
 // cantos). Children = os controles (PanelControls) quando a página quer eles
 // dentro da faixa; a página pode renderizar a casca vazia e pôr os controles
 // no fluxo do conteúdo (LiveOverview: abaixo do MONITORAMENTO...).
-export function PanelTopBarShell({ children }: { children?: ReactNode }) {
+// `thin` = tira fina de h-1 (4px) espelhando a do chão do rodapé: mesma
+// largura (coluna flex-1 inteira), mesmos gussets de 18px ancorados no
+// top-full (pendem pra baixo, como os do rodapé pendem pra cima via bottom-full).
+export function PanelTopBarShell({ children, thin = false }: { children?: ReactNode; thin?: boolean }) {
+  if (thin) {
+    return (
+      <div className="hidden md:block sticky top-0 z-30 h-1 flex-shrink-0 relative bg-[#0a0a0a]">
+        <svg aria-hidden className="absolute left-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
+          <path d="M0 0 H18 A18 18 0 0 0 0 18 Z" fill="#0a0a0a" />
+        </svg>
+        <svg aria-hidden className="absolute right-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
+          <path d="M18 0 H0 A18 18 0 0 1 18 18 Z" fill="#0a0a0a" />
+        </svg>
+      </div>
+    );
+  }
   return (
     <header className="sticky top-0 z-30 bg-[#0a0a0a] px-4 sm:px-6 py-3.5 flex-shrink-0 relative min-h-[62px]">
       {/* min-h-[62px] = 28px de padding + 34px que os controles seguravam: a casca
