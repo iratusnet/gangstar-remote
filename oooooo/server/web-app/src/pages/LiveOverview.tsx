@@ -477,22 +477,14 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
           <svg aria-hidden className="absolute left-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
             <path d="M0 0 V18 H18 A18 18 0 0 1 0 0 Z" fill="#0a0a0a" />
           </svg>
-          {/* espelho da canoreira esquerda: mesmo fillet no canto superior-direito do reflexo */}
-          <svg aria-hidden className="absolute right-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
-            <path d="M18 0 V18 H0 A18 18 0 0 0 18 0 Z" fill="#0a0a0a" />
+          {/* espelho EXATO da canoreira esquerda do chao: mesmo path, flip horizontal, ancorado na direita do reflexo */}
+          <svg aria-hidden className="absolute right-0 bottom-full w-[18px] h-[18px] -scale-x-100 pointer-events-none" viewBox="0 0 18 18">
+            <path d="M0 0 V18 H18 A18 18 0 0 1 0 0 Z" fill="#0a0a0a" />
           </svg>
         </div>
 
-        {/* canoreira espelhada no canto superior-direito: ancorada na coluna (padrao que renderiza), join com a navbar */}
-        <svg aria-hidden className="absolute right-0 top-0 z-30 w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
-          <path d="M0 0 H18 V18 A18 18 0 0 0 0 0 Z" fill="#0a0a0a" />
-        </svg>
-
-        {/* PAREDE DIREITA: espelho vertical idêntico ao do chão, com fillet no join com a navbar */}
+        {/* PAREDE DIREITA: espelho vertical identico ao do chao */}
         <div className="hidden md:block absolute right-0 top-0 bottom-0 w-1 z-30 bg-[#0a0a0a]">
-          <svg aria-hidden className="absolute top-0 right-0 w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
-            <path d="M0 0 H18 V18 A18 18 0 0 0 0 0 Z" fill="#0a0a0a" />
-          </svg>
         </div>
       </div>
 

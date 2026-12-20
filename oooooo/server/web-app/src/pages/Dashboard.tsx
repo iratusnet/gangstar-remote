@@ -1034,16 +1034,8 @@ export default function Dashboard({ onLogout }: DashboardProps) {
           </svg>
         </div>
 
-        {/* canoreira espelhada no canto superior-direito: ancorada na coluna (padrao que renderiza), join com a navbar */}
-        <svg aria-hidden className="absolute right-0 top-0 z-30 w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
-          <path d="M0 0 H18 V18 A18 18 0 0 0 0 0 Z" fill="#0a0a0a" />
-        </svg>
-
-        {/* PAREDE DIREITA: espelho vertical identico ao do chao, com fillet no join com a navbar */}
+        {/* PAREDE DIREITA: espelho vertical identico ao do chao (canoreiras moram na navbar e no reflexo) */}
         <div className="hidden md:block absolute right-0 top-0 bottom-0 w-1 z-30 bg-[#0a0a0a]">
-          <svg aria-hidden className="absolute top-0 right-0 w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
-            <path d="M0 0 H18 V18 A18 18 0 0 0 0 0 Z" fill="#0a0a0a" />
-          </svg>
         </div>
       </div>
 
