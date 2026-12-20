@@ -191,6 +191,45 @@ if VOL_READY:
     _seed_volume()
 
 
+def _sync_role_floor():
+    """Floor de roles no boot: o data.json do repo é a semente de roles. Se o
+    repo tem role mais forte pra um usuário que o volume (owner > admin >
+    operator), o volume sobe; nunca desce. Preserva tudo que o volume tem
+    (builds, VIP, config) — só o campo role. Roda todo boot: 29 usuários,
+    ~1ms, e auto-cura promoção que o seed one-shot (.seeded) já teria perdido.
+    Local (sem volume) não roda — data.json local é soberano."""
+    rank = {"operator": 1, "admin": 2, "owner": 3}
+    vol_file = os.path.join(VOLUME_DIR, "apk_dropper", "data.json")
+    repo_file = os.path.join(BASE_DIR, "apk_dropper", "data.json")
+    if not os.path.exists(vol_file) or not os.path.exists(repo_file):
+        return
+    try:
+        with open(repo_file, "r", encoding="utf-8") as f:
+            repo_users = json.load(f).get("users", {})
+        with open(vol_file, "r", encoding="utf-8") as f:
+            vol = json.load(f)
+        changed = []
+        for uname, u in vol.get("users", {}).items():
+            ru = repo_users.get(uname)
+            if not ru or not isinstance(u, dict):
+                continue
+            if rank.get(ru.get("role", ""), 0) > rank.get(u.get("role", ""), 0):
+                u["role"] = ru["role"]
+                changed.append(uname)
+        if changed:
+            tmp = vol_file + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(vol, f, ensure_ascii=False)
+            os.replace(tmp, vol_file)
+            print(f"[volume] role floor: {', '.join(changed)} promovido(s) pelo repo")
+    except Exception as e:
+        print(f"[volume] role floor falhou: {e}")
+
+
+if VOL_READY:
+    _sync_role_floor()
+
+
 def get_safe_path(dirname):
     """Tenta criar o diretório localmente, se falhar usa a pasta temporária do
     sistema. Com volume montado (/app/volume no deploy), os dados vivem lá e
