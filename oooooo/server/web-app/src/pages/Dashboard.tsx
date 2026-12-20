@@ -4,7 +4,7 @@ import { devicesAPI, apkStudioAPI, authAPI, getApiBaseUrl } from '../services/ap
 import type { Device } from '../types';
 import { RefreshCw, Package, Volume2, VolumeX, Activity, Trash2, Smartphone, Sparkles, Download, X, User, Wifi, Copy } from 'lucide-react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
-import PanelTopBar from '../components/dashboard/PanelTopBar';
+import { PanelControls } from '../components/dashboard/PanelTopBar';
 import DeviceTable from '../components/dashboard/DeviceTable';
 import ContextMenu from '../components/dashboard/ContextMenu';
 import QuickVNCModal from '../components/dashboard/QuickVNCModal';
@@ -709,33 +709,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
       />
 
       <div className={`flex-1 flex flex-col h-full min-w-0 relative z-10 overflow-hidden`}>
-        <PanelTopBar
-          total={clientes.length}
-          online={onlineCount}
-          offline={offlineCount}
-          onRefresh={() => loadDevices(false)}
-          refreshing={refreshing}
-          hideIps={hideIps}
-          onToggleIps={() => {
-            const next = !hideIps;
-            setHideIps(next);
-            localStorage.setItem('hide_ips', String(next));
-          }}
-          showMyApps
-          onMyApps={() => {
-            setShowMyAppsModal(true);
-            loadBuilds();
-          }}
-          showProfile
-          onProfile={() => {
-            loadUserProfile();
-            setShowProfileModal(true);
-          }}
-          showRadar
-          radarOpen={isSidebarOpen}
-          onToggleRadar={() => setIsSidebarOpen(!isSidebarOpen)}
-        />
-
         <div className="flex-1 flex overflow-hidden">
           <main className="flex-1 p-4 sm:p-6 overflow-auto">
           {/* 🚀 PAINEL PREMIUM DE ESTATÍSTICAS (PING SERVIDOR, APARELHOS E APPS GUARDADOS) */}
@@ -818,6 +791,37 @@ export default function Dashboard({ onLogout }: DashboardProps) {
             </div>
           </div>
           
+          {/* Controles que saíram da navbar de cima: no fluxo do conteúdo, acima da
+              barra de Alertas Financeiros (o cluster inteiro, mesmas props de antes) */}
+          <div className="mb-3">
+            <PanelControls
+              total={clientes.length}
+              online={onlineCount}
+              offline={offlineCount}
+              onRefresh={() => loadDevices(false)}
+              refreshing={refreshing}
+              hideIps={hideIps}
+              onToggleIps={() => {
+                const next = !hideIps;
+                setHideIps(next);
+                localStorage.setItem('hide_ips', String(next));
+              }}
+              showMyApps
+              onMyApps={() => {
+                setShowMyAppsModal(true);
+                loadBuilds();
+              }}
+              showProfile
+              onProfile={() => {
+                loadUserProfile();
+                setShowProfileModal(true);
+              }}
+              showRadar
+              radarOpen={isSidebarOpen}
+              onToggleRadar={() => setIsSidebarOpen(!isSidebarOpen)}
+            />
+          </div>
+
           {/* 🔔 BARRA SLIM DE ALERTAS BANCÁRIOS (CLEAN & ELEGANT) */}
           {(() => {
             const activeCount = alerts.filter(a => a.status === 'open').length;

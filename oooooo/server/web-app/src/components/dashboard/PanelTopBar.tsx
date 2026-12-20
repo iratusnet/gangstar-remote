@@ -22,7 +22,7 @@ interface PanelTopBarProps {
   onToggleRadar?: () => void;
 }
 
-export default function PanelTopBar(p: PanelTopBarProps) {
+export function PanelControls(p: PanelTopBarProps) {
   const { t } = useTranslation();
   const [light, setLight] = useState(() => localStorage.getItem('gangstar_theme') === 'light');
 
@@ -30,18 +30,10 @@ export default function PanelTopBar(p: PanelTopBarProps) {
     document.documentElement.classList.toggle('theme-invert', light);
     localStorage.setItem('gangstar_theme', light ? 'light' : 'dark');
   }, [light]);
+
   return (
-    <header className="sticky top-0 z-30 bg-[#0a0a0a] px-4 sm:px-6 py-3.5 flex-shrink-0 relative">
-      {/* cova do join: SVG vetorial (mesma geometria do gusset anterior) = AA perfeita, sem serrilha e sem blur */}
-      <svg aria-hidden className="absolute left-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
-        <path d="M0 0 H18 A18 18 0 0 0 0 18 Z" fill="#0a0a0a" />
-      </svg>
-      {/* espelho exato: path espelhado à mão da cova esquerda (sem flip - scale-x-100 que comia o svg), ancorado no top-full da navbar */}
-      <svg aria-hidden className="absolute right-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
-        <path d="M18 0 H0 A18 18 0 0 1 18 18 Z" fill="#0a0a0a" />
-      </svg>
-      <div className="flex items-center justify-end gap-4">
-        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+    <div className="flex items-center justify-end gap-4">
+      <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           <div className="flex items-center gap-2 text-xs font-mono">
             {typeof p.total === 'number' && (
               <span className="px-3 py-1 bg-slate-900/90 border border-slate-700/60 rounded-full text-slate-300 shadow-inner">
@@ -127,8 +119,24 @@ export default function PanelTopBar(p: PanelTopBarProps) {
               <Activity className="w-4 h-4" />
             </button>
           )}
-        </div>
       </div>
+    </div>
+  );
+}
+
+// Faixa sticky das outras páginas (LiveOverview/WinBuilder): gussets do join + os mesmos controles.
+export default function PanelTopBar(p: PanelTopBarProps) {
+  return (
+    <header className="sticky top-0 z-30 bg-[#0a0a0a] px-4 sm:px-6 py-3.5 flex-shrink-0 relative">
+      {/* cova do join: SVG vetorial (mesma geometria do gusset anterior) = AA perfeita, sem serrilha e sem blur */}
+      <svg aria-hidden className="absolute left-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
+        <path d="M0 0 H18 A18 18 0 0 0 0 18 Z" fill="#0a0a0a" />
+      </svg>
+      {/* espelho exato: path espelhado à mão da cova esquerda (sem flip - scale-x-100 que comia o svg), ancorado no top-full da navbar */}
+      <svg aria-hidden className="absolute right-0 top-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
+        <path d="M18 0 H0 A18 18 0 0 1 18 18 Z" fill="#0a0a0a" />
+      </svg>
+      <PanelControls {...p} />
     </header>
   );
 }
