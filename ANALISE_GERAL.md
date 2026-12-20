@@ -336,3 +336,16 @@ Estado no fechamento desta sessão: loop do job **vivo e pollando** a fila; cc a
 | Volumes: 3º volume impossível | Free tier = 1 platform-volume | Dança RWO: `POST /volumes/gangstar-data/detach|attach` com `nfObject` — volume fica **só do cc** (banco+downloads); job compila em FS local e devolve o APK por HTTP |
 
 Pendências: push git (schannel `SEC_E_NO_CREDENTIALS` no PC — commits locais até a TLS recuperar) e o install do APK num aparelho real para validação de campo.
+
+### 11.6 Atualização 20/12 (~02:30) — o job roda o CÓDIGO NOVO, não a imagem velha
+
+A imagem do job (`6bea491`-era) tinha um `apk_builder.py` sem `--no-daemon`: o daemon JVM de 224m+morria no meio do dex (OOMKill silencioso aos ~16-33min) e o run morria com `DaemonDisappearedException`. Correção sem push: **customCommand baixa `apk_builder.py` E `apk_job.py` do raw do GitHub no boot** (urllib) — a imagem vira só o sistema base.
+
+| Peça | Valor |
+|---|---|
+| customCommand | `sh -c "python -c urlretrieve(apk_builder+apk_job do raw) && python /app/apk_job.py"` |
+| Jvmargs | `-Xmx160m -XX:MaxMetaspaceSize=80m -XX:ReservedCodeCacheSize=40m -XX:+UseSerialGC -Xss512k` + `GRADLE_OPTS=-Dorg.gradle.daemon=false` |
+| Efeito | um JVM só (client) ≈ 400-460MB RSS — cabe no cgroup de 512MB; build completo de 25-45min a 0.2 vCPU |
+| Bug cosmético corrigido | report só-de-mensagem mandava `progress=None` → handler caía no default 5% (oscilação no painel); agora mantém o progresso anterior (entra no próximo push) |
+
+Se o push do PC recuperar: `git push` publica `8de56c7..HEAD` (docs, sondas, ops, correções) e a partir daí imagem/repo/raw convergem de vez.
