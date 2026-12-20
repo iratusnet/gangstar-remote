@@ -41,13 +41,11 @@ function UsageCard({ usage }: { usage: UsageData }) {
       <div className="mt-1.5 h-1.5 rounded-full bg-[#3f3f3f] overflow-hidden">
         <div className="h-full rounded-full bg-[#e1e1e1] transition-all duration-500" style={{ width: `${pct}%` }} />
       </div>
-      <div className="mt-2.5 space-y-1.5 text-[11px]">
-        {([['APKs guardados', usage.apps], ['Offline', usage.offline]] as const).map(([name, value]) => (
-          <div key={name} className="flex items-center justify-between text-[#8a8a8a]">
-            <span>{name}</span>
-            <span className="text-[#e1e1e1]">{value}</span>
-          </div>
-        ))}
+      <div className="mt-2.5 text-[11px]">
+        <div className="flex items-center justify-between text-[#8a8a8a]">
+          <span>APKs guardados</span>
+          <span className="text-[#e1e1e1]">{usage.apps}</span>
+        </div>
       </div>
     </div>
   );
