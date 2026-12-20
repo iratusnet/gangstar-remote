@@ -80,17 +80,21 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   const accountPopRef = useRef<HTMLDivElement | null>(null);
   const [accountPos, setAccountPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
 
-  // alinhado na MESMA LINHA da conta (top = linha), à direita; clamp na viewport quando a linha é colada no fundo
+  // Parede esquerda do popover alinhada PERFEITAMENTE com o avatar da conta
+  // (left = x do avatar, não da borda direita da linha); top na MESMA LINHA
+  // da conta, clamp na viewport quando a linha é colada no fundo.
   useEffect(() => {
     if (!accountOpen) return;
     const el = accountPopRef.current;
-    const r = accountRowRef.current?.getBoundingClientRect();
-    if (!el || !r) return;
+    const row = accountRowRef.current;
+    const r = row?.getBoundingClientRect();
+    const av = row?.firstElementChild?.getBoundingClientRect();
+    if (!el || !r || !av) return;
     const h = el.offsetHeight;
     let top = r.top;
     if (top + h > window.innerHeight - 8) top = window.innerHeight - 8 - h;
     if (top < 8) top = 8;
-    setAccountPos({ left: r.right + 8, top });
+    setAccountPos({ left: av.left, top });
   }, [accountOpen]);
 
   // Minhas sessões: ícones da família do index (paths exatos dos s-internal-icon da ref),
@@ -235,8 +239,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           <div
             ref={accountRowRef}
             onClick={(e) => {
-              const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-              setAccountPos({ left: r.right + 8, top: r.top });
+              const row = e.currentTarget as HTMLElement;
+              const av = row.firstElementChild?.getBoundingClientRect();
+              setAccountPos({ left: av ? av.left : row.getBoundingClientRect().left, top: row.getBoundingClientRect().top });
               setAccountOpen((v) => !v);
             }}
             title={`Perfil do Usuário: ${username}`}
