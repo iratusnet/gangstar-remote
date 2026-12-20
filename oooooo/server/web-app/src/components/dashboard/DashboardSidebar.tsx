@@ -126,7 +126,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           title={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
           aria-label={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
           aria-keyshortcuts="Control+B Meta+B"
-          className="w-7 h-7 rounded-lg flex items-center justify-center text-[#e1e1e1] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors cursor-pointer flex-shrink-0"
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-[#e1e1e1] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors cursor-pointer flex-shrink-0"
         >
           <PanelLeft className="w-4 h-4" />
         </button>
@@ -168,7 +168,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           <div className="w-full pt-3">
             <button
               type="button"
-              className="w-full flex items-center gap-2 px-3 py-1 text-[12px] font-medium text-[#8a8a8a] rounded-md hover:bg-white/5 hover:text-[#e1e1e1] transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2 px-2.5 py-1 text-[12px] font-medium text-[#8a8a8a] rounded-md hover:bg-white/5 hover:text-[#e1e1e1] transition-colors cursor-pointer"
             >
               <span className="truncate">Apps</span>
               <ChevronRight className="w-2 h-2 flex-shrink-0" strokeWidth={1.5} />

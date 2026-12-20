@@ -88,7 +88,7 @@ export default function NotifBell() {
           setShow((v) => !v);
         }}
         title="Notificações do Painel"
-        className="w-7 h-7 rounded-lg flex items-center justify-center text-[#e1e1e1] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors relative"
+        className="w-8 h-8 rounded-lg flex items-center justify-center text-[#e1e1e1] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors relative"
       >
         {/* Sino Polaris idêntico à ref (paths do código de referência) */}
         <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" className="w-4 h-4">
