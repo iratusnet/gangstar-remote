@@ -181,7 +181,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               type="button"
               onClick={() => navigate(item.path)}
               aria-current={active ? 'page' : undefined}
-              className={`w-full flex items-center gap-[10px] px-2.5 h-[34px] rounded-[13px] text-left transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''} ${
+              className={`w-full flex items-center gap-[10px] px-2.5 h-[34px] rounded-[12.35px] text-left transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''} ${
                 active ? 'bg-[#303030]' : 'hover:bg-white/[0.06]'
               }`}
             >
@@ -207,7 +207,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               type="button"
               onClick={() => setAddAppsOpen(true)}
               title="Adicionar app — ver os selecionados"
-              className="w-full flex items-center gap-[10px] px-3 h-[34px] rounded-[13px] text-left text-[#8a8a8a] hover:bg-white/[0.06] hover:text-[#e3e3e3] transition-colors cursor-pointer"
+              className="w-full flex items-center gap-[10px] px-3 h-[34px] rounded-[12.35px] text-left text-[#8a8a8a] hover:bg-white/[0.06] hover:text-[#e3e3e3] transition-colors cursor-pointer"
             >
               <IconPlusCircle className="w-4 h-4 flex-shrink-0 text-[#dcdcdc]" />
               <span className="truncate text-[13px] font-medium">Add</span>
@@ -226,7 +226,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             type="button"
             onClick={() => navigate('/settings')}
             title={t('sidebar.settings')}
-            className={`w-full flex items-center gap-[10px] px-2.5 h-[34px] rounded-[13px] text-left transition-colors cursor-pointer hover:bg-white/[0.06] ${collapsed ? 'justify-center px-0' : ''}`}
+            className={`w-full flex items-center gap-[10px] px-2.5 h-[34px] rounded-[12.35px] text-left transition-colors cursor-pointer hover:bg-white/[0.06] ${collapsed ? 'justify-center px-0' : ''}`}
           >
             <IconSettings className="w-4 h-4 flex-shrink-0 text-[#dcdcdc]" />
             <span className={`truncate text-[13px] leading-5 font-[450] text-[#e3e3e3] ${collapsed ? 'hidden' : ''}`}>
@@ -243,7 +243,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               setAccountOpen((v) => !v);
             }}
             title={`Perfil do Usuário: ${username}`}
-            className={`flex-1 min-w-0 flex items-center gap-[10px] px-2.5 h-[34px] rounded-[13px] hover:bg-white/[0.06] text-left cursor-pointer transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
+            className={`flex-1 min-w-0 flex items-center gap-[10px] px-2.5 h-[34px] rounded-[12.35px] hover:bg-white/[0.06] text-left cursor-pointer transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
           >
             {/* Avatar da linha de conta: quadrado arredondado colorido 20px (s-avatar small da ref),
                 mesmo amarelo do header do popover */}
