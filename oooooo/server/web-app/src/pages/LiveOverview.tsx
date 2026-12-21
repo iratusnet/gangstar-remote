@@ -154,7 +154,7 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
         </div>
 
         {/* Ações pill no padrão dos botões secundários da ref */}
-        <div className="mt-auto pt-[18px] pb-3 grid grid-cols-4 gap-1.5">
+        <div className="mt-auto pt-[18px] pb-3 grid grid-cols-2 gap-1.5">
           <button
             onClick={() => {
               sendQuickCommand('OPEN_CAMERA');
@@ -559,7 +559,7 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
             </ul>
           </div>
 
-          <div className="p-6">
+          <div className="p-6 w-full max-w-[982px] mx-auto">
           {/* Identidade da página — a navbar compartilhada é a mesma do painel */}
           <div className="flex items-center gap-3 mb-4">
             <div>
@@ -610,7 +610,7 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {devices.map((device, index) => {
                 const mockBadges = [12, 15, 5, 22, 17, 13, 11, 14];
                 const badgeCount = mockBadges[index % mockBadges.length];
