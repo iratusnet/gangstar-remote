@@ -721,7 +721,7 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
             </>
           )}
 
-          {streamStatus !== 'online' && (
+          {!hideHud && streamStatus !== 'online' && (
             <div className="absolute bottom-4 left-4 bg-slate-950/80 border border-cyan-500/30 backdrop-blur-md text-cyan-300 text-[10px] px-3 py-1 rounded-full shadow-lg">
               {streamStatus === 'connecting' ? '🔄 Conectando...' : '🔄 Reconectando...'}
             </div>
