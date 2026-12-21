@@ -379,20 +379,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
   useEffect(() => {
     loadBuilds();
   }, [loadBuilds]);
-  // Carrega dados do perfil atual
-  const loadUserProfile = async () => {
-    try {
-      const data = await authAPI.me();
-      setProfileUsername(data.username);
-      setProfileEmail(data.email || '');
-      setProfilePassword('');
-      setProfileConfirmPassword('');
-      setProfileError('');
-      setProfileSuccess('');
-    } catch (err) {
-      console.error('Erro ao carregar dados do perfil:', err);
-    }
-  };
   // Salva dados do perfil
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -706,10 +692,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         onLogout={onLogout}
         isMobile={isMobile}
         usage={{ total: clientes.length, online: onlineCount, offline: offlineCount, apps: builds.length }}
-        onOpenProfile={() => {
-          loadUserProfile();
-          setShowProfileModal(true);
-        }}
       />
 
       <div className={`flex-1 flex flex-col h-full min-w-0 relative z-10 overflow-hidden`}>

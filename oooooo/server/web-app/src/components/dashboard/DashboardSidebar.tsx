@@ -22,7 +22,6 @@ interface DashboardSidebarProps {
   onLogout: () => void;
   isMobile?: boolean;
   usage?: { total: number; online: number; offline: number; apps: number };
-  onOpenProfile?: () => void;
 }
 
 type UsageData = NonNullable<DashboardSidebarProps['usage']>;
@@ -52,7 +51,7 @@ function UsageCard({ usage }: { usage: UsageData }) {
   );
 }
 
-export default function DashboardSidebar({ onLogout, isMobile, usage, onOpenProfile }: DashboardSidebarProps) {
+export default function DashboardSidebar({ onLogout, isMobile, usage }: DashboardSidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
@@ -226,10 +225,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage, onOpenProf
               Clique cai no AdminPanel, a superfície de configuração do painel hoje. */}
           <button
             type="button"
-            onClick={() => {
-              if (onOpenProfile) onOpenProfile();
-              else navigate('/admin');
-            }}
+            onClick={() => navigate('/settings')}
             title={t('sidebar.settings')}
             className={`w-full flex items-center gap-[10px] px-2.5 h-8 rounded-lg text-left transition-colors cursor-pointer hover:bg-white/5 ${collapsed ? 'justify-center px-0' : ''}`}
           >

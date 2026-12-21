@@ -21,6 +21,7 @@ const AdminPanel = lazy(() => import('./pages/AdminPanel'));
 const WinBuilder = lazy(() => import('./pages/WinBuilder'));
 const WinDeviceControl = lazy(() => import('./pages/WinDeviceControl'));
 const LiveOverview = lazy(() => import('./pages/LiveOverview'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 
 // Spinner do loading global — o MESMO JSX do estado de loading vira o fallback
 // das rotas lazy: zero mudança visual no que já roda.
@@ -301,6 +302,14 @@ function App() {
           element={
             isAuthenticated ? 
             <LiveOverview onLogout={handleLogout} /> : 
+            <Navigate to="/login" />
+          } 
+        />
+        <Route 
+          path="/settings" 
+          element={
+            isAuthenticated ? 
+            <SettingsPage onLogout={handleLogout} /> : 
             <Navigate to="/login" />
           } 
         />
