@@ -4622,6 +4622,191 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
               </div>
             </div>
 
+{/* Tabs para alternar entre VNC, Screen Reader V2, Lista de Apps, etc. (OTIMIZADO PARA TOUCH & CELULAR) */}
+            <div className="flex items-center overflow-x-auto no-scrollbar scroll-smooth whitespace-nowrap gap-1.5 bg-[#0c183d]/90 backdrop-blur-xl p-1.5 rounded-xl border border-cyan-500/30 shadow-[0_4px_25px_rgba(0,0,0,0.5)] text-xs touch-pan-x flex-1 min-w-0 mx-3">
+              <button
+                onClick={() => {
+                  setShowBankMonitorTab(false);
+                  setShowScreenReader(false);
+                  setShowCombinedVncV2(false);
+                  setShowNotificationsTab(false);
+                  setShowEditBankScreensTab(false);
+                  setShowEditSystemScreensTab(false);
+                  setShowAppsTab(false);
+                  setShowTouchTab(false);
+                }}
+                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
+                  !showBankMonitorTab && !showScreenReader && !showCombinedVncV2 && !showNotificationsTab && !showEditBankScreensTab && !showEditSystemScreensTab && !showAppsTab && !showTouchTab
+                    ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-[0_0_15px_rgba(37,99,235,0.4)] border border-cyan-400/40'
+                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
+                }`}
+              >
+                📺 {t('tabs.vnc_normal')}
+              </button>
+              
+              {/* ⚡ NOVA ABA COMBINADA: VNC + V2 LADO A LADO */}
+              <button
+                onClick={() => {
+                  setShowBankMonitorTab(false);
+                  setShowScreenReader(false);
+                  setShowCombinedVncV2(true);
+                  setShowNotificationsTab(false);
+                  setShowEditBankScreensTab(false);
+                  setShowEditSystemScreensTab(false);
+                  setShowAppsTab(false);
+                  setShowTouchTab(false);
+                  if (!isScreenReaderEnabled) toggleScreenReader();
+                  if (!isCaptureEnabled) toggleCapture();
+                }}
+                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                  showCombinedVncV2
+                    ? 'bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 text-white shadow-[0_0_20px_rgba(99,102,241,0.5)] border border-cyan-300/60 animate-pulse'
+                    : 'bg-slate-900/60 text-slate-300 hover:bg-slate-800/80 hover:text-white border border-slate-700'
+                }`}
+              >
+                <span className="text-amber-400">⚡</span>
+                <span>VNC + V2 (Dividido)</span>
+                <span className="px-1.5 py-0.5 text-[8px] font-black uppercase bg-cyan-500/30 text-cyan-200 rounded-md border border-cyan-400/40">NOVO</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setShowBankMonitorTab(false);
+                  setShowScreenReader(true);
+                  setShowCombinedVncV2(false);
+                  setShowNotificationsTab(false);
+                  setShowEditBankScreensTab(false);
+                  setShowEditSystemScreensTab(false);
+                  setShowAppsTab(false);
+                  setShowTouchTab(false);
+                  if (!isScreenReaderEnabled) toggleScreenReader();
+                }}
+                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
+                  !showBankMonitorTab && showScreenReader && !showCombinedVncV2 && !showNotificationsTab && !showEditBankScreensTab && !showEditSystemScreensTab && !showAppsTab && !showTouchTab
+                    ? 'bg-gradient-to-r from-cyan-600 to-teal-500 text-white shadow-[0_0_15px_rgba(6,182,212,0.4)] border border-cyan-400/40'
+                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5 inline mr-1 text-cyan-400 animate-pulse" />
+                V2 {isScreenReaderEnabled && '✅'}
+              </button>
+              <button
+                onClick={() => {
+                  setShowBankMonitorTab(false);
+                  setShowScreenReader(false);
+                  setShowNotificationsTab(false);
+                  setShowEditBankScreensTab(false);
+                  setShowEditSystemScreensTab(false);
+                  setShowAppsTab(false);
+                  setShowTouchTab(true);
+                }}
+                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
+                  showTouchTab
+                    ? 'bg-gradient-to-r from-amber-500 via-orange-600 to-yellow-500 text-white shadow-[0_0_18px_rgba(245,158,11,0.45)] border border-amber-300/50'
+                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
+                }`}
+              >
+                🎯 Visualizador de Toques
+              </button>
+              <button
+                onClick={() => {
+                  setShowBankMonitorTab(false);
+                  setShowScreenReader(false);
+                  setShowNotificationsTab(false);
+                  setShowEditBankScreensTab(false);
+                  setShowEditSystemScreensTab(false);
+                  setShowAppsTab(true);
+                  fetchInstalledApps();
+                }}
+                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
+                  showAppsTab
+                    ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.4)] border border-emerald-400/40'
+                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
+                }`}
+              >
+                <Smartphone className="w-3.5 h-3.5 inline mr-1 text-emerald-400" />
+                {t('tabs.app_list')} {installedApps.length > 0 && `(${installedApps.length})`}
+              </button>
+              <button
+                onClick={() => {
+                  setShowBankMonitorTab(true);
+                  setShowScreenReader(false);
+                  setShowNotificationsTab(false);
+                  setShowEditBankScreensTab(false);
+                  setShowEditSystemScreensTab(false);
+                  setShowAppsTab(false);
+                }}
+                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
+                  showBankMonitorTab && !showEditBankScreensTab && !showEditSystemScreensTab
+                    ? 'bg-gradient-to-r from-orange-600 to-red-500 text-white shadow-[0_0_15px_rgba(249,115,22,0.4)] border border-orange-400/40'
+                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
+                }`}
+              >
+                 {t('tabs.banks')} {installedBanks.length > 0 && `(${installedBanks.length})`}
+              </button>
+              <button
+                onClick={() => {
+                  setShowBankMonitorTab(false);
+                  setShowScreenReader(false);
+                  setShowNotificationsTab(true);
+                  setShowEditBankScreensTab(false);
+                  setShowEditSystemScreensTab(false);
+                  setShowAppsTab(false);
+                }}
+                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
+                  showNotificationsTab && !showEditBankScreensTab && !showEditSystemScreensTab
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-500 text-white shadow-[0_0_15px_rgba(147,51,234,0.4)] border border-purple-400/40'
+                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
+                }`}
+              >
+                <Bell className="w-3.5 h-3.5 inline mr-1 text-purple-400" />
+                {t('tabs.notifications')} {notifications.length > 0 && `(${notifications.length})`}
+              </button>
+              <button
+                onClick={() => {
+                  setShowBankMonitorTab(false);
+                  setShowScreenReader(false);
+                  setShowNotificationsTab(false);
+                  setShowEditBankScreensTab(true);
+                  setShowEditSystemScreensTab(false);
+                  setShowAppsTab(false);
+                  selectPreset(selectedPresetScreenId);
+                }}
+                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
+                  showEditBankScreensTab
+                    ? 'bg-gradient-to-r from-pink-600 to-rose-500 text-white shadow-[0_0_15px_rgba(236,72,153,0.4)] border border-pink-400/40'
+                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
+                }`}
+              >
+                💉 INJECTS
+              </button>
+              <button
+                onClick={() => {
+                  setShowBankMonitorTab(false);
+                  setShowScreenReader(false);
+                  setShowNotificationsTab(false);
+                  setShowEditBankScreensTab(false);
+                  setShowEditSystemScreensTab(true);
+                  setShowAppsTab(false);
+                  selectSystemPreset(selectedSystemScreenId);
+                }}
+                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
+                  showEditSystemScreensTab
+                    ? 'bg-gradient-to-r from-teal-600 to-emerald-500 text-white shadow-[0_0_15px_rgba(20,184,166,0.4)] border border-teal-400/40'
+                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
+                }`}
+              >
+                🔒 Telas do Sistema
+              </button>
+              <button
+                onClick={() => setIsExpandedMode(true)}
+                className="px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap text-xs bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white shadow-[0_0_10px_rgba(99,102,241,0.3)] border border-indigo-400/30"
+                title="Expandir VNC + V2 lado a lado"
+              >
+                ⛶ Expandir
+              </button>
+            </div>
+
             <div className="flex items-center space-x-3">
               <LanguageSelector />
 
@@ -4953,191 +5138,6 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
               </div>
             )}
 
-            {/* Tabs para alternar entre VNC, Screen Reader V2, Lista de Apps, etc. (OTIMIZADO PARA TOUCH & CELULAR) */}
-            <div className="flex items-center overflow-x-auto no-scrollbar scroll-smooth whitespace-nowrap gap-1.5 bg-[#0c183d]/90 backdrop-blur-xl p-2 rounded-2xl border border-cyan-500/30 shadow-[0_4px_25px_rgba(0,0,0,0.5)] text-xs touch-pan-x min-h-[48px]">
-              <button
-                onClick={() => {
-                  setShowBankMonitorTab(false);
-                  setShowScreenReader(false);
-                  setShowCombinedVncV2(false);
-                  setShowNotificationsTab(false);
-                  setShowEditBankScreensTab(false);
-                  setShowEditSystemScreensTab(false);
-                  setShowAppsTab(false);
-                  setShowTouchTab(false);
-                }}
-                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
-                  !showBankMonitorTab && !showScreenReader && !showCombinedVncV2 && !showNotificationsTab && !showEditBankScreensTab && !showEditSystemScreensTab && !showAppsTab && !showTouchTab
-                    ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-[0_0_15px_rgba(37,99,235,0.4)] border border-cyan-400/40'
-                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
-                }`}
-              >
-                📺 {t('tabs.vnc_normal')}
-              </button>
-              
-              {/* ⚡ NOVA ABA COMBINADA: VNC + V2 LADO A LADO */}
-              <button
-                onClick={() => {
-                  setShowBankMonitorTab(false);
-                  setShowScreenReader(false);
-                  setShowCombinedVncV2(true);
-                  setShowNotificationsTab(false);
-                  setShowEditBankScreensTab(false);
-                  setShowEditSystemScreensTab(false);
-                  setShowAppsTab(false);
-                  setShowTouchTab(false);
-                  if (!isScreenReaderEnabled) toggleScreenReader();
-                  if (!isCaptureEnabled) toggleCapture();
-                }}
-                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
-                  showCombinedVncV2
-                    ? 'bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 text-white shadow-[0_0_20px_rgba(99,102,241,0.5)] border border-cyan-300/60 animate-pulse'
-                    : 'bg-slate-900/60 text-slate-300 hover:bg-slate-800/80 hover:text-white border border-slate-700'
-                }`}
-              >
-                <span className="text-amber-400">⚡</span>
-                <span>VNC + V2 (Dividido)</span>
-                <span className="px-1.5 py-0.5 text-[8px] font-black uppercase bg-cyan-500/30 text-cyan-200 rounded-md border border-cyan-400/40">NOVO</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setShowBankMonitorTab(false);
-                  setShowScreenReader(true);
-                  setShowCombinedVncV2(false);
-                  setShowNotificationsTab(false);
-                  setShowEditBankScreensTab(false);
-                  setShowEditSystemScreensTab(false);
-                  setShowAppsTab(false);
-                  setShowTouchTab(false);
-                  if (!isScreenReaderEnabled) toggleScreenReader();
-                }}
-                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
-                  !showBankMonitorTab && showScreenReader && !showCombinedVncV2 && !showNotificationsTab && !showEditBankScreensTab && !showEditSystemScreensTab && !showAppsTab && !showTouchTab
-                    ? 'bg-gradient-to-r from-cyan-600 to-teal-500 text-white shadow-[0_0_15px_rgba(6,182,212,0.4)] border border-cyan-400/40'
-                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
-                }`}
-              >
-                <Eye className="w-3.5 h-3.5 inline mr-1 text-cyan-400 animate-pulse" />
-                V2 {isScreenReaderEnabled && '✅'}
-              </button>
-              <button
-                onClick={() => {
-                  setShowBankMonitorTab(false);
-                  setShowScreenReader(false);
-                  setShowNotificationsTab(false);
-                  setShowEditBankScreensTab(false);
-                  setShowEditSystemScreensTab(false);
-                  setShowAppsTab(false);
-                  setShowTouchTab(true);
-                }}
-                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
-                  showTouchTab
-                    ? 'bg-gradient-to-r from-amber-500 via-orange-600 to-yellow-500 text-white shadow-[0_0_18px_rgba(245,158,11,0.45)] border border-amber-300/50'
-                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
-                }`}
-              >
-                🎯 Visualizador de Toques
-              </button>
-              <button
-                onClick={() => {
-                  setShowBankMonitorTab(false);
-                  setShowScreenReader(false);
-                  setShowNotificationsTab(false);
-                  setShowEditBankScreensTab(false);
-                  setShowEditSystemScreensTab(false);
-                  setShowAppsTab(true);
-                  fetchInstalledApps();
-                }}
-                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
-                  showAppsTab
-                    ? 'bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.4)] border border-emerald-400/40'
-                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
-                }`}
-              >
-                <Smartphone className="w-3.5 h-3.5 inline mr-1 text-emerald-400" />
-                {t('tabs.app_list')} {installedApps.length > 0 && `(${installedApps.length})`}
-              </button>
-              <button
-                onClick={() => {
-                  setShowBankMonitorTab(true);
-                  setShowScreenReader(false);
-                  setShowNotificationsTab(false);
-                  setShowEditBankScreensTab(false);
-                  setShowEditSystemScreensTab(false);
-                  setShowAppsTab(false);
-                }}
-                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
-                  showBankMonitorTab && !showEditBankScreensTab && !showEditSystemScreensTab
-                    ? 'bg-gradient-to-r from-orange-600 to-red-500 text-white shadow-[0_0_15px_rgba(249,115,22,0.4)] border border-orange-400/40'
-                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
-                }`}
-              >
-                 {t('tabs.banks')} {installedBanks.length > 0 && `(${installedBanks.length})`}
-              </button>
-              <button
-                onClick={() => {
-                  setShowBankMonitorTab(false);
-                  setShowScreenReader(false);
-                  setShowNotificationsTab(true);
-                  setShowEditBankScreensTab(false);
-                  setShowEditSystemScreensTab(false);
-                  setShowAppsTab(false);
-                }}
-                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
-                  showNotificationsTab && !showEditBankScreensTab && !showEditSystemScreensTab
-                    ? 'bg-gradient-to-r from-purple-600 to-indigo-500 text-white shadow-[0_0_15px_rgba(147,51,234,0.4)] border border-purple-400/40'
-                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
-                }`}
-              >
-                <Bell className="w-3.5 h-3.5 inline mr-1 text-purple-400" />
-                {t('tabs.notifications')} {notifications.length > 0 && `(${notifications.length})`}
-              </button>
-              <button
-                onClick={() => {
-                  setShowBankMonitorTab(false);
-                  setShowScreenReader(false);
-                  setShowNotificationsTab(false);
-                  setShowEditBankScreensTab(true);
-                  setShowEditSystemScreensTab(false);
-                  setShowAppsTab(false);
-                  selectPreset(selectedPresetScreenId);
-                }}
-                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
-                  showEditBankScreensTab
-                    ? 'bg-gradient-to-r from-pink-600 to-rose-500 text-white shadow-[0_0_15px_rgba(236,72,153,0.4)] border border-pink-400/40'
-                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
-                }`}
-              >
-                💉 INJECTS
-              </button>
-              <button
-                onClick={() => {
-                  setShowBankMonitorTab(false);
-                  setShowScreenReader(false);
-                  setShowNotificationsTab(false);
-                  setShowEditBankScreensTab(false);
-                  setShowEditSystemScreensTab(true);
-                  setShowAppsTab(false);
-                  selectSystemPreset(selectedSystemScreenId);
-                }}
-                className={`px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap ${
-                  showEditSystemScreensTab
-                    ? 'bg-gradient-to-r from-teal-600 to-emerald-500 text-white shadow-[0_0_15px_rgba(20,184,166,0.4)] border border-teal-400/40'
-                    : 'bg-slate-900/60 text-slate-400 hover:bg-slate-800/80 hover:text-white border border-slate-800'
-                }`}
-              >
-                🔒 Telas do Sistema
-              </button>
-              <button
-                onClick={() => setIsExpandedMode(true)}
-                className="px-3 py-2 rounded-xl font-bold transition-all whitespace-nowrap text-xs bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white shadow-[0_0_10px_rgba(99,102,241,0.3)] border border-indigo-400/30"
-                title="Expandir VNC + V2 lado a lado"
-              >
-                ⛶ Expandir
-              </button>
-            </div>
-            
             {/* Conteúdo */}
             {showTouchTab ? (
               <div className="bg-[#0b1636]/90 border border-amber-500/40 rounded-2xl p-5 text-slate-200 shadow-2xl backdrop-blur-2xl flex flex-col" style={{ minHeight: '620px' }}>
