@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useCallback, useMemo, lazy, Suspense } fro
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { devicesAPI, getApiBaseUrl, layoutAPI } from '../services/api';
 import DeviceScreen from '../components/DeviceScreen';
-import LanguageSelector from '../components/LanguageSelector';
 // robo sai do chunk principal: lazy + pre-warm em idle
 const RobotAssistant = lazy(() => import('../components/RobotAssistant'));
 if (typeof window !== 'undefined') {
@@ -4808,8 +4807,6 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
             </div>
 
             <div className="flex items-center space-x-3">
-              <LanguageSelector />
-
               <button
                 onClick={onLogout}
                 className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-red-600 via-rose-600 to-red-700 hover:from-red-500 hover:to-rose-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(239,68,68,0.35)] transform hover:-translate-y-0.5"
