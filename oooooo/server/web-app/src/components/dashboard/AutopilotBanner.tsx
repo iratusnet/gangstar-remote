@@ -1,16 +1,7 @@
-import { useNavigate } from 'react-router-dom';
-
 // Banner de abertura no padrão do Autopilot da ref (Polaris):
-// heading large-300 + texto subdued + botões primary/secondary à esquerda,
-// ilustração com máscara de fade à direita. Sem dismiss (X) e sem divisória.
+// heading large-300 + texto subdued à esquerda,
+// ilustração com máscara de fade à direita. Sem botões, sem dismiss (X) e sem divisória.
 export default function AutopilotBanner() {
-  const navigate = useNavigate();
-
-  const getStarted = () => {
-    const card = document.querySelector('main .overview-card-shadow');
-    card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
   return (
     <div className="relative -mx-4 sm:-mx-6 mb-6 w-auto bg-white overflow-hidden text-[#202223]">
       <div className="flex flex-col md:flex-row md:items-center gap-4 px-4 sm:px-6 py-5">
@@ -21,22 +12,6 @@ export default function AutopilotBanner() {
           <p className="mt-1.5 max-w-[560px] text-[14px] leading-5 text-[#616161]">
             Acompanhe seus dispositivos Android em tempo real, receba alertas bancários e mantenha seus apps guardados — enquanto você fica no controle.
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={getStarted}
-              className="h-8 px-3 rounded-[8px] bg-[#1a1a1a] text-white text-[13px] leading-5 font-semibold hover:bg-[#303030] transition-colors cursor-pointer"
-            >
-              Começar
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/overview')}
-              className="h-8 px-3 rounded-[8px] bg-white border border-[#e3e3e3] text-[#303030] text-[13px] leading-5 font-semibold hover:bg-[#f7f7f7] transition-colors cursor-pointer"
-            >
-              Saiba mais
-            </button>
-          </div>
         </div>
 
         {/* Ilustração à direita com fade na base (mask-image, igual à ref) */}
