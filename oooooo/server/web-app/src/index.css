@@ -1365,6 +1365,10 @@ html.theme-invert video,
 html.theme-invert .no-invert {
   filter: invert(1) hue-rotate(180deg);
 }
+/* Página de Configurações fica sempre branca: filtro duplo cancela o invert do html */
+html.theme-invert .settings-page {
+  filter: invert(1) hue-rotate(180deg);
+}
 
 /* Zero sombras e brilhos em 100% do front: box-shadow/text-shadow/drop-shadow/blur de glow */
 *, *::before, *::after {

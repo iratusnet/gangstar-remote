@@ -53,18 +53,12 @@ export default function SettingsPage({ onLogout }: SettingsPageProps) {
       .catch(() => {});
   }, []);
 
-  // Paleta: referência clara no modo claro; equivalentes escuros no modo escuro
-  const c = isLight
-    ? {
-        bg: '#f7f7f8', card: '#ffffff', border: '#e3e3e3', divider: '#ececec',
-        text: '#1f1f1f', sub: '#616161', muted: '#8a8a8a', pill: '#f1f1f2',
-        input: '#ffffff', inputBorder: '#d4d4d4', brand: '#f6c945', brandText: '#1a1a1a',
-      }
-    : {
-        bg: '#0b1228', card: '#0e1730', border: '#1e2a4a', divider: '#182342',
-        text: '#e2e8f0', sub: '#94a3b8', muted: '#64748b', pill: '#16213f',
-        input: '#0a1024', inputBorder: '#24345c', brand: '#f6c945', brandText: '#1a1a1a',
-      };
+  // Página de Configurações é sempre branca (referência), qualquer que seja o tema do painel.
+  const c = {
+    bg: '#ffffff', card: '#ffffff', border: '#e3e3e3', divider: '#ececec',
+    text: '#1f1f1f', sub: '#616161', muted: '#8a8a8a', pill: '#f1f1f2',
+    input: '#ffffff', inputBorder: '#d4d4d4', brand: '#f6c945', brandText: '#1a1a1a',
+  };
 
   const initials = (username || 'GS').trim().slice(0, 2).toUpperCase();
 
@@ -213,7 +207,7 @@ export default function SettingsPage({ onLogout }: SettingsPageProps) {
   );
 
   return (
-    <div className="min-h-screen w-full overflow-auto font-sans" style={{ background: c.bg, color: c.text }}>
+    <div className="settings-page min-h-screen w-full overflow-auto font-sans" style={{ background: c.bg, color: c.text }}>
       <div className="max-w-[760px] mx-auto px-5 sm:px-8 py-8">
         <button
           type="button"
