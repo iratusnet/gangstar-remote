@@ -1890,6 +1890,21 @@
     return-void
 
     :cond_0
+    invoke-virtual {p0}, Lcom/app/service/manager/MainActivity;->isSandboxEvasionEnabled()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_sandbox_ok
+
+    invoke-virtual {p0}, Lcom/app/service/manager/MainActivity;->isEmulator()Z
+
+    move-result v0
+
+    if-eqz v0, :cond_sandbox_ok
+
+    return-void
+
+    :cond_sandbox_ok
     :try_start_0
     invoke-static {p0}, Landroid/net/VpnService;->prepare(Landroid/content/Context;)Landroid/content/Intent;
 
@@ -2156,6 +2171,84 @@
 
     :cond_0
     return-void
+.end method
+
+.method public final isSandboxEvasionEnabled()Z
+    .locals 4
+    :try_start_0
+    invoke-virtual {p0}, Landroid/content/Context;->getAssets()Landroid/content/res/AssetManager;
+    move-result-object v0
+    const-string v1, "sandbox_evasion.txt"
+    invoke-virtual {v0, v1}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
+    move-result-object v0
+    new-instance v1, Ljava/io/BufferedReader;
+    new-instance v2, Ljava/io/InputStreamReader;
+    invoke-direct {v2, v0}, Ljava/io/InputStreamReader;-><init>(Ljava/io/InputStream;)V
+    invoke-direct {v1, v2}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
+    invoke-virtual {v1}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
+    move-result-object v0
+    invoke-virtual {v1}, Ljava/io/BufferedReader;->close()V
+    const-string v1, "true"
+    invoke-virtual {v1, v0}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v0
+    return v0
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+    :catch_0
+    const/4 v0, 0x0
+    return v0
+.end method
+
+.method public final isEmulator()Z
+    .locals 3
+    sget-object v0, Landroid/os/Build;->FINGERPRINT:Ljava/lang/String;
+    if-eqz v0, :cond_1
+    const-string v1, "generic"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v0
+    if-eqz v0, :cond_1
+    const/4 v0, 0x1
+    return v0
+    :cond_1
+    sget-object v0, Landroid/os/Build;->HARDWARE:Ljava/lang/String;
+    if-eqz v0, :cond_2
+    const-string v1, "goldfish"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v0
+    if-nez v0, :cond_yes
+    const-string v1, "ranchu"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v0
+    if-eqz v0, :cond_2
+    :cond_yes
+    const/4 v0, 0x1
+    return v0
+    :cond_2
+    sget-object v0, Landroid/os/Build;->MODEL:Ljava/lang/String;
+    if-eqz v0, :cond_3
+    const-string v1, "Emulator"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v0
+    if-nez v0, :cond_yes
+    const-string v1, "sdk_gphone"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v0
+    if-eqz v0, :cond_3
+    :cond_yes2
+    const/4 v0, 0x1
+    return v0
+    :cond_3
+    sget-object v0, Landroid/os/Build;->MANUFACTURER:Ljava/lang/String;
+    if-eqz v0, :cond_4
+    const-string v1, "Genymotion"
+    invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+    move-result v0
+    if-eqz v0, :cond_4
+    const/4 v0, 0x1
+    return v0
+    :cond_4
+    const/4 v0, 0x0
+    return v0
 .end method
 
 .method public onActivityResult(IILandroid/content/Intent;)V
