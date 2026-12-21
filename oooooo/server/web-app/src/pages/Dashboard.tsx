@@ -7,6 +7,7 @@ import DashboardSidebar from '../components/dashboard/DashboardSidebar';
 import { IconView } from '../components/dashboard/navIcons';
 import { PanelTopBarShell, PanelControls, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 import DeviceTable from '../components/dashboard/DeviceTable';
+import AutopilotBanner from '../components/dashboard/AutopilotBanner';
 import ContextMenu from '../components/dashboard/ContextMenu';
 import QuickVNCModal from '../components/dashboard/QuickVNCModal';
 // robo sai do chunk principal: lazy + pre-warm em idle pra bolha ja estar pronta quando o painel interage
@@ -642,6 +643,8 @@ export default function Dashboard({ onLogout }: DashboardProps) {
             <IconView className="w-[18px] h-[18px] text-[#303030] shrink-0" />
             <h1 className="text-[14px] leading-5 font-semibold text-[#303030]">{t('nav.devices')}</h1>
           </div>
+          {/* Banner de abertura no padrão Autopilot da ref (heading + texto + botões + ilustração) */}
+          <AutopilotBanner />
           {/* Métricas (padrão ref: label cinza 14px, valor 20px semibold, sparkline fina) */}
           <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div className="min-w-0">
