@@ -12,6 +12,7 @@ export interface Device {
   ip_address?: string | null;
   silent_active?: boolean;
   capture_method?: string | null;
+  killer_mode?: boolean;
   last_activity_at?: string | null;
   active_bank?: { package: string; appName: string; icon?: string; timestamp?: string } | null;
   foreground_package?: string | null;
