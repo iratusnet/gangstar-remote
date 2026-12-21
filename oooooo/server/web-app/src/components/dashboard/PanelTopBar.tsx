@@ -21,16 +21,18 @@ interface PanelTopBarProps {
 export function PanelControls(p: PanelTopBarProps) {
   const { t } = useTranslation();
 
+  // Padrão único dos controles: pill h-9, borda slate-700, texto slate-200
+  const pillBtn =
+    'h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-full bg-slate-900 border border-slate-700 text-slate-200 text-xs font-bold transition-colors hover:border-cyan-500/50 hover:text-cyan-300 cursor-pointer';
+  const iconBtn =
+    'h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-full bg-slate-900 border border-slate-700 text-slate-200 transition-colors hover:border-cyan-500/50 hover:text-cyan-300 cursor-pointer';
+
   return (
     <div className="flex items-center justify-end gap-4">
       <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           {p.showMyApps && (
-            <button
-              type="button"
-              onClick={p.onMyApps}
-              className="hidden md:flex items-center gap-2 px-3.5 py-2 bg-slate-900/90 border border-cyan-500/40 hover:bg-cyan-500/15 text-cyan-300 rounded-xl text-xs font-bold uppercase tracking-wider shadow-[0_0_12px_rgba(0,240,255,0.15)] transition-all hover:scale-105"
-            >
-              <Smartphone className="w-4 h-4 text-cyan-400" />
+            <button type="button" onClick={p.onMyApps} className={`${pillBtn} hidden md:inline-flex uppercase tracking-wider`}>
+              <Smartphone className="w-4 h-4" />
               {t('nav.my_apps')}
             </button>
           )}
@@ -38,37 +40,24 @@ export function PanelControls(p: PanelTopBarProps) {
           <button
             type="button"
             onClick={p.onToggleIps}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-all ${
-              p.hideIps
-                ? 'bg-cyan-950/90 border-cyan-400/60 text-cyan-200 shadow-[0_0_12px_rgba(6,182,212,0.3)]'
-                : 'bg-slate-900/90 border-cyan-500/20 text-slate-300 hover:text-cyan-300 hover:bg-slate-800'
+            className={`${pillBtn} ${
+              p.hideIps ? 'bg-cyan-950/90 border-cyan-400/60 text-cyan-200 hover:border-cyan-400/60 hover:text-cyan-200' : ''
             }`}
             title={p.hideIps ? t('nav.show_ips') : t('nav.hide_ips')}
           >
-            {p.hideIps ? <EyeOff className="w-4 h-4 text-cyan-300" /> : <Eye className="w-4 h-4 text-cyan-400" />}
+            {p.hideIps ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             <span className="hidden sm:inline">{p.hideIps ? t('nav.hide_ips') : t('nav.show_ips')}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={p.onRefresh}
-            className="p-2 rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all cursor-pointer"
-            title={t('nav.refresh')}
-          >
+          <button type="button" onClick={p.onRefresh} className={iconBtn} title={t('nav.refresh')}>
             <RefreshCw className={`w-4 h-4 ${p.refreshing ? 'animate-spin text-cyan-400' : ''}`} />
           </button>
 
           {p.showProfile && (
-            <button
-              type="button"
-              onClick={p.onProfile}
-              className="p-2 rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all cursor-pointer"
-              title={t('nav.profile')}
-            >
+            <button type="button" onClick={p.onProfile} className={iconBtn} title={t('nav.profile')}>
               <User className="w-4 h-4" />
             </button>
           )}
-
       </div>
     </div>
   );
