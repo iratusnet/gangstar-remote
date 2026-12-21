@@ -24,8 +24,8 @@ export default function AutopilotBanner() {
   };
 
   return (
-    <div className="overview-card-shadow relative mb-6 w-full rounded-[12px] border border-[#e3e3e3] bg-white overflow-hidden text-[#202223]">
-      <div className="flex flex-col md:flex-row md:items-center gap-4 px-5 py-5">
+    <div className="relative -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 w-auto border-b border-[#e3e3e3] bg-white overflow-hidden text-[#202223]">
+      <div className="flex flex-col md:flex-row md:items-center gap-4 px-4 sm:px-6 py-5">
         <div className="flex-1 min-w-0 pr-8">
           <h2 className="text-[20px] leading-6 font-semibold text-[#202223]">
             Monitore seus dispositivos no automático
@@ -95,7 +95,7 @@ export default function AutopilotBanner() {
         type="button"
         onClick={dismiss}
         aria-label="Fechar"
-        className="absolute top-2 right-2 size-8 rounded-[8px] inline-flex items-center justify-center text-[#4a4a4a] hover:bg-[#f1f2f2] transition-colors cursor-pointer"
+        className="absolute top-3 right-4 sm:right-6 size-8 rounded-[8px] inline-flex items-center justify-center text-[#4a4a4a] hover:bg-[#f1f2f2] transition-colors cursor-pointer"
       >
         <X className="w-4 h-4" />
       </button>

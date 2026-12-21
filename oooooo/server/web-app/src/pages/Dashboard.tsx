@@ -638,15 +638,15 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         <PanelTopBarShell thin />
         <div className="flex-1 flex overflow-hidden">
           <main className="flex-1 p-4 sm:p-6 overflow-auto">
+          {/* Banner de abertura no padrão Autopilot da ref — full-bleed: encosta nas bordas do main (sem margem externa) */}
+          <AutopilotBanner />
           {/* 🏷️ Page header — padrão ref (heading-and-accessory): ícone da rota + h1 14px semibold */}
-          <div className="flex items-center gap-2 mb-5">
+          <div className="flex items-center gap-2 pt-6 mb-5">
             <IconView className="w-[18px] h-[18px] text-[#303030] shrink-0" />
             <h1 className="text-[14px] leading-5 font-semibold text-[#303030]">{t('nav.devices')}</h1>
           </div>
-          {/* Banner de abertura no padrão Autopilot da ref (heading + texto + botões + ilustração) */}
-          <AutopilotBanner />
           {/* Métricas (padrão ref: label cinza 14px, valor 20px semibold, sparkline fina) */}
-          <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
             <div className="min-w-0">
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.ping_server')}</p>
               <div className="mt-1 flex items-center gap-3">
@@ -665,6 +665,13 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.stored_apps')}</p>
               <div className="mt-1 flex items-center gap-3">
                 <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{builds.length} APKs</p>
+                <div className="h-px flex-1 bg-[#7cc4e8]" />
+              </div>
+            </div>
+            <div className="min-w-0">
+              <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">Alertas Financeiros</p>
+              <div className="mt-1 flex items-center gap-3">
+                <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{alerts.filter((a) => a.status === 'open').length}</p>
                 <div className="h-px flex-1 bg-[#7cc4e8]" />
               </div>
             </div>
