@@ -27,7 +27,13 @@ type RowKey = 'username' | 'email' | 'password' | null;
 export default function SettingsPage({ onLogout }: SettingsPageProps) {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   // Card de uso do pé da sidebar (mesmos dados de Dashboard/Visão Geral)
-  const [sidebarUsage, setSidebarUsage] = useState({ total: 0, online: 0, offline: 0, apps: 0 });
+  const [sidebarUsage, setSidebarUsage] = useState(() => {
+    try {
+      const cached = JSON.parse(localStorage.getItem('gangstar_sidebar_usage') || 'null');
+      if (cached && typeof cached.total === 'number') return cached;
+    } catch { /* sem cache: usa zeros até a busca voltar */ }
+    return { total: 0, online: 0, offline: 0, apps: 0 };
+  });
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -40,12 +46,14 @@ export default function SettingsPage({ onLogout }: SettingsPageProps) {
       .then(([devRes, buildRes]) => {
         const devices = devRes.status === 'fulfilled' && Array.isArray(devRes.value) ? devRes.value : [];
         const online = devices.filter((d) => d.is_online).length;
-        setSidebarUsage({
+        const usage = {
           total: devices.length,
           online,
           offline: devices.length - online,
           apps: buildRes.status === 'fulfilled' && Array.isArray(buildRes.value) ? buildRes.value.length : 0,
-        });
+        };
+        setSidebarUsage(usage);
+        try { localStorage.setItem('gangstar_sidebar_usage', JSON.stringify(usage)); } catch { /* ignora */ }
       })
       .catch(() => {});
   }, []);
@@ -61,6 +69,9 @@ export default function SettingsPage({ onLogout }: SettingsPageProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  // Perfil ainda não voltou do servidor: esconde o estado vazio falso
+  // ("1 passo… / Nenhum e-mail") e mostra skeleton em vez de info errada.
+  const [profileLoading, setProfileLoading] = useState(true);
 
   useEffect(() => {
     document.documentElement.classList.toggle('theme-invert', isLight);
@@ -73,7 +84,8 @@ export default function SettingsPage({ onLogout }: SettingsPageProps) {
         setUsername(data.username || '');
         setEmail(data.email || '');
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setProfileLoading(false));
   }, []);
 
   // Página de Configurações é sempre branca (referência), qualquer que seja o tema do painel.
@@ -276,7 +288,25 @@ export default function SettingsPage({ onLogout }: SettingsPageProps) {
           </div>
         )}
 
-        {/* Card superior (status / atalhos) */}
+        {/* Card superior (status / atalhos) — skeleton enquanto o perfil carrega,
+            para não piscar "1 passo / Nenhum e-mail" antes do me() voltar */}
+        {profileLoading ? (
+          <div
+            className="rounded-[18px] border overflow-hidden mb-8 animate-pulse"
+            style={{ background: c.card, borderColor: c.border }}
+            aria-hidden="true"
+          >
+            <div className="px-4 py-3.5" style={{ borderBottom: `1px solid ${c.divider}` }}>
+              <div className="h-4 w-64 rounded bg-[#ececec]" />
+            </div>
+            <div className="px-4 py-3.5" style={{ borderBottom: `1px solid ${c.divider}` }}>
+              <div className="h-4 w-56 rounded bg-[#ececec]" />
+            </div>
+            <div className="px-4 py-3.5">
+              <div className="h-4 w-52 rounded bg-[#ececec]" />
+            </div>
+          </div>
+        ) : (
         <div
           className="rounded-[18px] border overflow-hidden mb-8"
           style={{ background: c.card, borderColor: c.border }}
@@ -321,6 +351,7 @@ export default function SettingsPage({ onLogout }: SettingsPageProps) {
             />
           </div>
         </div>
+        )}
 
         {/* ===== PERFIL ===== */}
         <section className="mb-8">
@@ -356,7 +387,7 @@ export default function SettingsPage({ onLogout }: SettingsPageProps) {
               <Row
                 icon={<Mail className="w-4 h-4" />}
                 title="E-mail"
-                subtitle={email || 'Nenhum e-mail cadastrado'}
+                subtitle={profileLoading ? 'Carregando...' : email || 'Nenhum e-mail cadastrado'}
                 onClick={() => toggleRow('email')}
                 expanded={openRow === 'email'}
               />
