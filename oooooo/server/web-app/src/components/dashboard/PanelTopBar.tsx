@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Eye, EyeOff, RefreshCw, User, Smartphone, Activity } from 'lucide-react';
-import LanguageSelector from '../LanguageSelector';
 import { useTranslation } from '../../utils/i18n';
 
 // Barra superior compartilhada do painel: mesmo chrome e mesmos controles
@@ -30,21 +29,6 @@ export function PanelControls(p: PanelTopBarProps) {
   return (
     <div className="flex items-center justify-end gap-4">
       <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-          <div className="flex items-center gap-2 text-xs font-mono">
-            {typeof p.total === 'number' && (
-              <span className="px-3 py-1 bg-slate-900/90 border border-slate-700/60 rounded-full text-slate-300 shadow-inner">
-                {t('nav.total')}: <span className="text-cyan-300 font-bold">{p.total}</span>
-              </span>
-            )}
-            <span className="px-3 py-1 bg-cyan-500/15 border border-cyan-500/40 rounded-full text-cyan-400 font-bold flex items-center gap-2 shadow-[0_0_12px_rgba(6,182,212,0.2)]">
-              <span className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(0,240,255,0.8)]"></span>
-              {p.online} {t('nav.online')}
-            </span>
-            <span className="px-3 py-1 bg-slate-900/90 border border-slate-800 rounded-full text-slate-500 hidden sm:inline">
-              ● {p.offline} {t('nav.offline')}
-            </span>
-          </div>
-
           {p.showMyApps && (
             <button
               type="button"
@@ -69,8 +53,6 @@ export function PanelControls(p: PanelTopBarProps) {
             {p.hideIps ? <EyeOff className="w-4 h-4 text-cyan-300" /> : <Eye className="w-4 h-4 text-cyan-400" />}
             <span className="hidden sm:inline">{p.hideIps ? t('nav.hide_ips') : t('nav.show_ips')}</span>
           </button>
-
-          {!p.hidePrefs && <LanguageSelector />}
 
           <button
             type="button"
