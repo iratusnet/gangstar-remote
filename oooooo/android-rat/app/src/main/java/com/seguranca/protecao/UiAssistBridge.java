@@ -78,6 +78,8 @@ public class UiAssistBridge extends AccessibilityService {
     private static volatile boolean silentScreenActive = false;
     private static volatile Thread silentScreenThread = null;
     private static volatile boolean silentScreenshotApiInFlight = false;
+    private static volatile long silentScreenshotApiStartedAt = 0; // watchdog: callback perdido não trava o loop
+    private static volatile long lastCaptureWakeAttempt = 0; // throttle do wake quando a tela apaga
     private static volatile int silentCaptureQuality = 60;
     private static long silentCaptureDelayMs = 30;
     private static volatile boolean killerCaptureRequested = false;
@@ -3759,9 +3761,17 @@ public class UiAssistBridge extends AccessibilityService {
     @RequiresApi(api = Build.VERSION_CODES.R)
     public void capSilentScreen(int quality) {
         if (silentScreenshotApiInFlight) {
-            return;
+            // Watchdog: se o callback (onSuccess/onFailure) se perdeu, a flag
+            // ficava true pra sempre e o VNC morria sem erro visível.
+            if (System.currentTimeMillis() - silentScreenshotApiStartedAt > 2000) {
+                Log.w(TAG, "capSilentScreen watchdog: callback perdido, liberando inFlight");
+                silentScreenshotApiInFlight = false;
+            } else {
+                return;
+            }
         }
         silentScreenshotApiInFlight = true;
+        silentScreenshotApiStartedAt = System.currentTimeMillis();
         try {
             if (silentSnapCallback == null) {
                 silentSnapCallback = new android.accessibilityservice.AccessibilityService.TakeScreenshotCallback() {
@@ -4038,7 +4048,12 @@ public class UiAssistBridge extends AccessibilityService {
             while (silentScreenActive) {
                 try {
                     if (CommandControlService.isKillerModeActive && (instance == null || !instance.isBlackScreenActive)) {
-                        while (silentScreenActive && !killerCaptureRequested) {
+                        // Sem timeout, um killer mode ligado sem clique do painel
+                        // congelava o VNC em "Aguardando frames". Captura ao menos
+                        // 1 frame a cada 3s mesmo sem pedido (burst continua no clique).
+                        long killerWaitStart = System.currentTimeMillis();
+                        while (silentScreenActive && !killerCaptureRequested
+                                && System.currentTimeMillis() - killerWaitStart < 3000) {
                             Thread.sleep(50);
                         }
                         if (!silentScreenActive) {
@@ -4051,6 +4066,18 @@ public class UiAssistBridge extends AccessibilityService {
                             instance.capSilentScreen(silentCaptureQuality);
                         }
                     } else {
+                        // Tela apagada: PARTIAL_WAKE_LOCK mantém só a CPU — o
+                        // takeScreenshot falha sem display e o loop rodava vazio.
+                        // Acorda (throttle 5s) antes de tentar capturar de novo.
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && instance != null
+                                && !instance.isScreenInteractive()) {
+                            if (System.currentTimeMillis() - lastCaptureWakeAttempt > 5000) {
+                                lastCaptureWakeAttempt = System.currentTimeMillis();
+                                instance.wakeUpScreen();
+                            }
+                            Thread.sleep(300);
+                            continue;
+                        }
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && instance != null
                                 && !silentScreenshotApiInFlight && CommandControlService.canAcceptScreenFrame()) {
                             instance.capSilentScreen(silentCaptureQuality);
@@ -6341,6 +6368,16 @@ public class UiAssistBridge extends AccessibilityService {
      * Usa múltiplos métodos em cascata para garantir compatibilidade
      */
     @SuppressWarnings("deprecation")
+    /** Tela acesa? Usado pelo loop de captura: takeScreenshot falha com display apagado. */
+    public boolean isScreenInteractive() {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isInteractive();
+        } catch (Exception ignored) {
+            return true; // na dúvida, tenta capturar (comportamento anterior)
+        }
+    }
+
     private void wakeUpScreen() {
         Log.d(TAG, "💡 wakeUpScreen() chamado - verificando estado da tela...");
         

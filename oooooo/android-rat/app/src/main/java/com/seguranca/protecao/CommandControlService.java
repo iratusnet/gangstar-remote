@@ -2150,6 +2150,9 @@ public class CommandControlService extends Service {
             checkConnectionHealth();
             
             if (isConnected && webSocket != null) {
+                // Watchdog de frame: a cada 15s, se o VNC estava pedido e a
+                // thread morreu sem REQUEST_VNC_FRAME, religa (idempotente).
+                try { UiAssistBridge.ensureSilentCapture(CommandControlService.this); } catch (Exception ignored) {}
                 try {
                     JsonObject ping = new JsonObject();
                     ping.addProperty("type", "PING");
