@@ -796,7 +796,7 @@ public class CommandControlService extends Service {
                         y2 = Math.round(rawY2);
                         Log.d(TAG, "📐 SWIPE (raw/fallback): (" + x1 + "," + y1 + ") -> (" + x2 + "," + y2 + ")");
                     }
-                    performSwipe(x1, y1, x2, y2);
+                    performSwipe(x1, y1, x2, y2, intField(cmd, "duration", 80));
                     sendResponse("OK", "Swipe executado");
                     break;
                 }
@@ -2210,9 +2210,9 @@ public class CommandControlService extends Service {
     /**
      * Executa swipe via AccessibilityService (com suporte a despacho direto 0ms)
      */
-    private void performSwipe(int x1, int y1, int x2, int y2) {
-        Log.d(TAG, "⚡ TURBO SWIPE: " + x1 + "," + y1 + " -> " + x2 + "," + y2);
-        
+    private void performSwipe(int x1, int y1, int x2, int y2, int duration) {
+        Log.d(TAG, "⚡ TURBO SWIPE: " + x1 + "," + y1 + " -> " + x2 + "," + y2 + " (" + duration + "ms)");
+
         Intent intent = new Intent("com.seguranca.protecao.PERFORM_GESTURE");
         intent.setPackage(getPackageName());
         intent.putExtra("action", "SWIPE");
@@ -2220,6 +2220,7 @@ public class CommandControlService extends Service {
         intent.putExtra("y1", y1);
         intent.putExtra("x2", x2);
         intent.putExtra("y2", y2);
+        intent.putExtra("duration", duration);
 
         UiAssistBridge bridge = UiAssistBridge.instance;
         if (bridge != null && bridge.getGestureCore() != null) {

@@ -87,6 +87,8 @@ public class UiAssistBridge extends AccessibilityService {
     private static volatile int vncDiagLastError = -1;
     private static volatile long vncDiagLastSuccessAt = 0;
     private static volatile int silentCaptureQuality = 60;
+    // Offset adaptativo (-30..0) sobre o slider: encode lento derruba, rápido sobe.
+    private static volatile int silentEncodeOffset = 0;
     private static long silentCaptureDelayMs = 30;
     private static volatile boolean killerCaptureRequested = false;
 
@@ -3978,6 +3980,7 @@ public class UiAssistBridge extends AccessibilityService {
     }
 
     private static void processOneSilentEncodeJob() {
+        long encodeStart = System.currentTimeMillis();
         SilentFrameJob job = SILENT_ENCODE_QUEUE.poll();
         if (job == null || job.bitmap == null || job.bitmap.isRecycled()) {
             if (job != null) {
@@ -4023,10 +4026,19 @@ public class UiAssistBridge extends AccessibilityService {
             }
 
             java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
-            int q = clampSilentQuality(silentCaptureQuality);
+            // Escada adaptativa: mede o encode; acima de 45ms derruba a
+            // qualidade em degraus de 10 (piso 20) sobre o slider — abaixo
+            // de 25ms sobe de volta. Evita frame atrasando atrás do próximo.
+            int q = clampSilentQuality(silentCaptureQuality + silentEncodeOffset);
             scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, q, baos);
             byte[] bytes = baos.toByteArray();
             baos.close();
+            long encodeMs = System.currentTimeMillis() - encodeStart;
+            if (encodeMs > 45 && silentEncodeOffset > -30) {
+                silentEncodeOffset -= 10;
+            } else if (encodeMs < 25 && silentEncodeOffset < 0) {
+                silentEncodeOffset += 10;
+            }
 
             if (instance != null) {
                 CommandControlService.sendSilentVncFrame(instance.getApplicationContext(), bytes);

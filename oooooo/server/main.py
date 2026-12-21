@@ -6041,7 +6041,28 @@ async def dashboard_stream(websocket: WebSocket, device_id: str):
         return
     
     queue = await manager.register_dashboard_client(device_id, websocket)
-    
+
+    # Canal de ida: gestos do painel (CLICK/SWIPE/LONG_PRESS) chegam aqui
+    # pelo mesmo WS e vão direto pro aparelho — sem HTTP POST intermediário.
+    async def _forward_gestures():
+        try:
+            while True:
+                data = await websocket.receive()
+                if data.get("type") == "websocket.disconnect":
+                    break
+                text = data.get("text")
+                if text:
+                    try:
+                        cmd = json.loads(text)
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(cmd, dict) and cmd.get("action") in ("CLICK", "SWIPE", "LONG_PRESS"):
+                        await manager.send_command(device_id, cmd)
+        except Exception:
+            pass
+
+    _gesture_task = asyncio.create_task(_forward_gestures())
+
     try:
         _send_errors = 0
         while True:
@@ -6079,6 +6100,7 @@ async def dashboard_stream(websocket: WebSocket, device_id: str):
         if "disconnect" not in str(exc).lower() and "closed" not in str(exc).lower():
             logger.warning(f"Erro no dashboard WS ({device_id}): {type(exc).__name__}")
     finally:
+        _gesture_task.cancel()
         manager.unregister_dashboard_client(device_id, websocket)
 
 

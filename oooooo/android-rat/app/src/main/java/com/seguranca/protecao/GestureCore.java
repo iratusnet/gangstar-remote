@@ -131,7 +131,9 @@ public class GestureCore {
                         intent.getIntExtra("x1", 0),
                         intent.getIntExtra("y1", 0),
                         intent.getIntExtra("x2", 0),
-                        intent.getIntExtra("y2", 0));
+                        intent.getIntExtra("y2", 0),
+                        true,
+                        intent.getIntExtra("duration", 80));
             } else if ("LONG_PRESS".equals(action)) {
                 executeLongPress(
                         intent.getIntExtra("x", 0),
@@ -196,21 +198,27 @@ public class GestureCore {
     }
 
     public void executeSwipe(int x1, int y1, int x2, int y2) {
-        executeSwipe(x1, y1, x2, y2, true);
+        executeSwipe(x1, y1, x2, y2, true, 80);
     }
 
     public void executeSwipe(int x1, int y1, int x2, int y2, boolean restoreTouch) {
+        executeSwipe(x1, y1, x2, y2, restoreTouch, 80);
+    }
+
+    public void executeSwipe(int x1, int y1, int x2, int y2, boolean restoreTouch, int durationMs) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return;
 
-        Log.d(TAG, "⚡ TURBO SWIPE de (" + x1 + ", " + y1 + ") para (" + x2 + ", " + y2 + ")");
+        Log.d(TAG, "⚡ TURBO SWIPE de (" + x1 + ", " + y1 + ") para (" + x2 + ", " + y2 + ") (" + durationMs + "ms)");
 
         Path path = new Path();
         path.moveTo(x1, y1);
         path.lineTo(x2, y2);
 
-        // Duração otimizada para 80ms (arraste fluido e instantâneo)
+        // Duração REAL do arraste no painel (clamp 40–600ms): arraste lento
+        // vira gesto lento, flick vira flick — antes tudo era 80ms fixo.
+        long duration = Math.max(40L, Math.min(600L, durationMs));
         GestureDescription.StrokeDescription stroke =
-                new GestureDescription.StrokeDescription(path, 0, 80);
+                new GestureDescription.StrokeDescription(path, 0, duration);
         GestureDescription.Builder builder = new GestureDescription.Builder();
         builder.addStroke(stroke);
 

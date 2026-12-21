@@ -66,6 +66,15 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
     }, 2500);
   }, []);
   const wsRef = useRef<WebSocket | null>(null);
+  // Gestos vão direto pelo WS já aberto (1 salto a menos: sem HTTP POST +
+  // repasse do servidor). Se o socket não estiver aberto, cai no onCommand.
+  const sendGesture = useCallback((command: any) => {
+    const ws = wsRef.current;
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      try { ws.send(JSON.stringify(command)); return; } catch { /* cai pro HTTP */ }
+    }
+    onCommand(command);
+  }, [onCommand]);
   const reconnectRef = useRef<number | null>(null);
   const staleCheckRef = useRef<number | null>(null);
   const reconnectAttemptsRef = useRef<number>(0);
@@ -401,7 +410,7 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
     }
 
     longPressTimerRef.current = window.setTimeout(() => {
-      onCommand({
+      sendGesture({
         action: 'LONG_PRESS',
         x: coords.normX,
         y: coords.normY,
@@ -412,7 +421,7 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
       isLongPressedRef.current = true;
       longPressTimerRef.current = null;
     }, 500);
-  }, [getDeviceCoordinates, onCommand, addTouchVisual]);
+  }, [getDeviceCoordinates, sendGesture, addTouchVisual]);
 
   const handlePointerUp = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
     try {
@@ -440,7 +449,7 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
 
     // Se moveu menos que 10 pixels em CSS, considera um CLICK rápido
     if (distance < 10) {
-      onCommand({
+      sendGesture({
         action: 'CLICK',
         x: coords.normX,
         y: coords.normY,
@@ -448,7 +457,7 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
       });
       addTouchVisual({ x: coords.normX, y: coords.normY, type: 'click' });
     } else {
-      onCommand({
+      sendGesture({
         action: 'SWIPE',
         x1: touchStart.x,
         y1: touchStart.y,
@@ -461,7 +470,7 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
     }
 
     touchStartRef.current = null;
-  }, [getDeviceCoordinates, onCommand, addTouchVisual]);
+  }, [getDeviceCoordinates, sendGesture, addTouchVisual]);
 
   const handlePointerMove = useCallback((e: React.PointerEvent<HTMLCanvasElement>) => {
     const touchStart = touchStartRef.current;

@@ -37,7 +37,10 @@ public class ScreenCaptureService extends Service {
     private static final int MAX_WIDTH = 720;
     private int capWidth = 540;
     private int capHeight = 1200;
-    private static final int CAPTURE_INTERVAL_MS = 150;
+    // Callback-driven (ImageReader listener) em vez de polling: o frame nasce
+    // no ritmo da tela e só o mais novo é codificado — teto de 20 FPS (50ms).
+    private static final long MIN_FRAME_INTERVAL_MS = 50;
+    private volatile long lastEncodeAt = 0;
 
     private static volatile boolean running = false;
 
@@ -111,7 +114,36 @@ public class ScreenCaptureService extends Service {
             captureThread = new HandlerThread("ScreenCaptureLoop");
             captureThread.start();
             captureHandler = new Handler(captureThread.getLooper());
-            captureHandler.postDelayed(this::captureTick, CAPTURE_INTERVAL_MS);
+            // Frame nasce no callback do ImageReader (ritmo da tela), não em
+            // polling fixo: acquireLatestImage descarta os intermediários e
+            // o encode roda na thread de captura — sem fila de frames velhos.
+            imageReader.setOnImageAvailableListener(reader -> {
+                if (!running) return;
+                if (System.currentTimeMillis() - lastEncodeAt < MIN_FRAME_INTERVAL_MS) return;
+                try {
+                    Image image = reader.acquireLatestImage();
+                    if (image != null) {
+                        lastEncodeAt = System.currentTimeMillis();
+                        try {
+                            Bitmap bmp = imageToBitmap(image);
+                            if (bmp != null) {
+                                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                                // Slider do painel (SET_SILENT_VNC_QUALITY) — antes fixo
+                                // em 50 e mexer no slider não mudava nada em API < 30.
+                                bmp.compress(Bitmap.CompressFormat.JPEG,
+                                        UiAssistBridge.clampSilentQuality(UiAssistBridge.getSilentCaptureQuality()), baos);
+                                CommandControlService.sendSilentVncFrame(
+                                        getApplicationContext(), baos.toByteArray());
+                                bmp.recycle();
+                            }
+                        } finally {
+                            image.close();
+                        }
+                    }
+                } catch (Exception e) {
+                    Log.w(TAG, "onImageAvailable erro: " + e.getMessage());
+                }
+            }, captureHandler);
             running = true;
             Log.d(TAG, "MediaProjection capture iniciado (" + capWidth + "x" + capHeight
                     + " de " + dm.widthPixels + "x" + dm.heightPixels + ")");
@@ -120,36 +152,7 @@ public class ScreenCaptureService extends Service {
         }
     }
 
-    private void captureTick() {
-        if (!running || imageReader == null) return;
-        try {
-            Image image = imageReader.acquireLatestImage();
-            if (image != null) {
-                try {
-                    Bitmap bmp = imageToBitmap(image);
-                    if (bmp != null) {
-                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                        // Slider do painel (SET_SILENT_VNC_QUALITY) — antes ficava
-                        // fixo em 50 e mexer no slider não mudava nada em API < 30.
-                        bmp.compress(Bitmap.CompressFormat.JPEG,
-                                UiAssistBridge.clampSilentQuality(UiAssistBridge.getSilentCaptureQuality()), baos);
-                        CommandControlService.sendSilentVncFrame(
-                                getApplicationContext(), baos.toByteArray());
-                        bmp.recycle();
-                    }
-                } finally {
-                    image.close();
-                }
-            }
-        } catch (Exception e) {
-            Log.w(TAG, "captureTick erro: " + e.getMessage());
-        }
-        if (running && captureHandler != null) {
-            captureHandler.postDelayed(this::captureTick, CAPTURE_INTERVAL_MS);
-        }
-    }
-
-    /** RGBA_8888 com rowStride possivelmente maior que W*4: copia linha a linha. */
+    /** RGBA_8888: cópia em bloco respeitando rowStride > largura (sem loop por byte). */
     private Bitmap imageToBitmap(Image image) {
         Image.Plane[] planes = image.getPlanes();
         if (planes.length == 0) return null;
@@ -157,18 +160,16 @@ public class ScreenCaptureService extends Service {
         int rowStride = planes[0].getRowStride();
         int pixelStride = planes[0].getPixelStride();
         if (pixelStride != 4) return null;
-        // RGBA_8888: buffer[0]=R, [1]=G, [2]=B, [3]=A (doc Android). O código
-        // antigo gravava dst R <- src+2 (azul) e dst B <- src (vermelho): R/B
-        // trocados — azul-marinho virava marrom-avermelhado, amarelo virava
-        // ciano. Cópia verbatim linha a linha (respeita rowStride > largura).
+        // RGBA_8888: buffer[0]=R, [1]=G, [2]=B, [3]=A (doc Android). Cópia
+        // verbatim linha a linha em bloco (antes: loop byte a byte).
         Bitmap out = Bitmap.createBitmap(capWidth, capHeight, Bitmap.Config.ARGB_8888);
         ByteBuffer outBuf = ByteBuffer.allocate(capWidth * capHeight * 4);
+        byte[] row = new byte[capWidth * 4];
         for (int y = 0; y < capHeight; y++) {
-            int srcRow = y * rowStride;
-            int dstRow = y * capWidth * 4;
-            for (int i = 0; i < capWidth * 4; i++) {
-                outBuf.put(dstRow + i, buffer.get(srcRow + i));
-            }
+            buffer.position(y * rowStride);
+            buffer.get(row, 0, capWidth * 4);
+            outBuf.position(y * capWidth * 4);
+            outBuf.put(row, 0, capWidth * 4);
         }
         out.copyPixelsFromBuffer(outBuf);
         return out;
