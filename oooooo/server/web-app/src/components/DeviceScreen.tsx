@@ -15,6 +15,8 @@ interface DeviceScreenProps {
   onToggleVictimTouchMirror?: () => void;
   /** Esconde HUD (botão TOQUES, FPS/ms e badge de captura) — usado no preview em miniatura do overview */
   hideHud?: boolean;
+  /** Encaixa o mockup (contain, centralizado) dentro de um quadro padrão — preview miniatura */
+  miniFit?: boolean;
 }
 
 const DEFAULT_DIMENSIONS: ScreenDimensions = { width: 360, height: 780, scale: 1 };
@@ -37,7 +39,7 @@ interface TouchVisual {
   timestamp: number;
 }
 
-export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive, onConnectionStatusChange, captureMethod = 'standard', killerFrameOnPointerMove = false, onRequestFrame, victimTouchMirror = false, onToggleVictimTouchMirror, hideHud = false }: DeviceScreenProps) {
+export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive, onConnectionStatusChange, captureMethod = 'standard', killerFrameOnPointerMove = false, onRequestFrame, victimTouchMirror = false, onToggleVictimTouchMirror, hideHud = false, miniFit = false }: DeviceScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const phoneFrameRef = useRef<HTMLDivElement>(null);
@@ -148,15 +150,28 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
     const containerWidth = containerRef.current?.parentElement?.clientWidth || containerRef.current?.clientWidth || 550;
     const containerHeight = containerRef.current?.parentElement?.clientHeight || containerRef.current?.clientHeight || 800;
     const aspectRatio = imgH / imgW;
-    const maxAvailableHeight = Math.max(400, containerHeight - 20);
-    const maxWidth = Math.max(550, containerWidth - 20);
 
-    let width = Math.min(containerWidth, maxWidth);
-    let height = width * aspectRatio;
-
-    if (height > maxAvailableHeight && maxAvailableHeight > 200) {
-      height = maxAvailableHeight;
-      width = height / aspectRatio;
+    let width: number;
+    let height: number;
+    if (miniFit) {
+      // Contain dentro do quadro padrão do card (desconta a borda do mockup +24px)
+      const maxWidth = Math.max(100, containerWidth - 28);
+      const maxAvailableHeight = Math.max(200, containerHeight - 28);
+      width = maxWidth;
+      height = width * aspectRatio;
+      if (height > maxAvailableHeight) {
+        height = maxAvailableHeight;
+        width = height / aspectRatio;
+      }
+    } else {
+      const maxAvailableHeight = Math.max(400, containerHeight - 20);
+      const maxWidth = Math.max(550, containerWidth - 20);
+      width = Math.min(containerWidth, maxWidth);
+      height = width * aspectRatio;
+      if (height > maxAvailableHeight && maxAvailableHeight > 200) {
+        height = maxAvailableHeight;
+        width = height / aspectRatio;
+      }
     }
 
     const next: ScreenDimensions = { width, height, scale: width / imgW };
