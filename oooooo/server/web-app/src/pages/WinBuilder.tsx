@@ -143,7 +143,15 @@ export default function WinBuilder({ onLogout }: WinBuilderProps) {
   return (
     <div className="flex h-screen bg-transparent text-blue-50 font-sans overflow-hidden">
       {/* Sidebar Principal */}
-      <DashboardSidebar onLogout={onLogout} />
+      <DashboardSidebar
+        onLogout={onLogout}
+        usage={{
+          total: devices.length,
+          online: devices.filter((d) => d.is_online).length,
+          offline: devices.filter((d) => !d.is_online).length,
+          apps: 0,
+        }}
+      />
 
       {/* Conteúdo Principal com tema Azul Elétrico & Sapphire Neon */}
       <div className="flex-1 flex flex-col h-full overflow-hidden">
