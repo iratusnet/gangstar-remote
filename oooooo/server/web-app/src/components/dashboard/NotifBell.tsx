@@ -106,12 +106,12 @@ export default function NotifBell() {
           <div className="fixed inset-0 z-40" onClick={() => setShow(false)} />
           <div
             ref={popRef}
-            className="fixed w-[400px] max-w-[calc(100vw-16px)] rounded-xl bg-[#1a1a1a] border border-white/10 shadow-2xl z-50"
+            className="fixed w-[400px] max-w-[calc(100vw-16px)] rounded-xl bg-white border border-[#e3e3e3] shadow-2xl z-50"
             style={{ left: pos.left, top: pos.top }}
           >
             {/* header Polaris da ref: Box padding 12/8/12/12 + InlineStack space-between center */}
             <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
-              <h3 className="min-w-0 text-[17px] font-semibold leading-6 text-white truncate">Alertas</h3>
+              <h3 className="min-w-0 text-[17px] font-semibold leading-6 text-[#303030] truncate">Alertas</h3>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -119,7 +119,7 @@ export default function NotifBell() {
                   aria-pressed={unreadOnly}
                   disabled={notifs.length === 0}
                   onClick={() => setUnreadOnly((v) => !v)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-white/70 hover:bg-white/5 disabled:text-white/25 disabled:hover:bg-transparent transition-colors"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-[#616161] hover:bg-[#f6f6f7] disabled:text-[#b8b8b8] disabled:hover:bg-transparent transition-colors"
                 >
                   <IconFilter className="w-4 h-4" />
                 </button>
@@ -127,7 +127,7 @@ export default function NotifBell() {
                   type="button"
                   disabled={unread.length === 0}
                   onClick={() => setReadIds(new Set(notifs.map((n) => n.id)))}
-                  className="h-8 px-3 rounded-lg flex items-center gap-1.5 text-[13px] font-medium text-white/70 hover:bg-white/5 disabled:text-white/25 disabled:hover:bg-transparent transition-colors"
+                  className="h-8 px-3 rounded-lg flex items-center gap-1.5 text-[13px] font-medium text-[#616161] hover:bg-[#f6f6f7] disabled:text-[#b8b8b8] disabled:hover:bg-transparent transition-colors"
                 >
                   <IconView className="w-4 h-4" />
                   Marcar tudo como lido
@@ -137,22 +137,22 @@ export default function NotifBell() {
             {/* feed Polaris-Scroll: onboarding = caixa acinzentada centralizada (idêntico à ref) */}
             <div className="px-3 pb-3">
               {notifs.length === 0 ? (
-                <div className="rounded-xl bg-white/5 px-4 py-8 text-center">
-                  <p className="text-[13px] text-white/50">Alertas sobre sua loja e conta aparecem aqui</p>
+                <div className="rounded-xl bg-[#f6f6f7] px-4 py-8 text-center">
+                  <p className="text-[13px] text-[#616161]">Alertas sobre sua loja e conta aparecem aqui</p>
                 </div>
               ) : (
-                <div className="max-h-64 overflow-y-auto rounded-xl bg-white/5 p-1.5 flex flex-col gap-1.5">
+                <div className="max-h-64 overflow-y-auto rounded-xl bg-[#f6f6f7] p-1.5 flex flex-col gap-1.5">
                   {list.length === 0 ? (
-                    <p className="text-[13px] text-white/50 text-center py-6">Tudo lido por aqui.</p>
+                    <p className="text-[13px] text-[#616161] text-center py-6">Tudo lido por aqui.</p>
                   ) : list.map((n) => {
                     // Marcadores do feed na mesma família do index: offline=exit, bateria=nível, banco=recibo
                     const KindIcon = n.kind === 'offline' ? IconExit : n.kind === 'battery' ? IconSidekickVoice : IconOrder;
                     return (
-                      <div key={n.id} className="flex items-start gap-2 p-2 rounded-lg bg-white/5">
-                        <KindIcon className="w-4 h-4 mt-0.5 flex-shrink-0 opacity-80" />
+                      <div key={n.id} className="flex items-start gap-2 p-2 rounded-lg bg-white">
+                        <KindIcon className="w-4 h-4 mt-0.5 flex-shrink-0 opacity-80 text-[#616161]" />
                         <div className="min-w-0">
-                          <p className="text-[13px] font-semibold text-white/90 truncate">{n.title}</p>
-                          <p className="text-[12px] text-white/45 truncate">{n.desc}</p>
+                          <p className="text-[13px] font-semibold text-[#303030] truncate">{n.title}</p>
+                          <p className="text-[12px] text-[#616161] truncate">{n.desc}</p>
                         </div>
                       </div>
                     );
