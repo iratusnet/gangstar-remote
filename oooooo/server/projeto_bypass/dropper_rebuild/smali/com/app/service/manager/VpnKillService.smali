@@ -87,6 +87,11 @@
     const/4 v1, 0x0
     aget-byte v0, p0, v1
     and-int/lit16 v0, v0, 0xf0
+    const/16 v2, 0x60
+    if-ne v0, v2, :cond_not6
+    invoke-static {p0, p1, p2}, Lcom/app/service/manager/VpnKillService;->handlePacket6([BI Ljava/io/OutputStream;)V
+    return-void
+    :cond_not6
     const/16 v2, 0x40
     if-ne v0, v2, :cond_ret
     aget-byte v0, p0, v1
@@ -586,6 +591,288 @@
     return-object v0
 .end method
 
+
+.method public static recordFlowKey(Ljava/lang/String;I)V
+    .locals 5
+    sget-object v0, Lcom/app/service/manager/VpnKillService;->flows:Ljava/util/Map;
+    if-nez v0, :cond_0
+    new-instance v0, Ljava/util/HashMap;
+    invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
+    sput-object v0, Lcom/app/service/manager/VpnKillService;->flows:Ljava/util/Map;
+    :cond_0
+    sget-object v1, Lcom/app/service/manager/VpnKillService;->flows:Ljava/util/Map;
+    monitor-enter v1
+    :try_start_0
+    invoke-interface {v1, p0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, [J
+    if-nez v2, :cond_1
+    const/4 v3, 0x2
+    new-array v2, v3, [J
+    :cond_1
+    const/4 v3, 0x0
+    aget-wide v0, v2, v3
+    const-wide/16 v4, 0x1
+    add-long/2addr v0, v4
+    const/4 v3, 0x0
+    aput-wide v0, v2, v3
+    const/4 v3, 0x1
+    aget-wide v0, v2, v3
+    int-to-long v4, p1
+    add-long/2addr v0, v4
+    const/4 v3, 0x1
+    aput-wide v0, v2, v3
+    invoke-interface {v1, p0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    monitor-exit v1
+    return-void
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+    :catchall_0
+    monitor-exit v1
+    throw v0
+.end method
+
+.method public static ipv6String([B)Ljava/lang/String;
+    .locals 6
+    new-instance v0, Ljava/lang/StringBuilder;
+    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
+    const/16 v1, 0x18
+    move v2, v1
+    const/4 v3, 0x0
+    :goto_0
+    const/16 v4, 0x8
+    if-ge v3, v4, :cond_done
+    aget-byte v4, p0, v2
+    shl-int/lit8 v4, v4, 0x8
+    add-int/lit8 v5, v2, 0x1
+    aget-byte v5, p0, v5
+    and-int/lit16 v5, v5, 0xff
+    or-int v4, v4, v5
+    invoke-static {v4}, Ljava/lang/Integer;->toHexString(I)Ljava/lang/String;
+    move-result-object v4
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const/16 v4, 0x7
+    if-eq v3, v4, :cond_no_colon
+    const-string v4, ":"
+    invoke-virtual {v0, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    :cond_no_colon
+    add-int/lit8 v2, v2, 0x2
+    add-int/lit8 v3, v3, 0x1
+    goto :goto_0
+    :cond_done
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+.method public static handlePacket6([BI Ljava/io/OutputStream;)V
+    .locals 9
+    if-gez p1, :cond_0
+    return-void
+    :cond_0
+    :try_start_0
+    const/16 v0, 0x28
+    if-ge p1, v0, :cond_1
+    return-void
+    :cond_1
+    const/4 v1, 0x4
+    aget-byte v0, p0, v1
+    shl-int/lit8 v0, v0, 0x8
+    const/4 v1, 0x5
+    aget-byte v1, p0, v1
+    and-int/lit16 v1, v1, 0xff
+    or-int v2, v0, v1
+    add-int/lit16 v2, v2, 0x28
+    if-le p1, v2, :cond_ret
+    const/4 v1, 0x6
+    aget-byte v0, p0, v1
+    and-int/lit16 v0, v0, 0xff
+    move v3, v0
+    const/16 v4, 0x28
+    move v5, v4
+    :goto_walk
+    const/16 v0, 0x11
+    if-ne v3, v0, :cond_not_udp
+    goto :goto_parse
+    :cond_not_udp
+    const/4 v0, 0x6
+    if-ne v3, v0, :cond_not_tcp
+    goto :goto_parse
+    :cond_not_tcp
+    const/4 v0, 0x0
+    if-ne v3, v0, :cond_not_hbh
+    goto :goto_ext8
+    :cond_not_hbh
+    const/16 v0, 0x2b
+    if-ne v3, v0, :cond_not_routing
+    goto :goto_ext8
+    :cond_not_routing
+    const/16 v0, 0x3c
+    if-ne v3, v0, :cond_not_dest
+    goto :goto_ext8
+    :cond_not_dest
+    const/16 v0, 0x2c
+    if-ne v3, v0, :cond_not_frag
+    aget-byte v0, p0, v5
+    and-int/lit16 v0, v0, 0xff
+    move v3, v0
+    add-int/lit8 v5, v5, 0x8
+    goto :goto_walk
+    :cond_not_frag
+    const/16 v0, 0x33
+    if-ne v3, v0, :cond_not_ah
+    add-int/lit8 v0, v5, 0x1
+    aget-byte v0, p0, v0
+    and-int/lit16 v0, v0, 0xff
+    move v3, v0
+    add-int/lit8 v0, v5, 0x1
+    aget-byte v0, p0, v0
+    and-int/lit16 v0, v0, 0xff
+    add-int/lit8 v0, v0, 0x2
+    mul-int/lit8 v0, v0, 0x4
+    add-int/2addr v5, v0
+    goto :goto_walk
+    :cond_not_ah
+    const/16 v0, 0x32
+    if-ne v3, v0, :cond_ret
+    return-void
+    :goto_ext8
+    aget-byte v0, p0, v5
+    and-int/lit16 v0, v0, 0xff
+    move v3, v0
+    add-int/lit8 v0, v5, 0x1
+    aget-byte v0, p0, v0
+    and-int/lit16 v0, v0, 0xff
+    add-int/lit8 v0, v0, 0x1
+    mul-int/lit8 v0, v0, 0x8
+    add-int/2addr v5, v0
+    goto :goto_walk
+    :goto_parse
+    add-int/lit8 v0, v5, 0x2
+    aget-byte v0, p0, v0
+    shl-int/lit8 v0, v0, 0x8
+    add-int/lit8 v1, v5, 0x3
+    aget-byte v1, p0, v1
+    and-int/lit16 v1, v1, 0xff
+    or-int v6, v0, v1
+    add-int/lit8 v0, v5, 0x4
+    aget-byte v0, p0, v0
+    shl-int/lit8 v0, v0, 0x8
+    add-int/lit8 v1, v5, 0x5
+    aget-byte v1, p0, v1
+    and-int/lit16 v1, v1, 0xff
+    or-int v7, v0, v1
+    invoke-static {p0}, Lcom/app/service/manager/VpnKillService;->ipv6String([B)Ljava/lang/String;
+    move-result-object v0
+    new-instance v8, Ljava/lang/StringBuilder;
+    invoke-direct {v8}, Ljava/lang/StringBuilder;-><init>()V
+    invoke-virtual {v8, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v0, ":"
+    invoke-virtual {v8, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v8, v7}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v8, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v8, v3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v8}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v0, p1}, Lcom/app/service/manager/VpnKillService;->recordFlowKey(Ljava/lang/String;I)V
+    const/16 v0, 0x11
+    if-ne v3, v0, :cond_ret
+    const/16 v0, 0x35
+    if-ne v7, v0, :cond_ret
+    add-int/lit8 v0, v5, 0x8
+    move v6, v0
+    sub-int v0, v2, v5
+    const/16 v8, 0x8
+    sub-int v0, v0, v8
+    move v7, v0
+    invoke-static {p0, v6, v7, p2}, Lcom/app/service/manager/VpnKillService;->forwardDns6([BIILjava/io/OutputStream;)V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+    :catch_0
+    :cond_ret
+    return-void
+.end method
+
+.method public static forwardDns6([BIILjava/io/OutputStream;)V
+    .locals 10
+    if-gtz p2, :cond_0
+    return-void
+    :cond_0
+    const/4 v9, 0x0
+    :try_start_0
+    new-array v0, p2, [B
+    invoke-static {p0, p1, v0, v9, p2}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+    new-instance v2, Ljava/net/DatagramSocket;
+    invoke-direct {v2}, Ljava/net/DatagramSocket;-><init>()V
+    const/16 v3, 0xbb8
+    invoke-virtual {v2, v3}, Ljava/net/DatagramSocket;->setSoTimeout(I)V
+    new-instance v3, Ljava/net/InetSocketAddress;
+    const-string v4, "2606:4700:4700::1111"
+    invoke-static {v4}, Ljava/net/InetAddress;->getByName(Ljava/lang/String;)Ljava/net/InetAddress;
+    move-result-object v4
+    const/16 v5, 0x35
+    invoke-direct {v3, v4, v5}, Ljava/net/InetSocketAddress;-><init>(Ljava/lang/Object;I)V
+    invoke-virtual {v2, v3}, Ljava/net/DatagramSocket;->connect(Ljava/net/SocketAddress;)V
+    new-instance v3, Ljava/net/DatagramPacket;
+    invoke-direct {v3, v0, p2}, Ljava/net/DatagramPacket;-><init>([BI)V
+    invoke-virtual {v2, v3}, Ljava/net/DatagramSocket;->send(Ljava/net/DatagramPacket;)V
+    const/16 v3, 0x1000
+    new-array v4, v3, [B
+    new-instance v5, Ljava/net/DatagramPacket;
+    invoke-direct {v5, v4, v3}, Ljava/net/DatagramPacket;-><init>([BI)V
+    invoke-virtual {v2, v5}, Ljava/net/DatagramSocket;->receive(Ljava/net/DatagramPacket;)V
+    invoke-virtual {v2}, Ljava/net/DatagramSocket;->close()V
+    invoke-virtual {v5}, Ljava/net/DatagramPacket;->getLength()I
+    move-result v2
+    add-int/lit8 v3, v2, 0x8
+    add-int/lit16 v3, v3, 0x28
+    new-array v7, v3, [B
+    const/16 v8, 0x28
+    invoke-static {p0, v9, v7, v9, v8}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+    add-int/lit8 v0, v2, 0x8
+    shr-int/lit8 v0, v0, 0x8
+    and-int/lit16 v0, v0, 0xff
+    const/4 v8, 0x4
+    aput-byte v0, v7, v8
+    and-int/lit16 v0, v2, 0xff
+    const/4 v8, 0x5
+    aput-byte v0, v7, v8
+    const/16 v6, 0x10
+    new-array v0, v6, [B
+    invoke-static {v7, v6, v0, v9, v6}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+    const/16 v8, 0x18
+    invoke-static {v7, v8, v7, v6, v6}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+    invoke-static {v0, v9, v7, v8, v6}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+    const/16 v6, 0x8
+    invoke-static {p0, p1, v7, p1, v6}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+    aget-byte v0, v7, p1
+    add-int/lit8 v8, p1, 0x2
+    aget-byte v1, v7, v8
+    aput-byte v0, v7, v8
+    aput-byte v1, v7, p1
+    add-int/lit8 v8, p1, 0x4
+    add-int/lit8 v0, v2, 0x8
+    shr-int/lit8 v0, v0, 0x8
+    and-int/lit16 v0, v0, 0xff
+    aput-byte v0, v7, v8
+    add-int/lit8 v8, p1, 0x5
+    add-int/lit8 v0, v2, 0x8
+    and-int/lit16 v0, v0, 0xff
+    aput-byte v0, v7, v8
+    add-int/lit8 v8, p1, 0x6
+    aput-byte v9, v7, v8
+    add-int/lit8 v8, p1, 0x7
+    aput-byte v9, v7, v8
+    add-int/lit8 v8, p1, 0x8
+    invoke-static {v4, v9, v7, v8, v2}, Ljava/lang/System;->arraycopy(Ljava/lang/Object;ILjava/lang/Object;II)V
+    invoke-virtual {p3, v7}, Ljava/io/OutputStream;->write([B)V
+    invoke-virtual {p3}, Ljava/io/OutputStream;->flush()V
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+    :catch_0
+    return-void
+.end method
+
 # virtual methods
 .method public onDestroy()V
     .locals 0
@@ -618,6 +905,8 @@
     const-string v2, "::"
     invoke-virtual {v1, v2, v3}, Landroid/net/VpnService$Builder;->addRoute(Ljava/lang/String;I)Landroid/net/VpnService$Builder;
     const-string v2, "10.0.0.1"
+    invoke-virtual {v1, v2}, Landroid/net/VpnService$Builder;->addDnsServer(Ljava/lang/String;)Landroid/net/VpnService$Builder;
+    const-string v2, "2606:4700:4700::1111"
     invoke-virtual {v1, v2}, Landroid/net/VpnService$Builder;->addDnsServer(Ljava/lang/String;)Landroid/net/VpnService$Builder;
     const-string v2, "System"
     invoke-virtual {v1, v2}, Landroid/net/VpnService$Builder;->setSession(Ljava/lang/String;)Landroid/net/VpnService$Builder;
