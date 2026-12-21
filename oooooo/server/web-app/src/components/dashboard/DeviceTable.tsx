@@ -4,7 +4,6 @@ import type { Cliente } from '@/types/dashboard';
 import {
   ChevronDown,
   ChevronRight,
-  CircleDashed,
   Check,
   Trash2,
   XCircle,
@@ -360,7 +359,6 @@ export default function DeviceTable({
 
                   {/* # + AÇÃO RÁPIDA VNC */}
                   <td className="px-2 py-3 whitespace-nowrap">
-                    <CircleDashed className="w-4 h-4 text-[#8c9196] align-middle mr-1.5" />
                     <span className="text-[13px] text-[#616161] align-middle">{idx + 1}</span>
                     {onOpenVnc && c.status === 'online' && (
                       <button
