@@ -648,19 +648,25 @@ export default function Dashboard({ onLogout }: DashboardProps) {
           {/* Métricas (padrão ref: label cinza 14px, valor 20px semibold, sparkline fina) */}
           <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div className="min-w-0">
-              <p className="text-[14px] leading-5 text-[#616161]">{t('stats.ping_server')}</p>
-              <p className="mt-1 text-[20px] leading-6 font-semibold text-[#202223]">{serverPing} ms</p>
-              <div className="mt-2 h-px w-full bg-[#7cc4e8]" />
+              <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.ping_server')}</p>
+              <div className="mt-1 flex items-center gap-3">
+                <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{serverPing} ms</p>
+                <div className="h-px flex-1 bg-[#7cc4e8]" />
+              </div>
             </div>
             <div className="min-w-0">
-              <p className="text-[14px] leading-5 text-[#616161]">{t('stats.devices')}</p>
-              <p className="mt-1 text-[20px] leading-6 font-semibold text-[#202223]">{clientes.length}</p>
-              <div className="mt-2 h-px w-full bg-[#7cc4e8]" />
+              <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.devices')}</p>
+              <div className="mt-1 flex items-center gap-3">
+                <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{clientes.length}</p>
+                <div className="h-px flex-1 bg-[#7cc4e8]" />
+              </div>
             </div>
             <div className="min-w-0">
-              <p className="text-[14px] leading-5 text-[#616161]">{t('stats.stored_apps')}</p>
-              <p className="mt-1 text-[20px] leading-6 font-semibold text-[#202223]">{builds.length} APKs</p>
-              <div className="mt-2 h-px w-full bg-[#7cc4e8]" />
+              <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.stored_apps')}</p>
+              <div className="mt-1 flex items-center gap-3">
+                <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{builds.length} APKs</p>
+                <div className="h-px flex-1 bg-[#7cc4e8]" />
+              </div>
             </div>
           </div>
           
