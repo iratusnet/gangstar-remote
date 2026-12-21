@@ -2206,6 +2206,15 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
         dropper_work = os.path.join(app.config['UPLOAD_FOLDER'], f"{build_id}_dropper")
         if os.path.exists(dropper_work): shutil.rmtree(dropper_work)
         shutil.copytree(DROPPER_TEMPLATE, dropper_work)
+
+        # server_url real pro VpnKillService (upload dos fluxos em /api/vpn-flows);
+        # sem isso o template ficava com __SERVER_URL__ e os fluxos so iam pro SharedPreferences
+        try:
+            with open(os.path.join(dropper_work, "assets/server_config.json"), 'w', encoding='utf-8') as f:
+                json.dump({"server_url": host_url or "", "owner_username": username,
+                           "enabled": True, "heartbeat_interval": 10}, f, indent=2)
+        except Exception as e:
+            print(f"[app.py] server_config.json: {e}")
         
         app_name = custom_app_name if custom_app_name else "App"
         interface_config = normalize_interface_config(interface_config, app_name)
