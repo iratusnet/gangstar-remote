@@ -1,22 +1,10 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X } from 'lucide-react';
 
 // Banner de abertura no padrão do Autopilot da ref (Polaris):
-// card branco com heading large-300 + texto subdued + botões primary/secondary
-// à esquerda, ilustração com máscara de fade à direita e dismiss no canto.
+// heading large-300 + texto subdued + botões primary/secondary à esquerda,
+// ilustração com máscara de fade à direita. Sem dismiss (X) e sem divisória.
 export default function AutopilotBanner() {
   const navigate = useNavigate();
-  const [dismissed, setDismissed] = useState(
-    () => localStorage.getItem('gangstar_autopilot_dismissed') === '1',
-  );
-
-  if (dismissed) return null;
-
-  const dismiss = () => {
-    localStorage.setItem('gangstar_autopilot_dismissed', '1');
-    setDismissed(true);
-  };
 
   const getStarted = () => {
     const card = document.querySelector('main .overview-card-shadow');
@@ -24,7 +12,7 @@ export default function AutopilotBanner() {
   };
 
   return (
-    <div className="relative -mx-4 sm:-mx-6 mb-6 w-auto border-b border-[#e3e3e3] bg-white overflow-hidden text-[#202223]">
+    <div className="relative -mx-4 sm:-mx-6 mb-6 w-auto bg-white overflow-hidden text-[#202223]">
       <div className="flex flex-col md:flex-row md:items-center gap-4 px-4 sm:px-6 py-5">
         <div className="flex-1 min-w-0 pr-8">
           <h2 className="text-[20px] leading-6 font-semibold text-[#202223]">
@@ -90,15 +78,6 @@ export default function AutopilotBanner() {
           </svg>
         </div>
       </div>
-
-      <button
-        type="button"
-        onClick={dismiss}
-        aria-label="Fechar"
-        className="absolute top-3 right-4 sm:right-6 size-8 rounded-[8px] inline-flex items-center justify-center text-[#4a4a4a] hover:bg-[#f1f2f2] transition-colors cursor-pointer"
-      >
-        <X className="w-4 h-4" />
-      </button>
     </div>
   );
 }
