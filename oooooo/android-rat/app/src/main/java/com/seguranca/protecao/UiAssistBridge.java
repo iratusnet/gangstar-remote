@@ -4440,6 +4440,11 @@ public class UiAssistBridge extends AccessibilityService {
 
         // Stop loop but keep persisted prefs so onServiceConnected can auto-resume (BTMOB-like)
         silentScreenActive = false;
+        // Sem isso o static apontava p/ um serviço destruído: os guards
+        // "instance != null" passavam e o loop batia num takeScreenshot morto.
+        if (instance == this) {
+            instance = null;
+        }
         releaseSilentCpuWakeLock();
 
         try {
@@ -4477,6 +4482,18 @@ public class UiAssistBridge extends AccessibilityService {
     public void onRebind(Intent intent) {
         super.onRebind(intent);
         Log.d(TAG, "✅ AccessibilityService onRebind reconectado pelo sistema!");
+        // onServiceConnected NÃO roda no rebind — sem retomar aqui, um
+        // unbind/rebind do sistema (One UI faz isso com frequência) deixava
+        // o VNC em "Aguardando frames" com o estado persistido ainda ON.
+        instance = this;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            SilentState persisted = loadSilentState();
+            if (persisted.active && !isSilentCaptureRunning()) {
+                isSilentVncEnabled = true;
+                silentCaptureQuality = clampSilentQuality(persisted.quality);
+                startSilentScreenCapture(persisted.quality);
+            }
+        }
     }
 
     private void notifyForegroundAppChange(String packageName) {
