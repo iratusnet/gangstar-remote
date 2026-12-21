@@ -706,6 +706,10 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         onLogout={onLogout}
         isMobile={isMobile}
         usage={{ total: clientes.length, online: onlineCount, offline: offlineCount, apps: builds.length }}
+        onOpenProfile={() => {
+          loadUserProfile();
+          setShowProfileModal(true);
+        }}
       />
 
       <div className={`flex-1 flex flex-col h-full min-w-0 relative z-10 overflow-hidden`}>
@@ -815,11 +819,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               onMyApps={() => {
                 setShowMyAppsModal(true);
                 loadBuilds();
-              }}
-              showProfile
-              onProfile={() => {
-                loadUserProfile();
-                setShowProfileModal(true);
               }}
               showRadar
               radarOpen={isSidebarOpen}
