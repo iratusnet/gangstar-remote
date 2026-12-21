@@ -113,6 +113,11 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
             miniFit
           />
         </div>
+        {/* Gradiente preto embaçado no topo: blur forte no início, desvanecendo para a tela normal para baixo */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-[32%] z-10 pointer-events-none bg-gradient-to-b from-black/70 via-black/35 to-transparent backdrop-blur-[8px] [mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_0%,black_45%,transparent_100%)]"
+        />
         {isBlackScreen && (
           <div className="absolute inset-0 bg-black/90 z-30 flex items-center justify-center">
             <span className="text-[10px] font-mono text-white font-bold tracking-wider">TELA PRETA ATIVA</span>
