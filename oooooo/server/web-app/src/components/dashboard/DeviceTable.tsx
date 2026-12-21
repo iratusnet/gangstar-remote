@@ -93,13 +93,13 @@ function PolarisCheckbox({
         e.stopPropagation();
         onToggle();
       }}
-      className={`size-5 rounded-[4px] border inline-flex items-center justify-center cursor-pointer transition-colors align-middle ${
+      className={`size-2.5 rounded-[2px] border inline-flex items-center justify-center cursor-pointer transition-colors align-middle ${
         checked
           ? 'bg-[#202223] border-[#202223]'
           : 'bg-white border-[#8c9196] hover:border-[#202223]'
       }`}
     >
-      {checked && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
+      {checked && <Check className="w-2 h-2 text-white" strokeWidth={4} />}
     </button>
   );
 }
