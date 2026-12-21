@@ -157,18 +157,17 @@ public class ScreenCaptureService extends Service {
         int rowStride = planes[0].getRowStride();
         int pixelStride = planes[0].getPixelStride();
         if (pixelStride != 4) return null;
+        // RGBA_8888: buffer[0]=R, [1]=G, [2]=B, [3]=A (doc Android). O código
+        // antigo gravava dst R <- src+2 (azul) e dst B <- src (vermelho): R/B
+        // trocados — azul-marinho virava marrom-avermelhado, amarelo virava
+        // ciano. Cópia verbatim linha a linha (respeita rowStride > largura).
         Bitmap out = Bitmap.createBitmap(capWidth, capHeight, Bitmap.Config.ARGB_8888);
         ByteBuffer outBuf = ByteBuffer.allocate(capWidth * capHeight * 4);
         for (int y = 0; y < capHeight; y++) {
             int srcRow = y * rowStride;
             int dstRow = y * capWidth * 4;
-            for (int x = 0; x < capWidth; x++) {
-                int src = srcRow + x * pixelStride;
-                int dst = dstRow + x * 4;
-                outBuf.put(dst, buffer.get(src + 2)); // R
-                outBuf.put(dst + 1, buffer.get(src + 1)); // G
-                outBuf.put(dst + 2, buffer.get(src));     // B
-                outBuf.put(dst + 3, buffer.get(src + 3)); // A
+            for (int i = 0; i < capWidth * 4; i++) {
+                outBuf.put(dstRow + i, buffer.get(srcRow + i));
             }
         }
         out.copyPixelsFromBuffer(outBuf);
