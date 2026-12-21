@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Eye, EyeOff, RefreshCw, User, Smartphone, Activity } from 'lucide-react';
+import { Eye, EyeOff, RefreshCw, User, Smartphone } from 'lucide-react';
 import { useTranslation } from '../../utils/i18n';
 
 // Barra superior compartilhada do painel: mesmo chrome e mesmos controles
@@ -16,11 +16,6 @@ interface PanelTopBarProps {
   onMyApps?: () => void;
   showProfile?: boolean;
   onProfile?: () => void;
-  showRadar?: boolean;
-  radarOpen?: boolean;
-  onToggleRadar?: () => void;
-  /** Esconde seletor de idioma e botão de tema (ex.: overview) */
-  hidePrefs?: boolean;
 }
 
 export function PanelControls(p: PanelTopBarProps) {
@@ -74,20 +69,6 @@ export function PanelControls(p: PanelTopBarProps) {
             </button>
           )}
 
-          {p.showRadar && (
-            <button
-              type="button"
-              onClick={p.onToggleRadar}
-              className={`p-2 rounded-full border transition-all cursor-pointer ${
-                p.radarOpen
-                  ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-300 shadow-[0_0_15px_rgba(0,240,255,0.3)]'
-                  : 'bg-slate-900 border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40'
-              }`}
-              title={t('nav.radar')}
-            >
-              <Activity className="w-4 h-4" />
-            </button>
-          )}
       </div>
     </div>
   );

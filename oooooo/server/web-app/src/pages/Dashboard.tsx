@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { devicesAPI, apkStudioAPI, authAPI, getApiBaseUrl } from '../services/api';
+import { devicesAPI, apkStudioAPI, authAPI } from '../services/api';
 import type { Device } from '../types';
-import { RefreshCw, Package, Volume2, VolumeX, Activity, Trash2, Smartphone, Sparkles, Download, X, User, Wifi, Copy } from 'lucide-react';
+import { RefreshCw, Package, Smartphone, Download, X, User, Wifi, Copy } from 'lucide-react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
 import { PanelTopBarShell, PanelControls, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 import DeviceTable from '../components/dashboard/DeviceTable';
@@ -180,9 +180,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
   const [devices, setDevices] = useState<Device[]>([]);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [toasts, setToasts] = useState<any[]>([]);
-  const [activityLog, setActivityLog] = useState<ActivityEvent[]>([]);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [soundEnabled] = useState(true);
   const [hideIps, setHideIps] = useState<boolean>(() => localStorage.getItem('hide_ips') !== 'false');
   const prevDevicesRef = useRef<Device[]>([]);
   const [serverPing, setServerPing] = useState<number>(14);
@@ -406,67 +404,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
     }
   };
 
-  const loadActivityFeed = useCallback(async () => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await fetch(`${getApiBaseUrl()}/api/activity-feed`, {
-        headers: { 'Authorization': `Bearer ${token}` }
-      });
-      let serverEvents: any[] = [];
-      if (response.ok) {
-        const data = await response.json();
-        if (Array.isArray(data)) {
-          serverEvents = data;
-        }
-      }
-
-      // Merge com bancos ativos em tempo real dos dispositivos online
-      const liveBankEvents: ActivityEvent[] = [];
-      devices.forEach(dev => {
-        if (dev.is_online && dev.active_bank) {
-          const modelName = `${dev.manufacturer || ''} ${dev.model || ''}`.trim().toUpperCase() || dev.device_id;
-          const appName = dev.active_bank.appName || 'Banco';
-          liveBankEvents.push({
-            id: `active-live-${dev.device_id}`,
-            type: 'bank_open',
-            deviceId: dev.device_id,
-            deviceModel: modelName,
-            title: `🚨 BANCO ABERTO: ${appName}`,
-            description: `Acessando conta bancária agora!`,
-            timestamp: new Date().toLocaleTimeString('pt-BR'),
-            bankPackage: dev.active_bank.package,
-            iconB64: dev.active_bank.icon
-          });
-        }
-      });
-
-      const combined = [...liveBankEvents, ...serverEvents];
-      const seenKeys = new Set<string>();
-      const uniqueBankEvents = combined.filter(e => {
-        const isBankAlert = e.type === 'bank_open' || e.type === 'bank_close' || (e.title && e.title.includes('BANCO'));
-        if (!isBankAlert) return false;
-        const key = `${e.deviceId}-${e.type}-${e.bankPackage || ''}`;
-        if (seenKeys.has(key)) return false;
-        seenKeys.add(key);
-        return true;
-      });
-
-      setActivityLog(uniqueBankEvents.slice(0, 50));
-    } catch (err) {
-      console.error('Erro ao carregar feed de atividades:', err);
-    }
-  }, [devices]);
-
-  useEffect(() => {
-    loadActivityFeed();
-    const actInterval = setInterval(() => {
-      if (!document.hidden) {
-        loadActivityFeed();
-      }
-    }, 1000);
-    return () => clearInterval(actInterval);
-  }, [loadActivityFeed]);
-
   useEffect(() => {
     if (devices.length === 0) return;
     
@@ -495,6 +432,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         });
         if (shouldNotify) {
           playConnectionSound();
+          showToast('📶 APARELHO CONECTADO', modelName + ' estabeleceu conexão ativa.', 'closed', '');
         }
       }
       
@@ -511,6 +449,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         });
         if (shouldNotify) {
           playDisconnectionSound();
+          showToast('⚠️ APARELHO DESCONECTADO', modelName + ' perdeu conexão com o servidor.', 'closed', '');
         }
       }
       
@@ -609,16 +548,11 @@ export default function Dashboard({ onLogout }: DashboardProps) {
             timestamp: nowStr
           });
           playConnectionSound();
+          showToast('✨ NOVO APARELHO INSTALADO', modelName + ' registrado no painel.', 'closed', '');
         }
       });
     }
     if (newEvents.length > 0) {
-      const bankOpenOnlyEvents = newEvents.filter(e => e.type === 'bank_open' && (e.title ? e.title.includes('BANCO ABERTO') : true));
-      if (bankOpenOnlyEvents.length > 0) {
-        setActivityLog((prev) => {
-          return [...bankOpenOnlyEvents, ...prev].slice(0, 50);
-        });
-      }
       
       const openedBankEvents = newEvents.filter(e => e.type === 'bank_open');
       const closedBankEvents = newEvents.filter(e => e.type === 'bank_close');
@@ -802,9 +736,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                 setShowMyAppsModal(true);
                 loadBuilds();
               }}
-              showRadar
-              radarOpen={isSidebarOpen}
-              onToggleRadar={() => setIsSidebarOpen(!isSidebarOpen)}
             />
           </div>
 
@@ -899,118 +830,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
           </div>
         </main>
 
-        {/* HUD DE NOTIFICAÇÕES LATERAIS */}
-        {isSidebarOpen && !isMobile && (
-          <div id="tour-banking-radar" className="w-80 border-l border-cyan-500/20 bg-[#030919]/40 backdrop-blur-md flex flex-col flex-shrink-0 text-slate-300 relative transition-all duration-300 ease-in-out shadow-[-10px_0_30px_rgba(0,0,0,0.5)]">
-            <div className="p-4 border-b border-cyan-500/20 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <Activity className="w-4 h-4 text-cyan-400 animate-pulse" />
-                <span className="text-xs font-black tracking-widest text-cyan-300 font-mono">RADAR DE ALERTAS</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => setSoundEnabled(!soundEnabled)}
-                  className={`p-1.5 rounded-lg transition-colors ${soundEnabled ? 'text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20' : 'text-slate-500 hover:bg-slate-800'}`}
-                  title={soundEnabled ? "Mudar para Silencioso" : "Ativar Som"}
-                >
-                  {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-                </button>
-                <button
-                  onClick={() => setActivityLog([])}
-                  className="p-1.5 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
-                  title="Limpar Feed"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-            
-            <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
-              {activityLog.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-center p-4 text-slate-500 space-y-3">
-                  <div className="p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
-                    <Sparkles className="w-7 h-7 animate-pulse" />
-                  </div>
-                  <p className="text-xs font-bold text-slate-300">Sem atividades recentes</p>
-                  <p className="text-[11px] text-slate-500 leading-relaxed">Aparelhos conectados ou acessos a bancos aparecerão aqui em tempo real.</p>
-                </div>
-
-              ) : (
-                activityLog.map((event) => {
-                  const isBank = event.type === 'bank_open' || event.type === 'bank_close';
-                  const isNumeric = event.type === 'numeric_keypad' || event.title.includes('NUMÉRICO');
-                  const isKeylog = event.type === 'keylog' || event.title.includes('TECLADO');
-                  const isOpen = event.type === 'bank_open';
-                  const isOnline = event.type === 'device_online';
-                  const isOffline = event.type === 'device_offline';
-                  
-                  let cardStyle = "bg-[#0b132b]/40 border border-slate-800/80";
-                  
-                  if (isOpen) {
-                    cardStyle = "bg-[#180a0f]/90 border-2 border-red-500/60 shadow-[0_0_15px_rgba(239,68,68,0.15)]";
-                  } else if (isNumeric) {
-                    cardStyle = "bg-[#1c1809]/90 border-2 border-amber-400/80 shadow-[0_0_15px_rgba(245,158,11,0.2)]";
-                  } else if (isKeylog) {
-                    cardStyle = "bg-[#0a1428]/90 border border-cyan-500/50 shadow-[0_0_12px_rgba(6,182,212,0.15)]";
-                  } else if (isOnline) {
-                    cardStyle = "bg-[#0a1428]/90 border border-cyan-500/40 shadow-[0_0_12px_rgba(6,182,212,0.1)]";
-                  } else if (isOffline) {
-                    cardStyle = "bg-[#1a140c]/80 border border-amber-500/30";
-                  }
-                  
-                  return (
-                    <div 
-                      key={event.id}
-                      className={`p-3 rounded-xl transition-all duration-300 relative overflow-hidden ${cardStyle}`}
-                    >
-                      {isOpen && (
-                        <div className="absolute inset-0 bg-gradient-to-r from-red-500/5 to-transparent pointer-events-none"></div>
-                      )}
-                      
-                      <div className="flex items-start gap-2.5 relative z-10">
-                        {isBank ? (
-                          <div className="flex-shrink-0 mt-0.5">
-                            <BankIcon pkg={event.bankPackage || ''} iconB64={event.iconB64} size={30} />
-                          </div>
-                        ) : (
-                          <div className="w-[30px] h-[30px] rounded-lg bg-slate-900 border border-slate-850 flex items-center justify-center flex-shrink-0 mt-0.5">
-                            <Smartphone className={`w-4 h-4 ${isOnline ? 'text-cyan-400 animate-bounce' : 'text-amber-500'}`} />
-                          </div>
-                        )}
-                        
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="font-mono text-[9px] text-slate-500 font-bold uppercase truncate">{event.deviceModel}</span>
-                            <span className="text-[8px] text-slate-500 font-mono flex-shrink-0">{event.timestamp}</span>
-                          </div>
-                          <h4 className="text-[11px] font-black text-white mt-0.5 uppercase tracking-wide truncate">
-                            {event.title}
-                          </h4>
-                          <p className="text-[10px] text-slate-400 leading-normal mt-0.5">
-                            {event.description}
-                          </p>
-                          
-                          {(isOpen || isOnline) && (
-                            <button
-                              onClick={() => navigate(`/device/${event.deviceId}`)}
-                              className={`mt-2 w-full py-1 rounded text-[9px] font-black uppercase tracking-wider transition-all duration-200 ${
-                                isOpen 
-                                  ? 'bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white shadow-[0_0_8px_rgba(239,68,68,0.2)]'
-                                  : 'bg-slate-850 hover:bg-slate-800 text-slate-300'
-                              }`}
-                            >
-                              {isOpen ? '⚡ Invadir Tela' : '📡 Controlar'}
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-        )}
         </div>
 
         {/* REFLEXO DA NAVBAR: tira do chão universal (espelho da tira fina do topo) */}

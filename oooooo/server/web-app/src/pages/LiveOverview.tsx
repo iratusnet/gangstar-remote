@@ -457,7 +457,6 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
               Dispositivos em tempo real
             </h2>
             <PanelControls
-              hidePrefs
               online={onlineCount}
               offline={offlineCount}
               onRefresh={fetchDevices}
