@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Fonte única do painel inteiro: Inter (igual ao painel principal) */
+html, body, button, input, select, textarea, pre, code {
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif !important;
+}
+
 :root {
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
   line-height: 1.5;

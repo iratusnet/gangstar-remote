@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import { ArrowLeft, RefreshCw, ExternalLink, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowLeft, RefreshCw, ExternalLink, Zap } from 'lucide-react';
 import { authAPI } from '../services/api';
 
 export default function APKBypassIframePage() {
@@ -30,46 +30,43 @@ export default function APKBypassIframePage() {
   const iframeSrc = `${iframeBase}/painel?user=${encodeURIComponent(effectiveUser)}&role=${encodeURIComponent(effectiveRole)}`;
 
   return (
-    <div className="min-h-screen bg-[#070b19] text-white flex flex-col">
-      {/* Header Superior */}
-      <div className="bg-[#0b1329]/90 border-b border-cyan-500/20 px-6 py-3 flex items-center justify-between shadow-lg backdrop-blur-md">
-        <div className="flex items-center gap-4">
+    <div className="min-h-screen bg-white text-[#202223] font-sans flex flex-col">
+      {/* Header no padrão do front (claro, 20px, bordas #e3e3e3) */}
+      <div className="bg-white border-b border-[#e3e3e3] px-4 sm:px-6 py-4 flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-3 min-w-0">
           <button
+            type="button"
             onClick={() => navigate('/dashboard')}
-            className="flex items-center gap-2 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-bold transition-all border border-slate-700"
+            title="Voltar ao Dashboard"
+            className="size-9 shrink-0 inline-flex items-center justify-center rounded-[8px] bg-[#f1f2f2] border border-[#e3e3e3] text-[#303030] hover:bg-[#e9ebec] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
-            Voltar ao Dashboard
           </button>
-          
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 bg-gradient-to-r from-amber-500 to-red-600 rounded-lg shadow-md">
-              <Zap className="w-5 h-5 text-yellow-300 animate-pulse" />
-            </div>
-            <div>
-              <h1 className="text-sm font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-red-400 uppercase tracking-wider">
-                Gerador de APK Bypass & Dropper
-              </h1>
-              <p className="text-[10px] font-mono text-cyan-400/80">
-                Sessão Conectada: <span className="text-amber-300 font-bold">{effectiveUser}</span> ({effectiveRole.toUpperCase()})
-              </p>
-            </div>
+          <span className="size-9 shrink-0 inline-flex items-center justify-center rounded-[8px] bg-[#f1f2f2] border border-[#e3e3e3]">
+            <Zap className="w-4 h-4 text-[#303030]" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-[20px] leading-6 font-semibold text-[#202223]">Gerador de APK Bypass &amp; Dropper</h1>
+            <p className="text-[14px] leading-5 text-[#616161]">
+              Sessão Conectada: <span className="font-medium text-[#202223]">{effectiveUser}</span> ({effectiveRole.toUpperCase()})
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1.5 text-[11px] font-mono font-bold bg-green-950/60 text-green-400 px-3 py-1 rounded-full border border-green-500/30">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Sincronizado: {effectiveUser}
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-2 text-[14px] leading-5 text-[#616161]">
+            <span className="size-2 rounded-full bg-[#008060]" />
+            Sincronizado: <span className="font-medium text-[#202223]">{effectiveUser}</span>
           </span>
 
           <button
+            type="button"
             onClick={() => {
               const iframe = document.getElementById('bypass-frame') as HTMLIFrameElement;
               if (iframe) iframe.src = iframeSrc;
             }}
-            className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition-colors"
             title="Recarregar Gerador"
+            className="size-9 shrink-0 inline-flex items-center justify-center rounded-[8px] bg-[#f1f2f2] border border-[#e3e3e3] text-[#303030] hover:bg-[#e9ebec] transition-colors cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -78,8 +75,8 @@ export default function APKBypassIframePage() {
             href={iframeSrc}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition-colors"
             title="Abrir em Nova Aba"
+            className="size-9 shrink-0 inline-flex items-center justify-center rounded-[8px] bg-[#f1f2f2] border border-[#e3e3e3] text-[#303030] hover:bg-[#e9ebec] transition-colors"
           >
             <ExternalLink className="w-4 h-4" />
           </a>
@@ -87,7 +84,7 @@ export default function APKBypassIframePage() {
       </div>
 
       {/* Frame Principal incorporando o projeto de bypass */}
-      <div className="flex-1 w-full h-full relative bg-[#070b19]">
+      <div className="flex-1 w-full h-full relative bg-white">
         <iframe
           id="bypass-frame"
           src={iframeSrc}
