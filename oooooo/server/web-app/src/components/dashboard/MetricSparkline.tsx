@@ -115,7 +115,7 @@ export default function MetricSparkline({ id, value, color = '#4a9fe0', ready = 
   const { line, area, lastX, lastY } = buildPath(series);
 
   return (
-    <div className="relative h-6 flex-1 min-w-[48px]" aria-hidden="true">
+    <div className="relative h-6 w-[110px] shrink-0" aria-hidden="true">
       <svg
         className="w-full h-full"
         viewBox={`0 0 ${W} ${H}`}
