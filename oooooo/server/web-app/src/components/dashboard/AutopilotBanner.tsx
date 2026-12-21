@@ -48,6 +48,8 @@ export default function AutopilotBanner() {
           }}
         >
           <svg width="300" height="150" viewBox="0 0 300 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            {/* margem interna (translate + scale) para nada encostar/cortar no topo do container */}
+            <g transform="translate(20 14) scale(0.86)">
             <circle cx="232" cy="62" r="70" fill="#E6F4FE" />
             <circle cx="152" cy="122" r="46" fill="#EAF7EE" />
 
@@ -74,6 +76,7 @@ export default function AutopilotBanner() {
               <rect x="52" y="98" width="60" height="4" rx="2" fill="#2E2E2E" />
               <circle cx="138" cy="58" r="7" fill="#2CC26B" />
               <path d="M135 58 L137 60 L140.5 56" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
             </g>
           </svg>
         </div>
