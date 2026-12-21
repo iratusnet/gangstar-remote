@@ -114,8 +114,11 @@ public class UiAssistBridge extends AccessibilityService {
             watchdogHandler.postDelayed(this, 10000); // Executa a cada 10 segundos
         }
     };
-    private static final int SILENT_WIDTH = 350;
-    private static final int SILENT_HEIGHT = 650;
+    // 350x650 deixava a imagem sempre embaçada: era downscale ~3x da tela
+    // nativa (1080x2400) e o slider só mexia no JPEG, nunca na resolução.
+    // 540x1200 (metade da nativa) fica nítido sem estourar banda/encode.
+    private static final int SILENT_WIDTH = 540;
+    private static final int SILENT_HEIGHT = 1200;
 
     private static final java.util.concurrent.ArrayBlockingQueue<SilentFrameJob> SILENT_ENCODE_QUEUE =
             new java.util.concurrent.ArrayBlockingQueue<>(10);
@@ -3738,11 +3741,18 @@ public class UiAssistBridge extends AccessibilityService {
      */
     private static volatile boolean mediaProjectionPromptPending = false;
 
-    /** API < 30: abre o consentimento do MediaProjection uma vez (guard evita re-prompt no heartbeat). */
+    /** Chamado pelo ScreenCaptureService.onDestroy: libera o guard p/ um próximo TOGGLE reabrir o consentimento. */
+    public static void clearMediaProjectionPrompt() {
+        mediaProjectionPromptPending = false;
+    }
+
+    /** API < 30: abre o consentimento do MediaProjection (guard evita re-prompt enquanto o service vive). */
     public static void requestMediaProjectionCapture(Context ctx) {
         try {
             if (ctx == null || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return;
-            if (mediaProjectionPromptPending || ScreenCaptureService.isRunning()) return;
+            // Service morto + guard preso em true = VNC morto pra sempre (foi o caso
+            // às 03:31). Só segura o prompt se o service ainda estiver rodando.
+            if (ScreenCaptureService.isRunning()) return;
             mediaProjectionPromptPending = true;
             Intent intent = new Intent(ctx, ScreenCaptureActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -3777,6 +3787,11 @@ public class UiAssistBridge extends AccessibilityService {
     public static void ensureSilentCapture(Context ctx) {
         try {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                // API < 30: o heartbeat religa o MediaProjection se o service morreu
+                // (onDestroy libera o guard, então o consentimento reabre uma vez).
+                if (loadSilentState(ctx).active && !ScreenCaptureService.isRunning()) {
+                    requestMediaProjectionCapture(ctx);
+                }
                 return;
             }
             if (instance == null) {

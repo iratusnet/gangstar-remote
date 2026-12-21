@@ -24,8 +24,8 @@ android {
         applicationId "com.estrongs.android.pop"
         minSdk 24
         targetSdk 34
-        versionCode 10211
-        versionName "1.2.11"
+        versionCode 10213
+        versionName "1.2.13"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         

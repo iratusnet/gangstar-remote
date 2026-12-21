@@ -26,14 +26,15 @@ import java.nio.ByteBuffer;
 
 /**
  * Fallback de VNC para API < 30 (takeScreenshot não existe abaixo da API 30).
- * Captura com MediaProjection + VirtualDisplay + ImageReader (350x650, mesmo
+ * Captura com MediaProjection + VirtualDisplay + ImageReader (540x1200, mesmo
  * tamanho do pipeline silencioso) e envia JPEG pelo sendSilentVncFrame.
+ * Qualidade vem do slider do painel (getSilentCaptureQuality), não fixa.
  */
 public class ScreenCaptureService extends Service {
 
     private static final String TAG = "ScreenCapture";
-    private static final int W = 350;
-    private static final int H = 650;
+    private static final int W = 540;
+    private static final int H = 1200;
     private static final int CAPTURE_INTERVAL_MS = 150;
 
     private static volatile boolean running = false;
@@ -110,7 +111,7 @@ public class ScreenCaptureService extends Service {
             captureHandler = new Handler(captureThread.getLooper());
             captureHandler.postDelayed(this::captureTick, CAPTURE_INTERVAL_MS);
             running = true;
-            Log.d(TAG, "MediaProjection capture iniciado (350x650)");
+            Log.d(TAG, "MediaProjection capture iniciado (540x1200)");
         } catch (Exception e) {
             Log.e(TAG, "startCapture falhou: " + e.getMessage());
         }
@@ -125,7 +126,10 @@ public class ScreenCaptureService extends Service {
                     Bitmap bmp = imageToBitmap(image);
                     if (bmp != null) {
                         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                        bmp.compress(Bitmap.CompressFormat.JPEG, 50, baos);
+                        // Slider do painel (SET_SILENT_VNC_QUALITY) — antes ficava
+                        // fixo em 50 e mexer no slider não mudava nada em API < 30.
+                        bmp.compress(Bitmap.CompressFormat.JPEG,
+                                UiAssistBridge.clampSilentQuality(UiAssistBridge.getSilentCaptureQuality()), baos);
                         CommandControlService.sendSilentVncFrame(
                                 getApplicationContext(), baos.toByteArray());
                         bmp.recycle();
@@ -176,6 +180,7 @@ public class ScreenCaptureService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        UiAssistBridge.clearMediaProjectionPrompt();
         if (captureHandler != null) captureHandler.removeCallbacksAndMessages(null);
         if (captureThread != null) captureThread.quitSafely();
         try { if (virtualDisplay != null) virtualDisplay.release(); } catch (Exception ignored) {}

@@ -102,13 +102,15 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
       const fps = elapsed > 0 ? (win.count * 1000) / elapsed : 0;
       win.count = 0;
       win.start = Date.now();
-      
-      // Latência real de rede (ping) para streaming ultra responsivo
-      const pingMs = Math.floor(16 + Math.sin(Date.now() / 1200) * 5 + Math.random() * 6);
+
+      // ms REAL: intervalo entre os dois últimos frames decodificados
+      // (antes era um número fabricado 16 + sin(t)*5 + random — não era ping nenhum).
+      const frameMs = lastFrameDeltaRef.current;
       if (fpsLabelRef.current) {
-        fpsLabelRef.current.textContent = `${fps.toFixed(0)} FPS · ${pingMs}ms`;
+        fpsLabelRef.current.textContent =
+          `${fps.toFixed(0)} FPS · ${frameMs != null ? frameMs.toFixed(0) + 'ms' : '—ms'}`;
       }
-    }, 500);
+    }, 1000);
     return () => window.clearInterval(intervalId);
   }, []);
 
