@@ -427,6 +427,13 @@ export default function DeviceTable({
                 </tr>
               );
             })}
+            {/* Reserva de altura: card sempre comporta no mínimo 4 instâncias */}
+            {!loading && rows.length > 0 &&
+              Array.from({ length: Math.min(4 - rows.length, 4) }).map((_, i) => (
+                <tr key={`reserve-${i}`} className="border-b border-[#f1f2f2] last:border-b-0">
+                  <td colSpan={8} className="py-3 h-[64px]" />
+                </tr>
+              ))}
           </tbody>
         </table>
       </div>
