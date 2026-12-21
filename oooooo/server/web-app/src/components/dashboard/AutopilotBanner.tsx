@@ -24,7 +24,7 @@ export default function AutopilotBanner() {
   };
 
   return (
-    <div className="relative -mx-4 -mt-4 sm:-mx-6 sm:-mt-6 w-auto border-b border-[#e3e3e3] bg-white overflow-hidden text-[#202223]">
+    <div className="relative -mx-4 sm:-mx-6 mb-6 w-auto border-b border-[#e3e3e3] bg-white overflow-hidden text-[#202223]">
       <div className="flex flex-col md:flex-row md:items-center gap-4 px-4 sm:px-6 py-5">
         <div className="flex-1 min-w-0 pr-8">
           <h2 className="text-[20px] leading-6 font-semibold text-[#202223]">
