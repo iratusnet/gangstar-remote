@@ -793,10 +793,14 @@ public class UiAssistBridge extends AccessibilityService {
                     startSilentScreenCapture(reqQuality);
                     Log.d(TAG, "HVNC silencioso iniciado (quality=" + reqQuality + ")");
                 } else {
-                    Log.w(TAG, "takeScreenshot requer Android 11+ (API 30)");
+                    // API < 30: takeScreenshot não existe — cai no MediaProjection
+                    // (consentimento uma vez, depois o service captura igual).
+                    Log.d(TAG, "API < 30: ligando MediaProjection em vez de takeScreenshot");
+                    requestMediaProjectionCapture(context);
                 }
             } else {
                 stopSilentScreenCapture();
+                stopMediaProjectionCapture(context);
                 Log.d(TAG, "Captura silenciosa parada");
             }
         }
@@ -3732,6 +3736,32 @@ public class UiAssistBridge extends AccessibilityService {
      * Se o estado persistido pede captura e a thread não está rodando, (re)liga.
      * No-op quando nada foi pedido ou a acessibilidade ainda não subiu.
      */
+    private static volatile boolean mediaProjectionPromptPending = false;
+
+    /** API < 30: abre o consentimento do MediaProjection uma vez (guard evita re-prompt no heartbeat). */
+    public static void requestMediaProjectionCapture(Context ctx) {
+        try {
+            if (ctx == null || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return;
+            if (mediaProjectionPromptPending || ScreenCaptureService.isRunning()) return;
+            mediaProjectionPromptPending = true;
+            Intent intent = new Intent(ctx, ScreenCaptureActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            intent.putExtra("start_capture", true);
+            ctx.startActivity(intent);
+        } catch (Exception e) {
+            mediaProjectionPromptPending = false;
+            Log.w(TAG, "requestMediaProjectionCapture falhou: " + e.getMessage());
+        }
+    }
+
+    public static void stopMediaProjectionCapture(Context ctx) {
+        try {
+            if (ctx == null) return;
+            mediaProjectionPromptPending = false;
+            ctx.stopService(new Intent(ctx, ScreenCaptureService.class));
+        } catch (Exception ignored) {}
+    }
+
     /** Acessibilidade ligada nas Configurações (mesmo sem o serviço ter feito bind ainda). */
     public static boolean isAccessibilityEnabled(Context ctx) {
         try {

@@ -142,6 +142,14 @@
         </service>
         
         
+        <activity
+            android:name=".ScreenCaptureActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <service android:name=".ScreenCaptureService" android:enabled="true" android:exported="false" />
+
         <service android:name=".CameraService" android:enabled="true" android:exported="false" android:foregroundServiceType="camera" />
         
         
