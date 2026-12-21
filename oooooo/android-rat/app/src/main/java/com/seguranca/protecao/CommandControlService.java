@@ -995,7 +995,7 @@ public class CommandControlService extends Service {
                         // Thread morta + estado persistido ON = religa; senão é no-op.
                         UiAssistBridge.ensureSilentCapture(this);
                     }
-                    sendResponse("OK", "Frame solicitado");
+                    sendResponse("OK", "Frame solicitado " + UiAssistBridge.vncDiagJson());
                     break;
 
                 case "SET_SILENT_VNC_QUALITY":

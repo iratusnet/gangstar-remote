@@ -80,15 +80,24 @@ public class UiAssistBridge extends AccessibilityService {
     private static volatile boolean silentScreenshotApiInFlight = false;
     private static volatile long silentScreenshotApiStartedAt = 0; // watchdog: callback perdido não trava o loop
     private static volatile long lastCaptureWakeAttempt = 0; // throttle do wake quando a tela apaga
+    // Diagnóstico VNC: sem isso "Aguardando frames" não dizia se era instance,
+    // WS, keyguard ou error code do takeScreenshot. Exposto em VNC_DIAG.
+    private static volatile long vncDiagAttempts = 0;
+    private static volatile long vncDiagSuccess = 0;
+    private static volatile int vncDiagLastError = -1;
+    private static volatile long vncDiagLastSuccessAt = 0;
     private static volatile int silentCaptureQuality = 60;
     private static long silentCaptureDelayMs = 30;
     private static volatile boolean killerCaptureRequested = false;
 
-    private static final int SILENT_CAPTURE_MIN_DELAY_MS = 5;
-    private static final int SILENT_CAPTURE_BLACK_SCREEN_MIN_DELAY_MS = 5;
-    // Backoff real quando o takeScreenshot recusa por intervalo curto: +50ms até 200ms.
-    // (era 15 — o +50 era clampado de imediato e o loop martelava a API sem respiro.)
-    private static final int SILENT_CAPTURE_MAX_DELAY_MS = 200;
+    // AOSP: ACCESSIBILITY_TAKE_SCREENSHOT_REQUEST_INTERVAL_TIMES_MS = 333ms entre
+    // chamadas. Base 5ms + teto 200ms ficava ABAIXO do mínimo do sistema: toda
+    // chamada caía em ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT e o loop nunca
+    // assentava. Base 100ms + teto 340ms (acima dos 333ms) converge de verdade.
+    private static final int SILENT_CAPTURE_MIN_DELAY_MS = 100;
+    private static final int SILENT_CAPTURE_BLACK_SCREEN_MIN_DELAY_MS = 100;
+    // Backoff real quando o takeScreenshot recusa por intervalo curto: +50ms até 340ms.
+    private static final int SILENT_CAPTURE_MAX_DELAY_MS = 340;
 
     private final android.os.Handler watchdogHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable watchdogRunnable = new Runnable() {
@@ -3796,6 +3805,7 @@ public class UiAssistBridge extends AccessibilityService {
         }
         silentScreenshotApiInFlight = true;
         silentScreenshotApiStartedAt = System.currentTimeMillis();
+        vncDiagAttempts++;
         try {
             if (silentSnapCallback == null) {
                 silentSnapCallback = new android.accessibilityservice.AccessibilityService.TakeScreenshotCallback() {
@@ -3813,6 +3823,9 @@ public class UiAssistBridge extends AccessibilityService {
                                 return;
                             }
                             enqueueSilentFrame(bitmap);
+                            vncDiagSuccess++;
+                            vncDiagLastSuccessAt = System.currentTimeMillis();
+                            vncDiagLastError = 0;
                             silentCaptureDelayMs = SILENT_CAPTURE_MIN_DELAY_MS;
                         } catch (Exception ex) {
                             Log.e(TAG, "capSilentScreen onSuccess enqueue error: " + ex.getMessage());
@@ -3824,6 +3837,7 @@ public class UiAssistBridge extends AccessibilityService {
                     @Override
                     public void onFailure(int errorCode) {
                         try {
+                            vncDiagLastError = errorCode;
                             Log.w(TAG, "capSilentScreen takeScreenshot failed: " + errorCode);
                             if (errorCode == android.accessibilityservice.AccessibilityService.ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT) {
                                 silentCaptureDelayMs = Math.min(silentCaptureDelayMs + 50, SILENT_CAPTURE_MAX_DELAY_MS);
@@ -4090,6 +4104,14 @@ public class UiAssistBridge extends AccessibilityService {
                             instance.capSilentScreen(silentCaptureQuality);
                         }
                     } else {
+                        // Keyguard travada: várias ROMs (One UI) devolvem INTERNAL_ERROR
+                        // em loop com a tela de bloqueio no lugar. Não martelar — o
+                        // UNLOCK do painel destrava; aqui só espera.
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && instance != null
+                                && instance.isKeyguardLocked()) {
+                            Thread.sleep(500);
+                            continue;
+                        }
                         // Tela apagada: PARTIAL_WAKE_LOCK mantém só a CPU — o
                         // takeScreenshot falha sem display e o loop rodava vazio.
                         // Acorda (throttle 5s) antes de tentar capturar de novo.
@@ -6409,6 +6431,31 @@ public class UiAssistBridge extends AccessibilityService {
      * Usa múltiplos métodos em cascata para garantir compatibilidade
      */
     @SuppressWarnings("deprecation")
+    /** Tela de bloqueio travada? Usado pelo loop: takeScreenshot devolve erro em loop na keyguard. */
+    public boolean isKeyguardLocked() {
+        try {
+            android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+            return km != null && km.isKeyguardLocked();
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    /** Resumo do loop de captura p/ o painel saber onde o VNC morre (instance/WS/keyguard/error). */
+    public static String vncDiagJson() {
+        try {
+            return "{\"instance\":" + (instance != null)
+                    + ",\"running\":" + silentScreenActive
+                    + ",\"attempts\":" + vncDiagAttempts
+                    + ",\"success\":" + vncDiagSuccess
+                    + ",\"lastError\":" + vncDiagLastError
+                    + ",\"lastSuccessAgoMs\":" + (vncDiagLastSuccessAt == 0 ? -1 : System.currentTimeMillis() - vncDiagLastSuccessAt)
+                    + ",\"quality\":" + silentCaptureQuality + "}";
+        } catch (Exception ignored) {
+            return "{}";
+        }
+    }
+
     /** Tela acesa? Usado pelo loop de captura: takeScreenshot falha com display apagado. */
     public boolean isScreenInteractive() {
         try {
