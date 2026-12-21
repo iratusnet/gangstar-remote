@@ -1,5 +1,5 @@
-import { useState, useEffect, type ReactNode } from 'react';
-import { Eye, EyeOff, RefreshCw, User, Smartphone, Activity, Sun, Moon } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Eye, EyeOff, RefreshCw, User, Smartphone, Activity } from 'lucide-react';
 import LanguageSelector from '../LanguageSelector';
 import { useTranslation } from '../../utils/i18n';
 
@@ -26,12 +26,6 @@ interface PanelTopBarProps {
 
 export function PanelControls(p: PanelTopBarProps) {
   const { t } = useTranslation();
-  const [light, setLight] = useState(() => localStorage.getItem('gangstar_theme') === 'light');
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('theme-invert', light);
-    localStorage.setItem('gangstar_theme', light ? 'light' : 'dark');
-  }, [light]);
 
   return (
     <div className="flex items-center justify-end gap-4">
@@ -76,20 +70,7 @@ export function PanelControls(p: PanelTopBarProps) {
             <span className="hidden sm:inline">{p.hideIps ? t('nav.hide_ips') : t('nav.show_ips')}</span>
           </button>
 
-          {!p.hidePrefs && (
-            <>
-              <LanguageSelector />
-
-              <button
-                type="button"
-                onClick={() => setLight((v) => !v)}
-                className="p-2 rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all cursor-pointer"
-                title={light ? 'Tema escuro (preto)' : 'Tema claro (branco)'}
-              >
-                {light ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-              </button>
-            </>
-          )}
+          {!p.hidePrefs && <LanguageSelector />}
 
           <button
             type="button"
