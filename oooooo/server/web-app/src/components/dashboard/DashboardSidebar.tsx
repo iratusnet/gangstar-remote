@@ -138,27 +138,36 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }
 
   return (
-    <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0b0b0a] flex flex-col z-30 overflow-y-auto hide-scrollbar`}>
-      {/* LogoRow (ref): min-height 40px, padding-inline 20px 8px; logo 21x24 */}
-      <div className={`w-full flex items-center justify-between gap-2 h-10 mb-2 ${collapsed ? 'justify-center' : 'pl-5 pr-0'}`}>
+    <aside
+      onClick={(e) => {
+        // Colapsada: qualquer espaço livre reabre a navbar (botões/links mantêm o próprio clique)
+        if (collapsed && !(e.target as HTMLElement).closest('button, a, input, select, [data-sidebar-interactive]')) {
+          setCollapsed(false);
+        }
+      }}
+      title={collapsed ? 'Clique para expandir' : undefined}
+      className={`${collapsed ? 'w-14 p-2 cursor-pointer' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0b0b0a] flex flex-col z-30 overflow-y-auto hide-scrollbar`}>
+      {/* LogoRow (ref): min-height 40px, padding-inline 20px 8px; logo 21x24.
+          Colapsada: só a logo, centralizada — sem botão de expandir. */}
+      <div className={`w-full flex items-center gap-2 h-10 mb-2 ${collapsed ? '!justify-center' : 'justify-between pl-5 pr-0'}`}>
+        <img
+          src="/gangastar-logo.svg"
+          alt="Gangstar"
+          className="w-[21px] h-6 flex-shrink-0 select-none"
+          draggable={false}
+        />
         {!collapsed && (
-          <img
-            src="/gangastar-logo.svg"
-            alt="Gangstar"
-            className="w-[21px] h-6 flex-shrink-0 select-none"
-            draggable={false}
-          />
-        )}
         <button
           type="button"
-          onClick={() => setCollapsed((v) => !v)}
-          title={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
-          aria-label={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
+          onClick={() => setCollapsed(true)}
+          title="Encolher sidebar"
+          aria-label="Encolher sidebar"
           aria-keyshortcuts="Control+B Meta+B"
           className="w-8 h-8 rounded-lg flex items-center justify-center text-[#dcdcdc] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors cursor-pointer flex-shrink-0"
         >
           <IconLayoutSidebarLeft className="w-4 h-4" />
         </button>
+        )}
       </div>
 
       {/* Buscar — veio da navbar de cima para a navbar lateral */}
@@ -237,6 +246,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           <div className="relative flex items-center gap-1.5 w-full">
           <div
             ref={accountRowRef}
+            data-sidebar-interactive
             onClick={() => {
               // Posição provisória invisível: o useEffect mede e crava de uma vez
               setAccountPositioned(false);
