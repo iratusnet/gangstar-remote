@@ -100,7 +100,7 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
   return (
     <div className="overview-card-shadow w-full flex flex-col rounded-[16px] bg-white p-[7px] relative transition-shadow text-[#1f1f1f]">
       {/* Mídia no formato/tamanho de celular (aspect mobile) com preview VNC preenchendo */}
-      <div className="w-full max-w-[285px] mx-auto aspect-[9/18.5] rounded-[12px] bg-[#edf6fe] relative overflow-hidden flex items-center justify-center">
+      <div className="w-full max-w-[285px] mx-auto aspect-[9/18.5] rounded-[12px] relative overflow-hidden flex items-center justify-center">
         <span className="absolute left-3 top-3 z-20 px-2.5 py-1 rounded-full bg-[#303030] text-white text-[11px] font-semibold flex items-center gap-1.5">
           <span className={`w-2 h-2 rounded-full ${isDeviceOnline ? 'bg-emerald-400' : 'bg-red-400'}`} />
           {isDeviceOnline ? 'ONLINE' : 'OFFLINE'}
