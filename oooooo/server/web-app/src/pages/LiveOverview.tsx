@@ -437,8 +437,8 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
             {/* Content: max-width 42.5rem (680px) */}
             <div className="w-full max-w-[680px] mx-auto relative">
 
-              {/* Heading box: espaço acima 100px em tela cheia (11.11vh = 100px a 900px de altura), responsivo via clamp */}
-              <div className="px-8 pb-7" style={{ marginTop: 'clamp(56px, 11.11vh, 100px)' }}>
+              {/* Heading box: espaço acima 80px em tela cheia (8.89vh = 80px a 900px de altura), responsivo via clamp */}
+              <div className="px-8 pb-7" style={{ marginTop: 'clamp(48px, 8.89vh, 80px)' }}>
                 <h1 className="max-w-[600px] mx-auto text-center mb-2">
                   <span className="block text-[26px] leading-[32px] font-medium tracking-[-0.02em] text-[#303030]">Bem-vindo ao Gangstar Remote</span>{' '}
                   <span className="block text-[26px] leading-[32px] font-medium tracking-[-0.02em] text-[#303030]">
