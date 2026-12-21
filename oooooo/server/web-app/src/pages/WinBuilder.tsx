@@ -310,9 +310,9 @@ export default function WinBuilder({ onLogout }: WinBuilderProps) {
                           type="button"
                           onClick={() => setHideConsole(!hideConsole)}
                           aria-pressed={hideConsole}
-                          className={`size-9 shrink-0 rounded-full relative inline-flex items-center px-1 cursor-pointer transition-colors ${hideConsole ? 'bg-[#008060]' : 'bg-[#c9cccf]'}`}
+                          className={`w-11 h-6 shrink-0 rounded-full p-0.5 inline-flex items-center cursor-pointer transition-colors ${hideConsole ? 'justify-end bg-[#008060]' : 'justify-start bg-[#c9cccf]'}`}
                         >
-                          <span className={`size-4 rounded-full bg-white transition-transform ${hideConsole ? 'translate-x-2.5' : 'translate-x-0'}`} />
+                          <span className="size-5 rounded-full bg-white shadow transition-transform" />
                         </button>
                       </div>
 
@@ -328,9 +328,9 @@ export default function WinBuilder({ onLogout }: WinBuilderProps) {
                           type="button"
                           onClick={() => setUseSsl(!useSsl)}
                           aria-pressed={useSsl}
-                          className={`size-9 shrink-0 rounded-full relative inline-flex items-center px-1 cursor-pointer transition-colors ${useSsl ? 'bg-[#008060]' : 'bg-[#c9cccf]'}`}
+                          className={`w-11 h-6 shrink-0 rounded-full p-0.5 inline-flex items-center cursor-pointer transition-colors ${useSsl ? 'justify-end bg-[#008060]' : 'justify-start bg-[#c9cccf]'}`}
                         >
-                          <span className={`size-4 rounded-full bg-white transition-transform ${useSsl ? 'translate-x-2.5' : 'translate-x-0'}`} />
+                          <span className="size-5 rounded-full bg-white shadow transition-transform" />
                         </button>
                       </div>
                     </div>
