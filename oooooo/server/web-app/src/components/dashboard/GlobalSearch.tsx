@@ -143,7 +143,7 @@ export default function GlobalSearch() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 w-full h-9 px-5 rounded-[13px] bg-[#303030] text-[#b5b5b5] hover:bg-[#3a3a3a] hover:text-[#e3e3e3] transition-colors text-left"
+        className="flex items-center gap-1.5 w-full h-9 px-5 rounded-[13px] bg-[#525252] text-[#b5b5b5] hover:bg-[#5c5c5c] hover:text-[#e3e3e3] transition-colors text-left"
         aria-keyshortcuts="Control+K Meta+K"
       >
         <IconSearch className="w-4 h-4 text-[#dcdcdc] flex-shrink-0" />
