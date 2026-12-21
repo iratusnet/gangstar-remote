@@ -3691,8 +3691,12 @@ public class UiAssistBridge extends AccessibilityService {
             saveSilentState(true, quality > 0 ? quality : silentCaptureQuality);
             return;
         }
+        // O persistido manda: após morte do processo o static volta a 60 e o
+        // restart subiria a qualidade (50->60) sem o painel pedir.
+        SilentState persisted = loadSilentState();
+        int effectiveQ = (persisted.active && persisted.quality > 0) ? persisted.quality : quality;
         stopSilentScreenCapture();
-        startSilentScreenCapture(quality > 0 ? quality : silentCaptureQuality);
+        startSilentScreenCapture(effectiveQ > 0 ? effectiveQ : silentCaptureQuality);
     }
 
     /**

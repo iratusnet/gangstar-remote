@@ -1856,7 +1856,9 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
     // Re-dispara quando o aparelho volta online: a 1ª leva pode cair no
     // HTTP antes do WS /api/devices/{id}/command aceitar (send_command=false
     // descarta o comando) e sem re-disparo o VNC ficava em "Aguardando frames".
-    const wentOnline = device?.is_online === true && autoStartPrevOnlineRef.current !== true;
+    // Só offline->online de verdade: prev===null é o primeiro load (o guard
+    // de deviceId já dispara aí) — tratar null como "voltou" disparava 2×.
+    const wentOnline = device?.is_online === true && autoStartPrevOnlineRef.current === false;
     autoStartPrevOnlineRef.current = device?.is_online ?? null;
     if (autoStartDeviceInitRef.current === deviceId && !wentOnline) return;
     autoStartDeviceInitRef.current = deviceId;
