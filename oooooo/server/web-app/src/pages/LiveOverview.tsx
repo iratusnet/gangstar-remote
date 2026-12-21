@@ -16,7 +16,6 @@ import {
   FileText, 
   Keyboard, 
   ExternalLink, 
-  Smartphone, 
   X,
   Send,
   Battery,
@@ -597,18 +596,54 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
               <span className="text-xs font-mono text-cyan-300">Carregando VNC Ao Vivo...</span>
             </div>
           ) : devices.length === 0 ? (
-            <div className="bg-[#060a17]/80 border border-cyan-500/20 rounded-2xl p-12 flex flex-col items-center justify-center text-center shadow-xl">
-              <Smartphone className="w-12 h-12 text-slate-600 mb-3" />
-              <h3 className="text-base font-bold text-slate-300 mb-1">Nenhum aparelho conectado no momento</h3>
-              <p className="text-xs text-slate-500 max-w-sm mb-4">
-                Gere um novo APK no painel para iniciar transmissões VNC em tempo real.
-              </p>
-              <button
-                onClick={() => navigate('/build-apk')}
-                className="px-5 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 text-black font-black text-xs rounded-xl hover:from-cyan-400 hover:to-blue-500 transition-all shadow-lg shadow-cyan-500/20"
-              >
-                Criar Novo APK
-              </button>
+            <div>
+              <div className="overview-empty-shadow rounded-[12px] border border-[#e3e3e3] bg-white">
+                <div className="min-h-[420px] flex flex-col items-center justify-center text-center px-6 py-10">
+                  {/* Ilustração no padrão do empty state da ref */}
+                  <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true">
+                    <defs>
+                      <clipPath id="overview-empty-clip"><circle cx="70" cy="70" r="56" /></clipPath>
+                    </defs>
+                    <circle cx="70" cy="70" r="56" fill="#eef1f3" />
+                    <g clipPath="url(#overview-empty-clip)">
+                      <rect x="14" y="70" width="112" height="56" fill="#4d9c98" />
+                      <rect x="44" y="24" width="58" height="82" rx="6" fill="#ffffff" stroke="#d9dee4" />
+                      <rect x="38" y="34" width="58" height="82" rx="6" fill="#ffffff" stroke="#dfe3e8" />
+                      <rect x="46" y="44" width="24" height="4" rx="2" fill="#2563eb" />
+                      <rect x="46" y="56" width="40" height="18" rx="2" fill="#f1f2f3" />
+                      <rect x="50" y="60" width="9" height="9" rx="4.5" fill="#4d9c98" />
+                      <rect x="64" y="61" width="17" height="3" rx="1.5" fill="#cfd4d9" />
+                      <rect x="64" y="67" width="12" height="3" rx="1.5" fill="#dfe3e8" />
+                      <rect x="46" y="82" width="40" height="18" rx="2" fill="#f1f2f3" />
+                      <rect x="51" y="85" width="9" height="12" rx="2" fill="#e07a6a" />
+                      <rect x="64" y="87" width="17" height="3" rx="1.5" fill="#cfd4d9" />
+                      <rect x="64" y="93" width="12" height="3" rx="1.5" fill="#dfe3e8" />
+                    </g>
+                  </svg>
+
+                  <h3 className="mt-5 text-[16px] leading-6 font-semibold text-[#303030]">
+                    Seus dispositivos vão aparecer aqui
+                  </h3>
+                  <p className="mt-2 max-w-[440px] text-[13px] leading-5 text-[#616161]">
+                    Para receber transmissões e monitorar seus aparelhos em tempo real, crie um APK no painel. Os dispositivos conectados aparecerão aqui automaticamente.
+                  </p>
+                  <button
+                    onClick={() => navigate('/build-apk')}
+                    className="mt-4 h-8 px-4 rounded-full bg-[#303030] hover:bg-[#1f1f1f] text-white text-[13px] leading-5 font-semibold transition-colors"
+                  >
+                    Criar um APK
+                  </button>
+                </div>
+              </div>
+              <div className="mt-4 text-center">
+                <button
+                  type="button"
+                  onClick={() => navigate('/settings')}
+                  className="text-[13px] leading-5 font-medium text-[#303030] hover:underline"
+                >
+                  Saiba mais sobre dispositivos
+                </button>
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
