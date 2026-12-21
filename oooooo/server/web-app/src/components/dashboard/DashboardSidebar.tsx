@@ -81,14 +81,16 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   const [accountPos, setAccountPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
 
   // Parede esquerda alinhada no x do avatar; CHÃO do popover alinhado no
-  // chão do avatar (top = avatar.bottom − altura do popover), clamp em 8px.
+  // chão do ÍCONE da Configurações (engrenagem, row acima da conta),
+  // clamp em 8px.
   useEffect(() => {
     if (!accountOpen) return;
     const el = accountPopRef.current;
-    const row = accountRowRef.current;
-    const av = row?.firstElementChild?.getBoundingClientRect();
-    if (!el || !av) return;
-    let top = av.bottom - el.offsetHeight;
+    const settingsBtn = accountRowRef.current?.parentElement?.previousElementSibling;
+    const gear = settingsBtn?.firstElementChild?.getBoundingClientRect();
+    const av = accountRowRef.current?.firstElementChild?.getBoundingClientRect();
+    if (!el || !gear || !av) return;
+    let top = gear.bottom - el.offsetHeight;
     if (top < 8) top = 8;
     setAccountPos({ left: av.left, top });
   }, [accountOpen]);
@@ -237,9 +239,10 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             onClick={(e) => {
               const row = e.currentTarget as HTMLElement;
               const av = row.firstElementChild?.getBoundingClientRect();
+              const gear = row.parentElement?.previousElementSibling?.firstElementChild?.getBoundingClientRect();
               // Estimativa inicial (o useEffect recalcula com a altura real):
-              // chão do popover já nasce no chão do avatar.
-              setAccountPos({ left: av ? av.left : row.getBoundingClientRect().left, top: av ? av.bottom - 230 : row.getBoundingClientRect().top });
+              // chão do popover já nasce no chão do ícone da Configurações.
+              setAccountPos({ left: av ? av.left : row.getBoundingClientRect().left, top: gear ? gear.bottom - 230 : row.getBoundingClientRect().top });
               setAccountOpen((v) => !v);
             }}
             title={`Perfil do Usuário: ${username}`}
