@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } fro
 import { useNavigate } from 'react-router-dom';
 import { devicesAPI, apkStudioAPI, authAPI } from '../services/api';
 import type { Device } from '../types';
-import { RefreshCw, Smartphone, Download, X, User, Copy, Maximize2 } from 'lucide-react';
+import { RefreshCw, Smartphone, Download, X, User, Copy } from 'lucide-react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
 import { IconView } from '../components/dashboard/navIcons';
 import { PanelTopBarShell, PanelControls, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
@@ -649,9 +649,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
           {/* Métricas (padrão ref: label cinza 14px, valor 20px semibold, sparkline fina) */}
           <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
             <div className="metric-card-hover group relative min-w-0 rounded-[12px] border border-transparent p-3 transition-all duration-150 hover:border-[#e3e3e3] hover:bg-white">
-              <span className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                <Maximize2 className="w-4 h-4 text-[#616161]" />
-              </span>
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.ping_server')}</p>
               <div className="mt-1 flex items-center gap-3">
                 <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{serverPing} ms</p>
@@ -659,9 +656,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               </div>
             </div>
             <div className="metric-card-hover group relative min-w-0 rounded-[12px] border border-transparent p-3 transition-all duration-150 hover:border-[#e3e3e3] hover:bg-white">
-              <span className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                <Maximize2 className="w-4 h-4 text-[#616161]" />
-              </span>
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.devices')}</p>
               <div className="mt-1 flex items-center gap-3">
                 <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{clientes.length}</p>
@@ -669,9 +663,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               </div>
             </div>
             <div className="metric-card-hover group relative min-w-0 rounded-[12px] border border-transparent p-3 transition-all duration-150 hover:border-[#e3e3e3] hover:bg-white">
-              <span className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                <Maximize2 className="w-4 h-4 text-[#616161]" />
-              </span>
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.stored_apps')}</p>
               <div className="mt-1 flex items-center gap-3">
                 <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{builds.length} APKs</p>
@@ -679,9 +670,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               </div>
             </div>
             <div className="metric-card-hover group relative min-w-0 rounded-[12px] border border-transparent p-3 transition-all duration-150 hover:border-[#e3e3e3] hover:bg-white">
-              <span className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                <Maximize2 className="w-4 h-4 text-[#616161]" />
-              </span>
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">Alertas Financeiros</p>
               <div className="mt-1 flex items-center gap-3">
                 <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{alerts.filter((a) => a.status === 'open').length}</p>
