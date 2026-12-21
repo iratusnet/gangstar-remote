@@ -3703,7 +3703,10 @@ public class UiAssistBridge extends AccessibilityService {
     public static void rememberSilentVnc(Context ctx, boolean enabled, int quality) {
         try {
             if (enabled) {
-                saveSilentState(ctx, true, quality > 0 ? quality : silentCaptureQuality);
+                // Sem qualidade explícita, PRESERVA a última persistida (ex.: 50 do
+                // TOGGLE anterior) — não sobrescreve com o default estático 60.
+                int q = quality > 0 ? quality : loadSilentState(ctx).quality;
+                saveSilentState(ctx, true, q > 0 ? q : silentCaptureQuality);
             } else {
                 clearSilentState(ctx);
             }
