@@ -223,7 +223,8 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
             updateLayoutIfNeeded(bitmap.width, bitmap.height);
             ctx.fillStyle = '#020617';
             ctx.fillRect(0, 0, CW, CH);
-            const fit = Math.min(CW / bitmap.width, CH / bitmap.height);
+            // Cover: preenche 100% do quadro padrão sem barras (crop central mínimo)
+            const fit = Math.max(CW / bitmap.width, CH / bitmap.height);
             const dw = bitmap.width * fit;
             const dh = bitmap.height * fit;
             ctx.drawImage(bitmap, (CW - dw) / 2, (CH - dh) / 2, dw, dh);
@@ -568,11 +569,13 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
   }, []);
 
   return (
-    <div ref={containerRef} className="relative flex items-center justify-center">
+    <div ref={containerRef} className={`relative flex items-center justify-center ${miniFit ? 'w-full h-full' : ''}`}>
       <div
         ref={phoneFrameRef}
-        className="relative bg-slate-950 rounded-[36px] p-0.5 border-[3px] border-[#303030] overflow-hidden"
-        style={{ width: dimensions.width + 12, height: dimensions.height + 12 }}
+        className={miniFit
+          ? 'relative bg-slate-950 overflow-hidden w-full h-full'
+          : 'relative bg-slate-950 rounded-[36px] p-0.5 border-[3px] border-[#303030] overflow-hidden'}
+        style={miniFit ? undefined : { width: dimensions.width + 12, height: dimensions.height + 12 }}
       >
         {/* Notch / Punch Hole da Câmera do Celular */}
         {!hideHud && (
@@ -582,7 +585,7 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
           </div>
         )}
 
-        <div className="relative w-full h-full bg-slate-950 rounded-[32px] overflow-hidden">
+        <div className={`relative w-full h-full bg-slate-950 overflow-hidden ${miniFit ? '' : 'rounded-[32px]'}`}>
           {!hideHud && isLoading && (
             <div className="absolute inset-0 flex items-center justify-center bg-slate-900/90 z-20">
               <div className="text-white text-center">
@@ -604,14 +607,14 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
 
           <div
             className="relative overflow-hidden flex items-center justify-center"
-            style={{ width: dimensions.width, height: dimensions.height }}
+            style={miniFit ? { width: '100%', height: '100%' } : { width: dimensions.width, height: dimensions.height }}
           >
             <canvas
               ref={canvasRef}
               className="w-full h-full cursor-pointer touch-none"
               style={{
-                width: dimensions.width,
-                height: dimensions.height,
+                width: miniFit ? '100%' : dimensions.width,
+                height: miniFit ? '100%' : dimensions.height,
                 imageRendering: 'crisp-edges',
                 filter: isBlackScreenActive ? 'brightness(0.6)' : 'none',
                 transition: 'filter 0.3s ease'
