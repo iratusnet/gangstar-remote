@@ -443,6 +443,10 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
               <div className="w-full h-0" />
             </div>
 
+            {/* OnboardingGridHeading: margin-top 72px, width 934px */}
+            <h2 className="w-[calc(100%-32px)] max-w-[934px] mx-auto mt-[72px] px-[2px] text-[16px] leading-6 font-semibold text-[#1f1f1f]">
+              Start building your store
+            </h2>
           </div>
 
           <div className="p-6 w-full max-w-[982px] mx-auto">
