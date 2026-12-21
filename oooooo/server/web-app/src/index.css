@@ -1391,3 +1391,7 @@ html.theme-invert svg { filter: invert(1) hue-rotate(180deg) !important; }
 /* Sem hover no quadro inteiro: o efeito fica apenas nos botões de ação */
 
 .overview-empty-shadow { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.02) !important; }
+
+/* Pill flutuante "Work with Sidekick" (ref): sombra suave própria */
+.sidekick-pill { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10) !important; transition: box-shadow 0.2s ease; }
+.sidekick-pill:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16) !important; }

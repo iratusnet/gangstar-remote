@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { 
   Sparkles, X, ChevronRight, ChevronLeft, CheckCircle, 
   Smartphone, Monitor, Zap, Shield, Play, Flame, RefreshCw,
-  Layers, Eye, Target, Minus, Maximize2, Move
+  Layers, Eye, Target, Minus, Maximize2, Move, Plus, Mic, PanelRight
 } from 'lucide-react';
 import itauLogoUrl from '../assets/banks/itau.svg';
 import nubankLogoUrl from '../assets/banks/nubank.svg';
@@ -608,6 +608,43 @@ export const SpotlightTargetOverlay: React.FC<{
   );
 };
 
+/* ==========================================================================
+   💊 SIDEKICK PILL — personagem (orb) e waveform idênticos à referência
+   ========================================================================== */
+
+export const SidekickOrb: React.FC<{ size?: number }> = ({ size = 28 }) => (
+  <svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden="true" className="shrink-0">
+    <defs>
+      <radialGradient id="sk-orb-body" cx="34%" cy="28%" r="82%">
+        <stop offset="0%" stopColor="#c8f7e9" />
+        <stop offset="42%" stopColor="#5fd6c6" />
+        <stop offset="100%" stopColor="#0d7a70" />
+      </radialGradient>
+    </defs>
+    <circle cx="14" cy="14" r="9.4" fill="url(#sk-orb-body)" />
+    <circle cx="10.6" cy="10.4" r="2.2" fill="#e9fffa" opacity="0.75" />
+    <ellipse
+      cx="14" cy="14.6" rx="13" ry="4.3"
+      transform="rotate(-18 14 14.6)"
+      stroke="#243244" strokeWidth="1.5" fill="none"
+    />
+    <circle cx="22.4" cy="8.2" r="1.7" fill="#a78bfa" />
+    <circle cx="6.4" cy="20.2" r="1.15" fill="#38bdf8" />
+  </svg>
+);
+
+export const SidekickWave: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <svg
+    width="20" height="8" viewBox="0 0 36 12" fill="none"
+    aria-hidden="true" className={`shrink-0 ${className}`}
+  >
+    <path
+      d="M 0 6 Q 3 3 6 6 Q 9 9 12 6 Q 15 3 18 6 Q 21 9 24 6 Q 27 3 30 6 Q 33 9 36 6"
+      stroke="#4a4a4a" strokeWidth="2" strokeLinecap="round" fill="none"
+    />
+  </svg>
+);
+
 export default function RobotAssistant({ 
   initialCategory = 'dashboard',
   isOpen: propIsOpen,
@@ -861,23 +898,33 @@ export default function RobotAssistant({
         />
       )}
 
-      {/* 🤖 GATILHO FLUTUANTE DO ROBÔ (FIXO NO CANTO INFERIOR DIREITO, 100% REDONDO) */}
-      {!isOpen && (
-        <div className="fixed bottom-5 right-5 z-40">
+      {/* 💊 GATILHO FLUTUANTE — pill "Work with Sidekick" idêntico à referência
+          (personagem + label + plus/mic/wave/divisor/panel), centralizado no chão.
+          Portal pro body: o wrapper da página tem backdrop-blur, que vira containing
+          block de position:fixed e prendia o pill no fim do documento. */}
+      {!isOpen && createPortal(
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
           <button
             type="button"
             onClick={handleOpenTour}
-            className="group relative flex items-center justify-center w-[76px] h-[76px] rounded-full bg-gradient-to-br from-[#071738]/95 via-[#0b2555]/95 to-[#040e24]/95 border-2 border-cyan-400/50 hover:border-cyan-300 shadow-[0_0_25px_rgba(0,240,255,0.4)] hover:shadow-[0_0_35px_rgba(0,240,255,0.7)] transition-all duration-300 hover:scale-105 active:scale-95 backdrop-blur-xl"
+            className="sidekick-pill group flex h-12 items-center gap-2.5 rounded-full border border-[#e3e3e3] bg-white pl-2.5 pr-3 transition-shadow duration-200"
             title="Abrir Robô Assistente & Simulador Bypass"
             aria-label="Abrir Robô Assistente"
           >
-            {/* Ambient Pulse Glow */}
-            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-cyan-400 animate-ping" />
-            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-cyan-400 to-sky-300 shadow-[0_0_10px_#00f0ff]" />
-
-            <RobotAvatar size={54} isFloating theme="cyan" />
+            <SidekickOrb size={28} />
+            <span className="text-[14px] font-medium text-[#303030] whitespace-nowrap">
+              Work with Sidekick
+            </span>
+            <span className="ml-2 flex items-center gap-2 text-[#303030]">
+              <Plus className="h-[18px] w-[18px]" strokeWidth={1.8} />
+              <Mic className="h-[18px] w-[18px]" strokeWidth={1.8} />
+              <SidekickWave />
+              <span className="mx-0.5 h-5 w-px bg-[#e3e3e3]" />
+              <PanelRight className="h-[18px] w-[18px]" strokeWidth={1.8} />
+            </span>
           </button>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* 💬 MODAL INTERATIVO DO ROBÔ COM ABAS, MINIMIZAR & DESTAQUES */}
