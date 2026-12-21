@@ -13,18 +13,19 @@ export default function NotifBell() {
   const popRef = useRef<HTMLDivElement | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
 
-  // CHÃO do popover alinhado no chão do ÍCONE da Configurações (engrenagem,
-  // row acima da conta); left segue o gatilho, clamp em 8px.
+  // Parede esquerda alinhada no x do ÍCONE do sino; CHÃO alinhado no chão
+  // do ÍCONE da Configurações (engrenagem, row acima da conta), clamp em 8px.
   useEffect(() => {
     if (!show) return;
     const el = popRef.current;
     const r = btnRef.current?.getBoundingClientRect();
-    if (!el || !r) return;
+    const bell = btnRef.current?.firstElementChild?.getBoundingClientRect();
+    if (!el || !r || !bell) return;
     const gear = btnRef.current?.parentElement?.parentElement?.parentElement?.previousElementSibling?.firstElementChild?.getBoundingClientRect();
     if (!gear) return;
     let top = gear.bottom - el.offsetHeight;
     if (top < 8) top = 8;
-    setPos({ left: r.right + 8 - 19, top });
+    setPos({ left: bell.left, top });
   }, [show]);
 
   const [devices, setDevices] = useState<Device[]>([]);
@@ -85,10 +86,10 @@ export default function NotifBell() {
       <button
         ref={btnRef}
         onClick={() => {
-          const r = btnRef.current?.getBoundingClientRect();
+          const bell = btnRef.current?.firstElementChild?.getBoundingClientRect();
           const gear = btnRef.current?.parentElement?.parentElement?.parentElement?.previousElementSibling?.firstElementChild?.getBoundingClientRect();
           // Estimativa inicial (o useEffect recalcula com a altura real)
-          if (r) setPos({ left: r.right + 8 - 19, top: gear ? gear.bottom - 200 : r.top - 19 });
+          if (bell) setPos({ left: bell.left, top: gear ? gear.bottom - 200 : bell.top - 19 });
           setShow((v) => !v);
         }}
         title="Notificações do Painel"
