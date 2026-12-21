@@ -474,21 +474,6 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
   const [showClipboardTab, setShowClipboardTab] = useState(false);
   const [showTouchTab, setShowTouchTab] = useState(false);
   const [showRobotTutorial, setShowRobotTutorial] = useState(false);
-  const [panelZoom, setPanelZoom] = useState<number>(() => {
-    try {
-      return parseFloat(localStorage.getItem('gangstar_panel_zoom') || '100');
-    } catch {
-      return 100;
-    }
-  });
-
-  const handleZoomChange = (newZoom: number) => {
-    const clamped = Math.min(150, Math.max(65, newZoom));
-    setPanelZoom(clamped);
-    try {
-      localStorage.setItem('gangstar_panel_zoom', clamped.toString());
-    } catch {}
-  };
   const [notifications, setNotifications] = useState<any[]>([]);
   const [isLoadingNotifications, setIsLoadingNotifications] = useState(false);
   const [clipboardData, setClipboardData] = useState<{ current: string | null; history: Array<{ id: number; text: string; timestamp: string }> }>({ current: null, history: [] });
@@ -4626,39 +4611,6 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
             </div>
 
             <div className="flex items-center space-x-3">
-              {/* 🔍 Seletor de Zoom do Painel */}
-              <div className="flex items-center bg-[#07132e]/90 border border-cyan-500/30 rounded-xl px-2 py-1 gap-1 shadow-inner">
-                <button
-                  type="button"
-                  onClick={() => handleZoomChange(panelZoom - 10)}
-                  className="px-1.5 py-0.5 rounded hover:bg-cyan-500/20 text-cyan-300 font-bold text-xs font-mono transition-all"
-                  title="Diminuir Zoom (-10%)"
-                >
-                  -
-                </button>
-                <span className="text-[11px] font-mono font-black text-cyan-200 w-10 text-center select-none">
-                  {panelZoom}%
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleZoomChange(panelZoom + 10)}
-                  className="px-1.5 py-0.5 rounded hover:bg-cyan-500/20 text-cyan-300 font-bold text-xs font-mono transition-all"
-                  title="Aumentar Zoom (+10%)"
-                >
-                  +
-                </button>
-                {panelZoom !== 100 && (
-                  <button
-                    type="button"
-                    onClick={() => handleZoomChange(100)}
-                    className="text-[9px] font-mono text-cyan-400/80 hover:text-white px-1 ml-0.5 bg-cyan-950/60 rounded border border-cyan-500/30 transition-all"
-                    title="Redefinir Zoom (100%)"
-                  >
-                    100%
-                  </button>
-                )}
-              </div>
-
               <LanguageSelector />
 
               <button
@@ -4674,8 +4626,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
       </header>
 
       <div 
-        className="max-w-[1850px] mx-auto px-4 sm:px-6 lg:px-8 py-5 relative z-10 font-sans transition-all duration-150 origin-top"
-        style={{ zoom: `${panelZoom}%` }}
+        className="max-w-[1850px] mx-auto px-4 sm:px-6 lg:px-8 py-5 relative z-10 font-sans"
       >
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
