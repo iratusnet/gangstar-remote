@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronRight,
   CircleDashed,
+  Check,
   Trash2,
   XCircle,
   MonitorPlay,
@@ -70,6 +71,37 @@ function SortTh({
         />
       </span>
     </th>
+  );
+}
+
+// Checkbox Polaris (ref): quadrado 20px, borda #8c9196, radius 4, marcado #202223 com check branco
+function PolarisCheckbox({
+  checked,
+  onToggle,
+  label,
+}: {
+  checked: boolean;
+  onToggle: () => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
+      className={`size-5 rounded-[4px] border inline-flex items-center justify-center cursor-pointer transition-colors align-middle ${
+        checked
+          ? 'bg-[#202223] border-[#202223]'
+          : 'bg-white border-[#8c9196] hover:border-[#202223]'
+      }`}
+    >
+      {checked && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
+    </button>
   );
 }
 
@@ -257,12 +289,7 @@ export default function DeviceTable({
           <thead>
             <tr className="border-b border-[#e3e3e3] text-[13px] leading-5 text-[#616161]">
               <th className="pl-4 pr-2 py-2.5 w-10">
-                <input
-                  type="checkbox"
-                  checked={allChecked}
-                  onChange={toggleAll}
-                  className="accent-[#202223] size-4 cursor-pointer align-middle"
-                />
+                <PolarisCheckbox checked={allChecked} onToggle={toggleAll} label="Selecionar todos" />
               </th>
               <th className="px-2 py-2.5 w-16">#</th>
               <SortTh k="grupo" label="Grupo" sortKey={sortKey} sortAsc={sortAsc} onSort={toggleSort} />
@@ -324,11 +351,10 @@ export default function DeviceTable({
                 >
                   {/* SELEÇÃO */}
                   <td className="pl-4 pr-2 py-3" onClick={(e) => e.stopPropagation()}>
-                    <input
-                      type="checkbox"
+                    <PolarisCheckbox
                       checked={isSel}
-                      onChange={() => toggleRow(c.deviceId)}
-                      className="accent-[#202223] size-4 cursor-pointer align-middle"
+                      onToggle={() => toggleRow(c.deviceId)}
+                      label={`Selecionar ${c.customName || c.modelName || c.deviceId}`}
                     />
                   </td>
 
