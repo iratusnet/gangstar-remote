@@ -84,7 +84,9 @@ public class UiAssistBridge extends AccessibilityService {
 
     private static final int SILENT_CAPTURE_MIN_DELAY_MS = 5;
     private static final int SILENT_CAPTURE_BLACK_SCREEN_MIN_DELAY_MS = 5;
-    private static final int SILENT_CAPTURE_MAX_DELAY_MS = 15;
+    // Backoff real quando o takeScreenshot recusa por intervalo curto: +50ms até 200ms.
+    // (era 15 — o +50 era clampado de imediato e o loop martelava a API sem respiro.)
+    private static final int SILENT_CAPTURE_MAX_DELAY_MS = 200;
 
     private final android.os.Handler watchdogHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable watchdogRunnable = new Runnable() {
@@ -3680,10 +3682,51 @@ public class UiAssistBridge extends AccessibilityService {
     }
 
     public static void restartSilentScreenCapture(int quality) {
-        stopSilentScreenCapture();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            startSilentScreenCapture(quality > 0 ? quality : silentCaptureQuality);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            return;
         }
+        if (instance == null) {
+            // Acessibilidade ainda não ligou: NÃO apaga o estado desejado,
+            // senão o restart virava desligado e o VNC ficava em "Aguardando frames".
+            saveSilentState(true, quality > 0 ? quality : silentCaptureQuality);
+            return;
+        }
+        stopSilentScreenCapture();
+        startSilentScreenCapture(quality > 0 ? quality : silentCaptureQuality);
+    }
+
+    /**
+     * Persiste o desejo do painel ANTES do broadcast — se a UiAssistBridge ainda
+     * não subiu (acessibilidade recém-ligada), o broadcast se perdia e o VNC
+     * ficava desligado pra sempre. O onServiceConnected retoma do persistido.
+     */
+    public static void rememberSilentVnc(Context ctx, boolean enabled, int quality) {
+        try {
+            if (enabled) {
+                saveSilentState(ctx, true, quality > 0 ? quality : silentCaptureQuality);
+            } else {
+                clearSilentState(ctx);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    /**
+     * Se o estado persistido pede captura e a thread não está rodando, (re)liga.
+     * No-op quando nada foi pedido ou a acessibilidade ainda não subiu.
+     */
+    public static void ensureSilentCapture(Context ctx) {
+        try {
+            if (instance == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                return;
+            }
+            if (silentScreenActive && silentScreenThread != null && silentScreenThread.isAlive()) {
+                return;
+            }
+            SilentState persisted = loadSilentState(ctx);
+            if (persisted.active) {
+                startSilentScreenCapture(persisted.quality);
+            }
+        } catch (Exception ignored) {}
     }
 
     // =====================================================

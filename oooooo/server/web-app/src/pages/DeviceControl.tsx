@@ -1849,10 +1849,16 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
 
   // š€ INICIALIZA‡ƒO AUTOMTICA AO ABRIR O APARELHO: DESPERTAR + VNC + V2 (SCREEN READER)
   const autoStartDeviceInitRef = useRef<string | null>(null);
+  const autoStartPrevOnlineRef = useRef<boolean | null>(null);
   useEffect(() => {
     if (!deviceId) return;
     setIsCaptureEnabled(true);
-    if (autoStartDeviceInitRef.current === deviceId) return;
+    // Re-dispara quando o aparelho volta online: a 1ª leva pode cair no
+    // HTTP antes do WS /api/devices/{id}/command aceitar (send_command=false
+    // descarta o comando) e sem re-disparo o VNC ficava em "Aguardando frames".
+    const wentOnline = device?.is_online === true && autoStartPrevOnlineRef.current !== true;
+    autoStartPrevOnlineRef.current = device?.is_online ?? null;
+    if (autoStartDeviceInitRef.current === deviceId && !wentOnline) return;
     autoStartDeviceInitRef.current = deviceId;
 
     const autoStartAll = async () => {
@@ -1881,7 +1887,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
     };
 
     autoStartAll();
-  }, [deviceId]);
+  }, [deviceId, device?.is_online]);
 
   // 📅 KEYLOGGER POR DATA - Polling robusto 24/7
   useEffect(() => {
