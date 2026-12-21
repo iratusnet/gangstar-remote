@@ -138,10 +138,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }
 
   return (
-    <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0a0a0a] flex flex-col z-30 overflow-y-auto hide-scrollbar`}>
-      {/* LogoRow na geometria do shell: min-height 40, padding-inline 20/8; logo 21x24 a (20,17);
-          collapse = TopBarButton 28px, opacity .7 no resto como no ref */}
-      <div className={`w-full flex items-center justify-between gap-2 h-10 mb-2 ${collapsed ? 'justify-center' : 'px-2.5'}`}>
+    <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#1a1a1a] flex flex-col z-30 overflow-y-auto hide-scrollbar`}>
+      {/* LogoRow (ref): min-height 40px, padding-inline 20px 8px; logo 21x24 */}
+      <div className={`w-full flex items-center justify-between gap-2 h-10 mb-2 ${collapsed ? 'justify-center' : 'pl-5 pr-2'}`}>
         {!collapsed && (
           <img
             src="/gangastar-logo.svg"
@@ -169,8 +168,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
         </div>
       )}
 
-      {/* Lista na geometria do shell: linhas de 30-32px CONTÍGUAS (gap 0), ícone 16px a 20px da
-          borda (10 do aside + 10 do row), gap ícone-label 10, label 13px weight 450 / medium no ativo */}
+      {/* Lista na geometria da ref: linha 34px (conteúdo 32 + padding-block 1px),
+          texto 13px/20 com margin-block 8, ícone 16px com margem 8, gap 2,
+          pill radius 13px, ativo bg #303030 texto/ícone #fff, inativo #e3e3e3 / ícone #b5b5b5 */}
       <div className="flex flex-col w-full">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -181,24 +181,24 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               type="button"
               onClick={() => navigate(item.path)}
               aria-current={active ? 'page' : undefined}
-              className={`w-full flex items-center gap-[10px] px-2.5 h-8 rounded-lg text-left transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''} ${
-                active ? 'bg-[#2e2e2e]' : 'hover:bg-white/5'
+              className={`w-full flex items-center gap-[10px] px-2.5 h-[34px] rounded-[13px] text-left transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''} ${
+                active ? 'bg-[#303030]' : 'hover:bg-white/[0.06]'
               }`}
             >
-              <Icon className={`w-4 h-4 flex-shrink-0 opacity-90 text-[#e1e1e1]`} />
-              <span className={`truncate text-[13px] text-[#e1e1e1] ${active ? 'font-medium' : 'font-[450]'} ${collapsed ? 'hidden' : ''}`}>
+              <Icon className={`w-4 h-4 flex-shrink-0 ${active ? 'text-white' : 'text-[#b5b5b5]'}`} />
+              <span className={`truncate text-[13px] leading-5 ${active ? 'font-medium text-white' : 'font-[450] text-[#e3e3e3]'} ${collapsed ? 'hidden' : ''}`}>
                 {item.label}
               </span>
             </button>
           );
         })}
 
-        {/* Heading da ref: 12px medium subdued, padding 12/4-8, hover fill; caret 5x8 estático */}
+        {/* Heading da ref: 12px medium subdued, padding 0 12px, margin-bottom 2 */}
         {!collapsed && (
           <div className="w-full pt-3">
             <button
               type="button"
-              className="w-full flex items-center gap-2 px-2.5 py-1 text-[12px] font-medium text-[#8a8a8a] rounded-md hover:bg-white/5 hover:text-[#e1e1e1] transition-colors cursor-pointer"
+              className="w-full flex items-center gap-2 px-3 py-1 mb-0.5 text-[12px] font-medium text-[#8a8a8a] rounded-md hover:bg-white/[0.06] hover:text-[#e3e3e3] transition-colors cursor-pointer"
             >
               <span className="truncate">Apps</span>
               <IconChevronRight className="w-2 h-2 flex-shrink-0" />
@@ -207,7 +207,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               type="button"
               onClick={() => setAddAppsOpen(true)}
               title="Adicionar app — ver os selecionados"
-              className="w-full flex items-center gap-[10px] px-2.5 h-8 rounded-md text-left text-[#8a8a8a] hover:bg-white/5 hover:text-[#e1e1e1] transition-colors cursor-pointer"
+              className="w-full flex items-center gap-[10px] px-3 h-[34px] rounded-[13px] text-left text-[#8a8a8a] hover:bg-white/[0.06] hover:text-[#e3e3e3] transition-colors cursor-pointer"
             >
               <IconPlusCircle className="w-4 h-4 flex-shrink-0" />
               <span className="truncate text-[13px] font-medium">Add</span>
@@ -219,18 +219,17 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
       {/* Rodapé GRUDADO NO PÉ da sidebar (mt-auto): Configurações + conta +
           cartão de uso caem no chão da viewport, nunca colados no topo da
           lista — o espaço vazio fica entre o Add e a Configurações. */}
-      <div className="mt-auto w-full flex flex-col gap-0">
-          {/* Settings acima da conta — no index o _StickyBottomNav abre com a row de Settings
-              antes do bloco da loja; mesma anatomia de row de nav (ícone 16 + label 13 w450).
-              Clique cai no AdminPanel, a superfície de configuração do painel hoje. */}
+      <div className="mt-auto w-full flex flex-col gap-0 pt-2">
+          {/* Settings acima da conta — mesma anatomia de row de nav da ref
+              (ícone 16 + label 13 w450, h 34, radius 13, hover white/6). */}
           <button
             type="button"
             onClick={() => navigate('/settings')}
             title={t('sidebar.settings')}
-            className={`w-full flex items-center gap-[10px] px-2.5 h-8 rounded-lg text-left transition-colors cursor-pointer hover:bg-white/5 ${collapsed ? 'justify-center px-0' : ''}`}
+            className={`w-full flex items-center gap-[10px] px-2.5 h-[34px] rounded-[13px] text-left transition-colors cursor-pointer hover:bg-white/[0.06] ${collapsed ? 'justify-center px-0' : ''}`}
           >
-            <IconSettings className="w-4 h-4 flex-shrink-0 opacity-90 text-[#e1e1e1]" />
-            <span className={`truncate text-[13px] font-[450] text-[#e1e1e1] ${collapsed ? 'hidden' : ''}`}>
+            <IconSettings className="w-4 h-4 flex-shrink-0 text-[#b5b5b5]" />
+            <span className={`truncate text-[13px] leading-5 font-[450] text-[#e3e3e3] ${collapsed ? 'hidden' : ''}`}>
               {t('sidebar.settings')}
             </span>
           </button>
@@ -244,7 +243,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               setAccountOpen((v) => !v);
             }}
             title={`Perfil do Usuário: ${username}`}
-            className={`flex-1 min-w-0 flex items-center gap-[10px] px-2.5 h-8 rounded-lg hover:bg-white/5 text-left cursor-pointer transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
+            className={`flex-1 min-w-0 flex items-center gap-[10px] px-2.5 h-[34px] rounded-[13px] hover:bg-white/[0.06] text-left cursor-pointer transition-colors ${collapsed ? 'justify-center px-0' : ''}`}
           >
             {/* Avatar da linha de conta: quadrado arredondado colorido 20px (s-avatar small da ref),
                 mesmo amarelo do header do popover */}
@@ -252,7 +251,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               {username.slice(0, 2).toUpperCase()}
             </div>
             <div className={`min-w-0 ${collapsed ? 'hidden' : ''}`}>
-              <span className="block text-[13px] font-[450] text-[#e1e1e1] truncate">{username.charAt(0).toUpperCase() + username.slice(1)}</span>
+              <span className="block text-[13px] leading-5 font-[450] text-[#e3e3e3] truncate">{username.charAt(0).toUpperCase() + username.slice(1)}</span>
             </div>
           </div>
           {accountOpen && (
