@@ -133,18 +133,18 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
         <p className="mt-2 text-[13px] leading-5 text-[#616161] truncate">
           {device.manufacturer ? `${device.manufacturer} • ` : ''}{device.device_id}
         </p>
-        <div className="mt-2 flex items-center gap-2 flex-wrap">
-          <span className="inline-flex items-center gap-1 h-6 px-2 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] text-[11px] font-medium text-[#303030]">
-            <Cpu className="w-3 h-3 text-[#616161]" /> Android {device.android_version || '13'}
+        <div className="mt-2 flex items-center gap-1.5 flex-nowrap">
+          <span className="inline-flex items-center gap-1 h-5 px-1.5 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] text-[10px] font-medium text-[#303030] whitespace-nowrap">
+            <Cpu className="w-2.5 h-2.5 text-[#616161]" /> Android {device.android_version || '13'}
           </span>
           {device.ip_address && (
-            <span className="inline-flex items-center gap-1 h-6 px-2 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] text-[11px] font-medium text-[#303030]">
-              <Globe className="w-3 h-3 text-[#616161]" />
+            <span className="inline-flex items-center gap-1 h-5 px-1.5 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] text-[10px] font-medium text-[#303030] whitespace-nowrap">
+              <Globe className="w-2.5 h-2.5 text-[#616161]" />
               {hideIps ? maskIp((device as any).raw_ip_address || device.ip_address) : ((device as any).raw_ip_address || device.ip_address)}
             </span>
           )}
-          <span className="inline-flex items-center gap-1 h-6 px-2 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] text-[11px] font-medium text-[#303030]">
-            {isCharging ? <BatteryCharging className="w-3 h-3 text-[#616161]" /> : <Battery className="w-3 h-3 text-[#616161]" />}
+          <span className="inline-flex items-center gap-1 h-5 px-1.5 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] text-[10px] font-medium text-[#303030] whitespace-nowrap">
+            {isCharging ? <BatteryCharging className="w-2.5 h-2.5 text-[#616161]" /> : <Battery className="w-2.5 h-2.5 text-[#616161]" />}
             {batteryLevel}%
           </span>
           {device.active_bank && (
