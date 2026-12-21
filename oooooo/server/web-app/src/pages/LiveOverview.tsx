@@ -97,7 +97,7 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
   };
 
   return (
-    <div className="overview-card-shadow w-full flex flex-col rounded-[16px] bg-white p-[7px] relative transition-shadow text-[#1f1f1f]">
+    <div className="overview-card-shadow w-full flex flex-col rounded-[16px] bg-white p-[7px] relative text-[#1f1f1f]">
       {/* Mídia no formato/tamanho de celular (aspect mobile) com preview VNC preenchendo */}
       <div className="w-full max-w-[285px] mx-auto aspect-[9/18.5] rounded-[12px] relative overflow-hidden flex items-center justify-center">
         <span className="absolute left-3 top-3 z-20 px-2.5 py-1 rounded-full bg-[#303030] text-white text-[11px] font-semibold flex items-center gap-1.5">
@@ -168,7 +168,7 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
               onOpenModal('camera', device);
             }}
             title="Abrir Câmera do Aparelho"
-            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[8px] leading-[10px] font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
+            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-white hover:border-[#303030] hover:shadow-[0_2px_6px_rgba(0,0,0,0.12)] hover:-translate-y-px text-[8px] leading-[10px] font-medium text-[#303030] transition-all flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
           >
             <Camera className="w-3 h-3 text-[#616161] flex-shrink-0" />
             <span className="text-center leading-tight">CÂMERA</span>
@@ -180,7 +180,7 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
               onOpenModal('mic', device);
             }}
             title="Microfone e Escuta de Áudio"
-            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[8px] leading-[10px] font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
+            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-white hover:border-[#303030] hover:shadow-[0_2px_6px_rgba(0,0,0,0.12)] hover:-translate-y-px text-[8px] leading-[10px] font-medium text-[#303030] transition-all flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
           >
             <Mic className="w-3 h-3 text-[#616161] flex-shrink-0" />
             <span className="text-center leading-tight">MIC</span>
@@ -188,7 +188,7 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
           <button
             onClick={() => onOpenModal('blackscreen', device)}
             title="Selecionar e Ativar Tela Preta Custom / Padrão"
-            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[8px] leading-[10px] font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
+            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-white hover:border-[#303030] hover:shadow-[0_2px_6px_rgba(0,0,0,0.12)] hover:-translate-y-px text-[8px] leading-[10px] font-medium text-[#303030] transition-all flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
           >
             <EyeOff className="w-3 h-3 text-[#616161] flex-shrink-0" />
             <span className="text-center leading-tight">TELA PRETA</span>
@@ -200,7 +200,7 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
               onOpenModal('screenshot', device);
             }}
             title="Capturar Screenshot Instantânea"
-            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[8px] leading-[10px] font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
+            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-white hover:border-[#303030] hover:shadow-[0_2px_6px_rgba(0,0,0,0.12)] hover:-translate-y-px text-[8px] leading-[10px] font-medium text-[#303030] transition-all flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
           >
             <Zap className="w-3 h-3 text-[#616161] flex-shrink-0" />
             <span className="text-center leading-tight">CAPTURAR</span>
@@ -208,7 +208,7 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
           <button
             onClick={() => onOpenQuickVNC(device)}
             title="Visualizar VNC em Tela Cheia"
-            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[8px] leading-[10px] font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
+            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-white hover:border-[#303030] hover:shadow-[0_2px_6px_rgba(0,0,0,0.12)] hover:-translate-y-px text-[8px] leading-[10px] font-medium text-[#303030] transition-all flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
           >
             <Eye className="w-3 h-3 text-[#616161] flex-shrink-0" />
             <span className="text-center leading-tight">VISUALIZAR</span>
@@ -220,7 +220,7 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
               onOpenModal('leitor', device);
             }}
             title="Leitor de Tela e Acessibilidade"
-            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[8px] leading-[10px] font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
+            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-white hover:border-[#303030] hover:shadow-[0_2px_6px_rgba(0,0,0,0.12)] hover:-translate-y-px text-[8px] leading-[10px] font-medium text-[#303030] transition-all flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
           >
             <FileText className="w-3 h-3 text-[#616161] flex-shrink-0" />
             <span className="text-center leading-tight">LEITOR</span>
@@ -228,7 +228,7 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
           <button
             onClick={() => onOpenModal('teclado', device)}
             title="Teclado Remoto e Injeção de Texto"
-            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[8px] leading-[10px] font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
+            className="h-[40px] px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-white hover:border-[#303030] hover:shadow-[0_2px_6px_rgba(0,0,0,0.12)] hover:-translate-y-px text-[8px] leading-[10px] font-medium text-[#303030] transition-all flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
           >
             <Keyboard className="w-3 h-3 text-[#616161] flex-shrink-0" />
             <span className="text-center leading-tight">TECLADO</span>
@@ -236,7 +236,7 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
           <button
             onClick={() => onNavigateToControl(device.device_id)}
             title="Acessar Controle Total"
-            className="h-[40px] px-1 rounded-[10px] bg-[#1f1f1f] hover:bg-black text-white text-[8px] leading-[10px] font-semibold transition-colors flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
+            className="h-[40px] px-1 rounded-[10px] bg-[#1f1f1f] hover:bg-black hover:shadow-[0_2px_8px_rgba(0,0,0,0.25)] hover:-translate-y-px text-white text-[8px] leading-[10px] font-semibold transition-all flex flex-col items-center justify-center gap-0.5 min-w-0 text-center"
           >
             <ExternalLink className="w-3 h-3 flex-shrink-0" />
             <span className="text-center leading-tight">CONTROLE</span>
