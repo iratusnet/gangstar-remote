@@ -154,9 +154,9 @@ export default function DeviceTable({
     'size-8 rounded-[8px] border border-[#e3e3e3] bg-[#f1f2f2] text-[#303030] hover:bg-[#e9ebec] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors inline-flex items-center justify-center';
 
   return (
-    <div className="overview-card-shadow w-full rounded-[18px] border border-[#e3e3e3] bg-white overflow-hidden text-[#202223]">
-      {/* ==================== HEADER (padrão ref: ícone quadrado + título + status à direita) ==================== */}
-      <div className="flex items-center gap-3 px-4 pt-4 pb-3 flex-wrap">
+    <div className="w-full text-[#202223]">
+      {/* ==================== HEADER ACIMA DO CARD (padrão ref: ícone quadrado + título + status à direita) ==================== */}
+      <div className="flex items-center gap-3 px-1 pb-3 flex-wrap">
         <div className="flex items-center gap-2.5 min-w-0">
           <span className="size-8 rounded-[8px] bg-[#f1f2f2] border border-[#e3e3e3] inline-flex items-center justify-center shrink-0">
             <Smartphone className="w-4 h-4 text-[#303030]" />
@@ -211,6 +211,7 @@ export default function DeviceTable({
         </div>
       </div>
 
+    <div className="overview-card-shadow w-full rounded-[18px] border border-[#e3e3e3] bg-white overflow-hidden">
       {/* ==================== ABAS DE FILTRO (padrão ref: underline escuro) ==================== */}
       <div className="flex items-center gap-1 px-4 border-b border-[#e3e3e3] overflow-x-auto">
         {TABS.map((tb) => {
@@ -466,6 +467,7 @@ export default function DeviceTable({
           {selected.size > 0 && <span className="text-[#202223]"> • {selected.size} selecionado(s)</span>}
         </span>
       </div>
+    </div>
     </div>
   );
 }
