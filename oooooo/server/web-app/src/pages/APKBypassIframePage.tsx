@@ -21,8 +21,10 @@ export default function APKBypassIframePage() {
   }, []);
 
   const declared = (window as any).__GANGSTAR_CONFIG__?.bypass_url as string | undefined;
-  // Runtime config injetada pelo main.py (env BYPASS_URL); sem ela, fallback local :8080
-  const iframeBase = declared || `http://${window.location.hostname}:8088`;
+  // Runtime config injetada pelo main.py/_serve_local.js (BYPASS_URL); sem ela,
+  // fallback no bypass de produção — :8088 só existe com o Flask subido à parte
+  const iframeBase =
+    declared || 'https://byp8088--gangstar-bypass--klnb722fkwmx.code.run';
   const effectiveUser = currentUser || localStorage.getItem('username') || 'admin';
   const effectiveRole = currentUserRole || localStorage.getItem('role') || 'operator';
   const iframeSrc = `${iframeBase}/painel?user=${encodeURIComponent(effectiveUser)}&role=${encodeURIComponent(effectiveRole)}`;
