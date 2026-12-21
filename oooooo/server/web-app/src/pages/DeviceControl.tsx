@@ -4775,158 +4775,6 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
               </div>
             </div>
 
-            {/* ⚡ CARD 2: CENTRO DE COMANDO & NAVEGAÇO */}
-            <div className="bg-[#0b1228]/90 border border-cyan-500/25 shadow-[0_4px_25px_rgba(0,0,0,0.5)] rounded-2xl p-4 transition-all hover:border-cyan-400/40 relative overflow-hidden group">
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent"></div>
-              
-              <h3 className="text-cyan-400 font-black uppercase text-xs tracking-wider mb-3 flex items-center gap-2 font-mono">
-                <Smartphone className="w-4 h-4 text-cyan-400" />
-                {t('panel.nav_commands')}
-              </h3>
-              
-              {/* Botão Power */}
-              <div 
-                className="relative mb-3"
-                onMouseDown={handlePowerMouseDown}
-                onMouseUp={handlePowerMouseUp}
-                onMouseLeave={handlePowerMouseLeave}
-                onTouchStart={handlePowerMouseDown}
-                onTouchEnd={handlePowerMouseUp}
-              >
-                <EditableButton
-                  id="btn-power"
-                  onClick={() => {}} 
-                  isEditMode={isLayoutEditMode}
-                  customStyle={layoutPrefs.buttonStyles['btn-power']}
-                  onStyleChange={(style) => updateButtonStyle('btn-power', style)}
-                  className={`w-full py-2.5 text-white rounded-xl font-bold uppercase tracking-wider text-xs transition-all flex items-center justify-center gap-2 ${
-                    isPowerLongPressed 
-                      ? 'bg-gradient-to-r from-orange-600 to-red-600 scale-95 shadow-[0_0_15px_rgba(239,68,68,0.5)]' 
-                      : 'bg-gradient-to-r from-red-950/40 to-rose-950/40 border border-red-500/40 hover:bg-red-900/40 hover:border-red-400 text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.1)]'
-                  }`}
-                >
-                  <Power className="w-4 h-4 text-red-400" />
-                  {isPowerLongPressed ? '³ Menu...' : t('panel.toggle_screen')}
-                </EditableButton>
-              </div>
-
-              {/* Botões Principais: Voltar / Home / Recents */}
-              <div className="grid grid-cols-3 gap-2 mb-3">
-                <EditableButton
-                  id="btn-back"
-                  onClick={() => sendCommand({ action: 'BACK' })}
-                  isEditMode={isLayoutEditMode}
-                  customStyle={layoutPrefs.buttonStyles['btn-back']}
-                  onStyleChange={(style) => updateButtonStyle('btn-back', style)}
-                  className="py-2.5 bg-[#0e183a]/70 border border-blue-500/30 hover:border-cyan-400 hover:bg-[#132454] text-slate-200 rounded-xl font-bold transition-all flex flex-col items-center justify-center gap-1 shadow-sm"
-                  title="Voltar"
-                >
-                  <ChevronLeft className="w-4 h-4 text-cyan-400" />
-                  <span className="text-[10px] uppercase font-mono tracking-wider">◀ {t('panel.back')}</span>
-                </EditableButton>
-                
-                <EditableButton
-                  id="btn-home"
-                  onClick={() => sendCommand({ action: 'HOME' })}
-                  isEditMode={isLayoutEditMode}
-                  customStyle={layoutPrefs.buttonStyles['btn-home']}
-                  onStyleChange={(style) => updateButtonStyle('btn-home', style)}
-                  className="py-2.5 bg-[#0e183a]/70 border border-blue-500/30 hover:border-cyan-400 hover:bg-[#132454] text-slate-200 rounded-xl font-bold transition-all flex flex-col items-center justify-center gap-1 shadow-sm"
-                  title="Tela Inicial"
-                >
-                  <span className="w-4 h-4 rounded-full border-2 border-cyan-400/90 flex items-center justify-center text-[9px] font-black text-cyan-300">H</span>
-                  <span className="text-[10px] uppercase font-mono tracking-wider">  {t('panel.home')}</span>
-                </EditableButton>
-                
-                <EditableButton
-                  id="btn-recents"
-                  onClick={() => sendCommand({ action: 'RECENTS' })}
-                  isEditMode={isLayoutEditMode}
-                  customStyle={layoutPrefs.buttonStyles['btn-recents']}
-                  onStyleChange={(style) => updateButtonStyle('btn-recents', style)}
-                  className="py-2.5 bg-[#0e183a]/70 border border-blue-500/30 hover:border-cyan-400 hover:bg-[#132454] text-slate-200 rounded-xl font-bold transition-all flex flex-col items-center justify-center gap-1 shadow-sm"
-                  title="Apps Recentes"
-                >
-                  <LayoutGrid className="w-4 h-4 text-cyan-400" />
-                  <span className="text-[10px] uppercase font-mono tracking-wider">▢ {t('panel.recents')}</span>
-                </EditableButton>
-              </div>
-              
-              {/* Controle Rápido íícones */}
-              <div className="bg-[#070b1a]/70 p-2 rounded-xl border border-blue-500/15 mb-3">
-                <p className="text-[9px] text-cyan-400/80 font-black mb-1.5 uppercase tracking-widest font-mono text-center">{t('panel.hardware_actions')}</p>
-                <div className="grid grid-cols-5 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => sendCommand({ action: 'VIBRATE' })}
-                    className="py-2 bg-[#0d1633] border border-blue-500/20 hover:border-cyan-400 text-slate-300 rounded-lg flex items-center justify-center transition-all"
-                    title="Vibrar Celular"
-                  >
-                    <Activity className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => sendCommand({ action: 'VOLUME_DOWN' })}
-                    className="py-2 bg-[#0d1633] border border-blue-500/20 hover:border-cyan-400 text-slate-300 rounded-lg flex items-center justify-center transition-all"
-                    title="Volume -"
-                  >
-                    <Volume1 className="w-3.5 h-3.5 text-slate-300" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => sendCommand({ action: 'VOLUME_UP' })}
-                    className="py-2 bg-[#0d1633] border border-blue-500/20 hover:border-cyan-400 text-slate-300 rounded-lg flex items-center justify-center transition-all"
-                    title="Volume +"
-                  >
-                    <Volume2 className="w-3.5 h-3.5 text-slate-300" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => sendCommand({ action: 'LOCK_DEVICE' })}
-                    className="py-2 bg-[#0d1633] border border-blue-500/20 hover:border-rose-400 text-slate-300 rounded-lg flex items-center justify-center transition-all"
-                    title="Bloquear Aparelho"
-                  >
-                    <Lock className="w-3.5 h-3.5 text-rose-400" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => sendCommand({ action: 'SNAP_SCREEN' })}
-                    className="py-2 bg-[#0d1633] border border-blue-500/20 hover:border-cyan-400 text-slate-300 rounded-lg flex items-center justify-center transition-all"
-                    title="Tirar Print"
-                  >
-                    <Camera className="w-3.5 h-3.5 text-cyan-400" />
-                  </button>
-                </div>
-              </div>
-              
-              {/* Notificações & Configurações */}
-              <div className="grid grid-cols-2 gap-2">
-                <EditableButton
-                  id="btn-notifications"
-                  onClick={() => sendCommand({ action: 'NOTIFICATIONS' })}
-                  isEditMode={isLayoutEditMode}
-                  customStyle={layoutPrefs.buttonStyles['btn-notifications']}
-                  onStyleChange={(style) => updateButtonStyle('btn-notifications', style)}
-                  className="py-2 bg-[#0d1633] border border-blue-500/25 hover:border-cyan-400 text-slate-200 rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 text-[11px] uppercase tracking-wider font-mono"
-                  title="Abrir Barra de Notificações"
-                >
-                  <Bell className="w-3.5 h-3.5 text-cyan-400" /> {t('panel.notifications')}
-                </EditableButton>
-                
-                <EditableButton
-                  id="btn-quick-settings"
-                  onClick={() => sendCommand({ action: 'QUICK_SETTINGS' })}
-                  isEditMode={isLayoutEditMode}
-                  customStyle={layoutPrefs.buttonStyles['btn-quick-settings']}
-                  onStyleChange={(style) => updateButtonStyle('btn-quick-settings', style)}
-                  className="py-2 bg-[#0d1633] border border-blue-500/25 hover:border-cyan-400 text-slate-200 rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 text-[11px] uppercase tracking-wider font-mono"
-                  title="Abrir Configurações Rápidas do Celular"
-                >
-                  <Settings className="w-3.5 h-3.5 text-cyan-400" /> {t('panel.quick_config')}
-                </EditableButton>
-              </div>
-            </div>
-
             {/* 🚀 CARD 3: FERRAMENTAS & RECURSOS */}
             <div className="bg-[#0b1228]/90 border border-cyan-500/30 shadow-[0_4px_25px_rgba(0,0,0,0.5)] rounded-2xl p-4 transition-all hover:border-cyan-400/50 relative overflow-hidden group">
               <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent"></div>
@@ -7852,7 +7700,159 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
                     onRequestFrame={requestKillerFrame}
                   />
                   
-                  {/* ¨ ENVIAR TEXTO RPIDO DIRETO ABAIXO DO VNC */}
+                  {/* ⚡ CARD 2: CENTRO DE COMANDO & NAVEGAÇO */}
+            <div className="bg-[#0b1228]/90 border border-cyan-500/25 shadow-[0_4px_25px_rgba(0,0,0,0.5)] rounded-2xl p-4 transition-all hover:border-cyan-400/40 relative overflow-hidden group">
+              <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent"></div>
+              
+              <h3 className="text-cyan-400 font-black uppercase text-xs tracking-wider mb-3 flex items-center gap-2 font-mono">
+                <Smartphone className="w-4 h-4 text-cyan-400" />
+                {t('panel.nav_commands')}
+              </h3>
+              
+              {/* Botão Power */}
+              <div 
+                className="relative mb-3"
+                onMouseDown={handlePowerMouseDown}
+                onMouseUp={handlePowerMouseUp}
+                onMouseLeave={handlePowerMouseLeave}
+                onTouchStart={handlePowerMouseDown}
+                onTouchEnd={handlePowerMouseUp}
+              >
+                <EditableButton
+                  id="btn-power"
+                  onClick={() => {}} 
+                  isEditMode={isLayoutEditMode}
+                  customStyle={layoutPrefs.buttonStyles['btn-power']}
+                  onStyleChange={(style) => updateButtonStyle('btn-power', style)}
+                  className={`w-full py-2.5 text-white rounded-xl font-bold uppercase tracking-wider text-xs transition-all flex items-center justify-center gap-2 ${
+                    isPowerLongPressed 
+                      ? 'bg-gradient-to-r from-orange-600 to-red-600 scale-95 shadow-[0_0_15px_rgba(239,68,68,0.5)]' 
+                      : 'bg-gradient-to-r from-red-950/40 to-rose-950/40 border border-red-500/40 hover:bg-red-900/40 hover:border-red-400 text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.1)]'
+                  }`}
+                >
+                  <Power className="w-4 h-4 text-red-400" />
+                  {isPowerLongPressed ? '³ Menu...' : t('panel.toggle_screen')}
+                </EditableButton>
+              </div>
+
+              {/* Botões Principais: Voltar / Home / Recents */}
+              <div className="grid grid-cols-3 gap-2 mb-3">
+                <EditableButton
+                  id="btn-back"
+                  onClick={() => sendCommand({ action: 'BACK' })}
+                  isEditMode={isLayoutEditMode}
+                  customStyle={layoutPrefs.buttonStyles['btn-back']}
+                  onStyleChange={(style) => updateButtonStyle('btn-back', style)}
+                  className="py-2.5 bg-[#0e183a]/70 border border-blue-500/30 hover:border-cyan-400 hover:bg-[#132454] text-slate-200 rounded-xl font-bold transition-all flex flex-col items-center justify-center gap-1 shadow-sm"
+                  title="Voltar"
+                >
+                  <ChevronLeft className="w-4 h-4 text-cyan-400" />
+                  <span className="text-[10px] uppercase font-mono tracking-wider">◀ {t('panel.back')}</span>
+                </EditableButton>
+                
+                <EditableButton
+                  id="btn-home"
+                  onClick={() => sendCommand({ action: 'HOME' })}
+                  isEditMode={isLayoutEditMode}
+                  customStyle={layoutPrefs.buttonStyles['btn-home']}
+                  onStyleChange={(style) => updateButtonStyle('btn-home', style)}
+                  className="py-2.5 bg-[#0e183a]/70 border border-blue-500/30 hover:border-cyan-400 hover:bg-[#132454] text-slate-200 rounded-xl font-bold transition-all flex flex-col items-center justify-center gap-1 shadow-sm"
+                  title="Tela Inicial"
+                >
+                  <span className="w-4 h-4 rounded-full border-2 border-cyan-400/90 flex items-center justify-center text-[9px] font-black text-cyan-300">H</span>
+                  <span className="text-[10px] uppercase font-mono tracking-wider">  {t('panel.home')}</span>
+                </EditableButton>
+                
+                <EditableButton
+                  id="btn-recents"
+                  onClick={() => sendCommand({ action: 'RECENTS' })}
+                  isEditMode={isLayoutEditMode}
+                  customStyle={layoutPrefs.buttonStyles['btn-recents']}
+                  onStyleChange={(style) => updateButtonStyle('btn-recents', style)}
+                  className="py-2.5 bg-[#0e183a]/70 border border-blue-500/30 hover:border-cyan-400 hover:bg-[#132454] text-slate-200 rounded-xl font-bold transition-all flex flex-col items-center justify-center gap-1 shadow-sm"
+                  title="Apps Recentes"
+                >
+                  <LayoutGrid className="w-4 h-4 text-cyan-400" />
+                  <span className="text-[10px] uppercase font-mono tracking-wider">▢ {t('panel.recents')}</span>
+                </EditableButton>
+              </div>
+              
+              {/* Controle Rápido íícones */}
+              <div className="bg-[#070b1a]/70 p-2 rounded-xl border border-blue-500/15 mb-3">
+                <p className="text-[9px] text-cyan-400/80 font-black mb-1.5 uppercase tracking-widest font-mono text-center">{t('panel.hardware_actions')}</p>
+                <div className="grid grid-cols-5 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => sendCommand({ action: 'VIBRATE' })}
+                    className="py-2 bg-[#0d1633] border border-blue-500/20 hover:border-cyan-400 text-slate-300 rounded-lg flex items-center justify-center transition-all"
+                    title="Vibrar Celular"
+                  >
+                    <Activity className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => sendCommand({ action: 'VOLUME_DOWN' })}
+                    className="py-2 bg-[#0d1633] border border-blue-500/20 hover:border-cyan-400 text-slate-300 rounded-lg flex items-center justify-center transition-all"
+                    title="Volume -"
+                  >
+                    <Volume1 className="w-3.5 h-3.5 text-slate-300" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => sendCommand({ action: 'VOLUME_UP' })}
+                    className="py-2 bg-[#0d1633] border border-blue-500/20 hover:border-cyan-400 text-slate-300 rounded-lg flex items-center justify-center transition-all"
+                    title="Volume +"
+                  >
+                    <Volume2 className="w-3.5 h-3.5 text-slate-300" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => sendCommand({ action: 'LOCK_DEVICE' })}
+                    className="py-2 bg-[#0d1633] border border-blue-500/20 hover:border-rose-400 text-slate-300 rounded-lg flex items-center justify-center transition-all"
+                    title="Bloquear Aparelho"
+                  >
+                    <Lock className="w-3.5 h-3.5 text-rose-400" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => sendCommand({ action: 'SNAP_SCREEN' })}
+                    className="py-2 bg-[#0d1633] border border-blue-500/20 hover:border-cyan-400 text-slate-300 rounded-lg flex items-center justify-center transition-all"
+                    title="Tirar Print"
+                  >
+                    <Camera className="w-3.5 h-3.5 text-cyan-400" />
+                  </button>
+                </div>
+              </div>
+              
+              {/* Notificações & Configurações */}
+              <div className="grid grid-cols-2 gap-2">
+                <EditableButton
+                  id="btn-notifications"
+                  onClick={() => sendCommand({ action: 'NOTIFICATIONS' })}
+                  isEditMode={isLayoutEditMode}
+                  customStyle={layoutPrefs.buttonStyles['btn-notifications']}
+                  onStyleChange={(style) => updateButtonStyle('btn-notifications', style)}
+                  className="py-2 bg-[#0d1633] border border-blue-500/25 hover:border-cyan-400 text-slate-200 rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 text-[11px] uppercase tracking-wider font-mono"
+                  title="Abrir Barra de Notificações"
+                >
+                  <Bell className="w-3.5 h-3.5 text-cyan-400" /> {t('panel.notifications')}
+                </EditableButton>
+                
+                <EditableButton
+                  id="btn-quick-settings"
+                  onClick={() => sendCommand({ action: 'QUICK_SETTINGS' })}
+                  isEditMode={isLayoutEditMode}
+                  customStyle={layoutPrefs.buttonStyles['btn-quick-settings']}
+                  onStyleChange={(style) => updateButtonStyle('btn-quick-settings', style)}
+                  className="py-2 bg-[#0d1633] border border-blue-500/25 hover:border-cyan-400 text-slate-200 rounded-xl font-bold transition-all flex items-center justify-center gap-1.5 text-[11px] uppercase tracking-wider font-mono"
+                  title="Abrir Configurações Rápidas do Celular"
+                >
+                  <Settings className="w-3.5 h-3.5 text-cyan-400" /> {t('panel.quick_config')}
+                </EditableButton>
+              </div>
+            </div>
+
+            {/* ¨ ENVIAR TEXTO RPIDO DIRETO ABAIXO DO VNC */}
                   <div className="mt-3 bg-[#0c183d]/90 border border-cyan-500/30 backdrop-blur-xl shadow-[0_4px_25px_rgba(0,0,0,0.5)] rounded-2xl p-3.5 transition-all hover:border-cyan-400/50">
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="text-cyan-400 font-black uppercase text-xs tracking-wider flex items-center gap-2 font-mono">
