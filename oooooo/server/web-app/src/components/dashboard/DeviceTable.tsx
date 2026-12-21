@@ -154,7 +154,7 @@ export default function DeviceTable({
     'size-8 rounded-[8px] border border-[#e3e3e3] bg-[#f1f2f2] text-[#303030] hover:bg-[#e9ebec] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors inline-flex items-center justify-center';
 
   return (
-    <div className="overview-card-shadow w-full rounded-[12px] border border-[#e3e3e3] bg-white overflow-hidden text-[#202223]">
+    <div className="overview-card-shadow w-full rounded-[18px] border border-[#e3e3e3] bg-white overflow-hidden text-[#202223]">
       {/* ==================== HEADER (padrão ref: ícone quadrado + título + status à direita) ==================== */}
       <div className="flex items-center gap-3 px-4 pt-4 pb-3 flex-wrap">
         <div className="flex items-center gap-2.5 min-w-0">
