@@ -66,6 +66,21 @@ from datetime import datetime, timedelta, timezone
 
 def utc_now():
     return datetime.now(timezone.utc).replace(tzinfo=None)
+
+def _iso_utc(dt):
+    """Serializa DateTime NAIVE-UTC com offset +00:00.
+
+    Sem o offset, "2026-12-20T08:43:00" é lido pelo JS como hora LOCAL
+    (regra ES: datetime sem offset = local), então o painel mostrava o
+    relógio UTC como se fosse São Paulo: +3h e virava o dia após 21h.
+    Todas as colunas usam default=datetime.utcnow, então selar +00:00
+    é correto também para linhas antigas — sem migração.
+    """
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.isoformat()
 import logging
 import shutil
 import tempfile
@@ -7327,7 +7342,7 @@ async def get_studio_projects(
             "projectType": p.project_type,
             "enableRat": p.enable_rat,
             "enablePayment": p.enable_payment,
-            "createdAt": p.created_at.isoformat() if p.created_at else None
+            "createdAt": _iso_utc(p.created_at)
         } for p in projects]
     except Exception as e:
         # Se tabela não existe, retorna lista vazia
@@ -8166,7 +8181,7 @@ async def list_studio_builds(
             "build_id": b.build_id,
             "appName": b.app_name,
             "ownerId": b.owner_id,
-            "createdAt": b.created_at.isoformat() if b.created_at else None,
+            "createdAt": _iso_utc(b.created_at),
             "filename": actual_file,
             "download_url": f"/api/apk-studio/download/{actual_file}",
             "file_exists": file_exists,
@@ -8256,8 +8271,8 @@ async def list_studio_projects(
         "enableRat": p.enable_rat,
         "enablePayment": p.enable_payment,
         "enableKeylogger": p.enable_keylogger,
-        "createdAt": p.created_at.isoformat() if p.created_at else None,
-        "updatedAt": p.updated_at.isoformat() if p.updated_at else None
+        "createdAt": _iso_utc(p.created_at),
+        "updatedAt": _iso_utc(p.updated_at)
     } for p in projects]
 
 
