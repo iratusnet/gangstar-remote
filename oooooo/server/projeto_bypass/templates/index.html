@@ -11984,7 +11984,7 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
             if (tab === 'profile') loadUserProfile();
             if (tab === 'tutorials') loadTutorials();
             if (tab === 'reseller') loadResellerDashboard();
-            updateDashboardGreeting();
+            if (typeof updateDashboardGreeting === 'function') updateDashboardGreeting();
         }
 
         // ===== PHONE SIMULATOR UPDATES =====
@@ -13275,10 +13275,19 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
 
         function startPolling() {
             if (pollingInterval) clearInterval(pollingInterval);
+            let pollFails = 0;
             pollingInterval = setInterval(async () => {
                 try {
                     const response = await fetch('/status/' + currentBuildId, {cache: 'no-store'});
-                    const data = await response.json();
+                    if (!response.ok) {
+                        // 503 'no healthy upstream' = instancia reiniciando; nao encerra, espera subir
+                        if (++pollFails > 60) { clearInterval(pollingInterval); pollingInterval = null; setProgressUI(0, 'Servidor ainda reiniciando', {error: true, detail: 'Recarregue e inicie o build de novo'}); document.getElementById('tempoRestante').textContent = 'Servidor reiniciando'; buildBtn.disabled = false; }
+                        else setProgressUI(clampProgress(0), 'Aguardando servidor...', {detail: 'Instância reiniciando (503) — tentando de novo'});
+                        return;
+                    }
+                    const data = await response.json().catch(() => null);
+                    if (!data) { if (++pollFails > 60) { clearInterval(pollingInterval); pollingInterval = null; buildBtn.disabled = false; } return; }
+                    pollFails = 0;
                     const progress = clampProgress(data.progress);
 
                     if (data.error) {
@@ -15566,7 +15575,9 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
                 }
 
                 const response = await fetch('/check-session');
-                const data = await response.json();
+                if (!response.ok) return; // 503 upstream ainda subindo: mantem dashboard, tenta de novo no proximo ciclo
+                const data = await response.json().catch(() => null);
+                if (!data) return;
                 
                 if (data.expired || data.kicked) {
                     window.location.href = '/logout';
@@ -15600,7 +15611,7 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
                         loadDashboardStats();
                     }
                     loadUserProfile();
-                    updateDashboardGreeting();
+                    if (typeof updateDashboardGreeting === 'function') updateDashboardGreeting();
                     
                     // Manter a aba atual onde o usuario esta trabalhando
                     // showTab('dashboard') removido aqui para evitar que a tela resete a cada 20 segundos
