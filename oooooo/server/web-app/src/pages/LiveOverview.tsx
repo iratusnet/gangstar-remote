@@ -450,19 +450,6 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
           </div>
 
           <div className="p-6 w-full max-w-[982px] mx-auto">
-          {/* Identidade da página — a navbar compartilhada é a mesma do painel */}
-          <div className="flex items-center gap-3 mb-4">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-base font-black tracking-wide bg-gradient-to-r from-cyan-300 via-sky-400 to-blue-500 bg-clip-text text-transparent font-sans uppercase drop-shadow-[0_0_12px_rgba(0,240,255,0.7)]">
-                  GANGSTAR REMOTE 3.5
-                </h1>
-                <span className="text-xs font-bold text-cyan-400/90 ml-1">/ VISÃO GERAL</span>
-              </div>
-              <p className="text-[10px] text-slate-400 font-mono uppercase tracking-widest">MONITORAMENTO DE DISPOSITIVOS EM TEMPO REAL</p>
-            </div>
-          </div>
-
           {/* Elementos que saíram da navbar de cima: no fluxo do conteúdo, abaixo
               do MONITORAMENTO, acima dos cards/estado vazio. Mesmas props e
               mesmo alinhamento à direita de antes. */}
