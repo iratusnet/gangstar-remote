@@ -927,8 +927,9 @@ export default function RobotAssistant({
         document.body
       )}
 
-      {/* 💬 MODAL INTERATIVO DO ROBÔ COM ABAS, MINIMIZAR & DESTAQUES */}
-      {isOpen && (
+      {/* 💬 MODAL INTERATIVO DO ROBÔ COM ABAS, MINIMIZAR & DESTAQUES
+          (portal pro body pelo mesmo motivo do pill: backdrop-blur da página) */}
+      {isOpen && createPortal(
         isMinimized ? (
           /* 🗕 BARRA COMPACTA FLUTUANTE (NÃO COBRE A TELA) */
           <div className={`fixed ${dockClasses} z-50 transition-all duration-300 animate-scale-in select-none`}>
@@ -1230,7 +1231,8 @@ export default function RobotAssistant({
               )}
             </div>
           </div>
-        )
+        ),
+        document.body
       )}
     </>
   );
