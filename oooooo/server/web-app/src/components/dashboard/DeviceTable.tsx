@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import type { Cliente } from '@/types/dashboard';
 import {
   ChevronDown,
+  ChevronRight,
+  CircleDashed,
   Trash2,
   XCircle,
   MonitorPlay,
@@ -157,14 +159,12 @@ export default function DeviceTable({
     'size-8 rounded-[8px] border border-[#e3e3e3] bg-[#f1f2f2] text-[#303030] hover:bg-[#e9ebec] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors inline-flex items-center justify-center';
 
   return (
-    <div className="w-full text-[#202223]">
-      {/* ==================== HEADER ACIMA DO CARD (padrão ref: ícone quadrado + título + status à direita) ==================== */}
-      <div className="flex items-center gap-3 px-1 pb-3 flex-wrap">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="size-8 rounded-[8px] bg-[#f1f2f2] border border-[#e3e3e3] inline-flex items-center justify-center shrink-0">
-            <Smartphone className="w-4 h-4 text-[#303030]" />
-          </span>
-          <h2 className="text-[20px] leading-6 font-semibold text-[#202223]">Dispositivos</h2>
+    <div className="overview-card-shadow w-full rounded-[12px] border border-[#e3e3e3] bg-white overflow-hidden text-[#202223]">
+      {/* ==================== HEADER (padrão ref: barra #f6f6f7, ícone + heading 14px, ação terciária) ==================== */}
+      <div className="bg-[#f6f6f7] px-5 py-2.5 flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-2 min-w-0">
+          <Smartphone className="w-4 h-4 text-[#616161] shrink-0" />
+          <h2 className="text-[14px] leading-5 font-semibold text-[#202223]">Dispositivos</h2>
         </div>
 
         <div className="ml-auto flex items-center gap-3 flex-wrap">
@@ -179,15 +179,25 @@ export default function DeviceTable({
             {counts.online} de {counts.todos} online
           </span>
 
+          {onOpenMyApps && (
+            <button
+              type="button"
+              onClick={onOpenMyApps}
+              className="text-[14px] leading-5 text-[#303030] hover:underline cursor-pointer"
+            >
+              Meus Apps
+            </button>
+          )}
+
           <div className="relative">
             <button
               type="button"
               onClick={() => setGenOpen((v) => !v)}
-              className="h-8 px-3.5 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] hover:bg-[#e9ebec] text-[13px] leading-5 text-[#303030] transition-colors cursor-pointer inline-flex items-center gap-1.5"
+              className="text-[14px] leading-5 text-[#303030] hover:underline cursor-pointer inline-flex items-center gap-1"
             >
-              <Plus className="w-4 h-4 text-[#616161]" />
+              <Plus className="w-4 h-4" />
               <span>Gerar APK</span>
-              <ChevronDown className={`w-4 h-4 text-[#616161] transition-transform ${genOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-4 h-4 transition-transform ${genOpen ? 'rotate-180' : ''}`} />
             </button>
             {genOpen && (
               <>
@@ -214,7 +224,6 @@ export default function DeviceTable({
         </div>
       </div>
 
-    <div className="overview-card-shadow w-full rounded-[18px] border border-[#e3e3e3] bg-white overflow-hidden">
       {/* ==================== ABAS DE FILTRO (padrão ref: underline escuro) ==================== */}
       <div className="flex items-center gap-1 px-4 border-b border-[#e3e3e3] overflow-x-auto">
         {TABS.map((tb) => {
@@ -239,16 +248,6 @@ export default function DeviceTable({
         })}
         {headerControls && (
           <div className="ml-auto flex items-center shrink-0">{headerControls}</div>
-        )}
-        {onOpenMyApps && (
-          <button
-            type="button"
-            onClick={onOpenMyApps}
-            className="h-8 px-3.5 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] hover:bg-[#e9ebec] text-[13px] leading-5 text-[#303030] transition-colors cursor-pointer inline-flex items-center gap-1.5 shrink-0"
-          >
-            <Package className="w-4 h-4 text-[#616161]" />
-            <span>Meus Apps</span>
-          </button>
         )}
       </div>
 
@@ -335,6 +334,7 @@ export default function DeviceTable({
 
                   {/* # + AÇÃO RÁPIDA VNC */}
                   <td className="px-2 py-3 whitespace-nowrap">
+                    <CircleDashed className="w-4 h-4 text-[#8c9196] align-middle mr-1.5" />
                     <span className="text-[13px] text-[#616161] align-middle">{idx + 1}</span>
                     {onOpenVnc && c.status === 'online' && (
                       <button
@@ -429,6 +429,7 @@ export default function DeviceTable({
                         Bateria {c.batteryLevel}%
                       </span>
                     )}
+                    <ChevronRight className="w-4 h-4 text-[#616161] align-middle ml-2" />
                   </td>
                 </tr>
               );
@@ -480,7 +481,6 @@ export default function DeviceTable({
           {selected.size > 0 && <span className="text-[#202223]"> • {selected.size} selecionado(s)</span>}
         </span>
       </div>
-    </div>
     </div>
   );
 }
