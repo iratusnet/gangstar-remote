@@ -23,7 +23,11 @@ import {
   Battery,
   BatteryCharging,
   Globe,
-  Cpu
+  Cpu,
+  Mail,
+  MapPin,
+  ChevronRight,
+  ShieldCheck
 } from 'lucide-react';
 
 // Lista oficial de Presets de Tela Preta / Overlay do Painel
@@ -410,6 +414,145 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
 
         {/* Grid dos Cards dos Aparelhos em Tempo Real */}
         <main className="flex-1 p-6 bg-transparent overflow-auto">
+
+          {/* ===== BLOCO BRANCO IDÊNTICO À REFERÊNCIA (topo do overview) ===== */}
+          <div className="max-w-[860px] mx-auto mb-7 bg-white text-[#1f1f1f] rounded-[18px] border border-[#e3e3e3] p-6 sm:p-8 font-sans">
+            {/* Header: badge quadrado + título + pílula de status */}
+            <div className="flex items-start justify-between gap-4 mb-6">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-[10px] bg-[#f6c945] text-[#1a1a1a] flex items-center justify-center text-[14px] font-bold flex-shrink-0">
+                  GS
+                </div>
+                <div>
+                  <h2 className="text-[28px] leading-tight font-semibold tracking-tight">Gangstar Remote</h2>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#e3e3e3] bg-white text-[13px] text-[#616161] whitespace-nowrap">
+                <span className="w-2 h-2 rounded-full bg-[#9aa0a6]" />
+                Sistema operacional
+              </div>
+            </div>
+
+            {/* Card de passos */}
+            <div className="rounded-[18px] border border-[#e3e3e3] overflow-hidden mb-7">
+              <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-[#ececec]">
+                <div className="flex items-center gap-2.5 text-[14px] font-medium">
+                  <ShieldCheck className="w-4 h-4 text-[#616161]" />
+                  2 passos para desbloquear o painel completo
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/build-apk')}
+                  className="text-[13px] font-medium text-[#1f1f1f] hover:underline"
+                >
+                  Start Build
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/build-apk')}
+                className="w-full flex items-center gap-3 px-4 py-3.5 text-left border-b border-[#ececec] hover:bg-[#fafafa] transition-colors"
+              >
+                <span className="w-5 h-5 rounded-full border-2 border-dashed border-[#8a8a8a] flex-shrink-0" />
+                <span className="flex-1 text-[14px] font-medium">Start Build — criar e configurar um APK</span>
+                <ChevronRight className="w-4 h-4 text-[#8a8a8a]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/settings')}
+                className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-[#fafafa] transition-colors"
+              >
+                <span className="w-5 h-5 rounded-full border-2 border-dashed border-[#8a8a8a] flex-shrink-0" />
+                <span className="flex-1 text-[14px] font-medium">Abrir configurações do painel</span>
+                <ChevronRight className="w-4 h-4 text-[#8a8a8a]" />
+              </button>
+            </div>
+
+            {/* Detalhes do painel */}
+            <div className="mb-7">
+              <h3 className="text-[18px] font-semibold mb-1">Detalhes do painel</h3>
+              <p className="text-[14px] text-[#616161] mb-3">Entidade usada para operação, builds e dispositivos neste painel</p>
+              <div className="rounded-[18px] border border-[#e3e3e3] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => navigate('/settings')}
+                  className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-[#fafafa] transition-colors"
+                >
+                  <span className="w-6 h-6 rounded-md bg-[#38bdf8] flex items-center justify-center flex-shrink-0">
+                    <span className="w-3 h-1.5 rounded-sm bg-white" />
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[14px] font-medium truncate">Gangstar Remote 3.5 - entity</span>
+                    <span className="block text-[13px] text-[#616161]">Brasil</span>
+                  </span>
+                  <span className="text-[#616161] font-bold">···</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Contato do painel */}
+            <div className="mb-7">
+              <h3 className="text-[18px] font-semibold mb-1">Contato do painel</h3>
+              <p className="text-[14px] text-[#616161] mb-3">Dados de sessão e conexão ativos neste painel</p>
+              <div className="rounded-[18px] border border-[#e3e3e3] overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => navigate('/settings')}
+                  className="w-full flex items-center gap-3 px-4 py-3.5 text-left border-b border-[#ececec] hover:bg-[#fafafa] transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-[#616161] flex-shrink-0" />
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[14px] font-medium truncate">Gangstar Remote</span>
+                    <span className="block text-[13px] text-[#616161]">Operador conectado</span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-[#8a8a8a]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/settings')}
+                  className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-[#fafafa] transition-colors"
+                >
+                  <MapPin className="w-4 h-4 text-[#616161] flex-shrink-0" />
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[14px] font-medium truncate">Endereço do servidor</span>
+                    <span className="block text-[13px] text-[#616161]">Brasil</span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-[#8a8a8a]" />
+                </button>
+              </div>
+            </div>
+
+            {/* Padrões do sistema */}
+            <div>
+              <h3 className="text-[18px] font-semibold mb-1">Padrões do sistema</h3>
+              <p className="text-[14px] text-[#616161] mb-3">Configurações aplicadas a novos dispositivos e builds</p>
+              <div className="rounded-[18px] border border-[#e3e3e3] overflow-hidden mb-3">
+                <button
+                  type="button"
+                  onClick={() => navigate('/dashboard')}
+                  className="w-full flex items-center gap-3 px-4 py-3.5 text-left hover:bg-[#fafafa] transition-colors"
+                >
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[14px] font-medium">Dispositivos conectados</span>
+                    <span className="block text-[13px] text-[#616161]">Aparelhos Android disponíveis para monitoramento</span>
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] text-[12px] font-medium text-[#303030] whitespace-nowrap">
+                    {onlineCount} online / {devices.length} total
+                  </span>
+                  <span className="text-[#616161] font-bold">···</span>
+                </button>
+              </div>
+              <div className="rounded-[18px] border border-[#e3e3e3] overflow-hidden px-4 py-3.5">
+                <label className="block text-[13px] font-medium mb-1.5">Região do servidor</label>
+                <div className="w-full h-10 rounded-[10px] border border-[#d4d4d4] px-3 flex items-center justify-between text-[14px]">
+                  <span>Brasil</span>
+                  <span className="text-[#8a8a8a]">⌃⌄</span>
+                </div>
+                <p className="text-[12px] text-[#8a8a8a] mt-1.5">Determina os padrões de conexão e idioma para novos builds</p>
+              </div>
+            </div>
+          </div>
+
           {/* Identidade da página — a navbar compartilhada é a mesma do painel */}
           <div className="flex items-center gap-3 mb-4">
             <div>
