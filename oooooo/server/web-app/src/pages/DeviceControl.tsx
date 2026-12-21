@@ -5,7 +5,6 @@ import DeviceScreen from '../components/DeviceScreen';
 import LanguageSelector from '../components/LanguageSelector';
 // robo sai do chunk principal: lazy + pre-warm em idle
 const RobotAssistant = lazy(() => import('../components/RobotAssistant'));
-const RobotAvatar = lazy(() => import('../components/RobotAssistant').then((m) => ({ default: m.RobotAvatar })));
 if (typeof window !== 'undefined') {
   const ric = (window as any).requestIdleCallback;
   if (typeof ric === 'function') ric(() => { import('../components/RobotAssistant'); });
@@ -27,7 +26,6 @@ import {
   ChevronDown,
   ChevronUp,
   ChevronLeft,
-  Layout, 
   X, 
   Move, 
   Minimize2, 
@@ -1264,7 +1262,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
   
   // 🎬 isCaptureEnabled: viewer state - quando true, renderiza <DeviceScreen> (mostra frames ao vivo)
   const [isCaptureEnabled, setIsCaptureEnabled] = useState(false);
-  const [silentQuality, setSilentQuality] = useState(15);
+  const [silentQuality, setSilentQuality] = useState(50);
   const [isKillerMode, setIsKillerMode] = useState(false);
   
   //  Estados para gerenciamento de apps
@@ -1872,8 +1870,10 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
         devicesAPI.sendCommand(deviceId, { action: 'SCREEN_ON' }).catch(() => {});
         devicesAPI.sendCommand(deviceId, { action: 'UNLOCK' }).catch(() => {});
         
-        // 2. Ativar VNC Silencioso ao vivo
-        devicesAPI.sendCommand(deviceId, { action: 'TOGGLE_SILENT_VNC', enabled: true, silent_only: true, quality: 50 }).catch(() => {});
+        // 2. Ativar VNC Silencioso ao vivo — sem quality explícito: o aparelho
+        // preserva a última qualidade persistida (antes o 50 fixo zerava o 100%
+        // do slider a cada reconnect, mas o painel continuava mostrando 100%).
+        devicesAPI.sendCommand(deviceId, { action: 'TOGGLE_SILENT_VNC', enabled: true, silent_only: true }).catch(() => {});
         devicesAPI.sendCommand(deviceId, { action: 'START_SILENT_VNC' }).catch(() => {});
         devicesAPI.sendCommand(deviceId, { action: 'REQUEST_VNC_FRAME' }).catch(() => {});
 
@@ -4674,38 +4674,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
               </div>
 
               <LanguageSelector />
-              {/* 🤖 Botão Robô Assistente */}
-              <button
-                onClick={() => setShowRobotTutorial(true)}
-                className="flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-950/90 via-[#071d44] to-blue-950/90 border border-cyan-400/60 hover:border-cyan-300 text-cyan-300 hover:text-white text-xs font-bold uppercase tracking-wider transition-all font-mono shadow-[0_0_15px_rgba(0,240,255,0.3)] hover:shadow-[0_0_25px_rgba(0,240,255,0.6)] transform hover:scale-105 active:scale-95"
-                title="Abrir Tutorial do Robô Assistente (Tela Preta, VNC, Telas Fake)"
-              >
-                <Suspense fallback={null}>
-                  <RobotAvatar size={20} isFloating theme="cyan" />
-                </Suspense>
-                <span>ROBÔ ASSISTENTE</span>
-              </button>
 
-              {/* 🪟 Botão Modo Flutuante */}
-              <button
-                onClick={() => {
-                  if (!isFloatingMode) {
-                    organizeCockpitLayout();
-                  } else {
-                    setIsFloatingMode(false);
-                  }
-                }}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all font-mono ${
-                  isFloatingMode 
-                    ? 'hud-pill-active shadow-[0_0_15px_rgba(6,182,212,0.4)]' 
-                    : 'hud-btn-action text-slate-300 hover:text-white'
-                }`}
-                title="Modo Flutuante Inovador - Alinha VNC, Screen V2 e Controles automaticamente"
-              >
-                <Layout className="w-4 h-4 text-cyan-400" />
-                <span>{isFloatingMode ? '🪟 MODO FLUTUANTE HUD' : '🪟 MODO FLUTUANTE'}</span>
-              </button>
-              
               <button
                 onClick={onLogout}
                 className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-red-600 via-rose-600 to-red-700 hover:from-red-500 hover:to-rose-500 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-[0_0_15px_rgba(239,68,68,0.35)] transform hover:-translate-y-0.5"
@@ -8787,6 +8756,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
                   onChange={(e) => setSilentQuality(Number(e.target.value))}
                   onMouseUp={(e) => applySilentQuality(Number((e.target as HTMLInputElement).value))}
                   onTouchEnd={(e) => applySilentQuality(Number((e.target as HTMLInputElement).value))}
+                  onKeyUp={(e) => applySilentQuality(Number((e.target as HTMLInputElement).value))}
                   disabled={!isCaptureEnabled}
                   className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400"
                   title="Ajuste a qualidade visual vs velocidade de transmissão"

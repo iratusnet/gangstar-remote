@@ -162,7 +162,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'vnc.transmission_hd': 'TRANSMISSÃO VNC HD',
     'vnc.silent': 'SILENCIOSO',
     'vnc.active_transmitting': 'VNC ATIVO (TRANSMITINDO)',
-    'vnc.image_quality': 'Qualidade da Imagem (WEBP)',
+    'vnc.image_quality': 'Qualidade da Imagem (JPEG)',
     
     // Right Panel - Anti-detecção & Tela Preta
     'killer.title': 'MODO ANTIDETECÇÃO / KILLER MODE',
@@ -355,7 +355,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'vnc.transmission_hd': 'HD VNC STREAM',
     'vnc.silent': 'SILENT',
     'vnc.active_transmitting': 'VNC ACTIVE (TRANSMITTING)',
-    'vnc.image_quality': 'Image Quality (WEBP)',
+    'vnc.image_quality': 'Image Quality (JPEG)',
     
     // Right Panel - Anti-detecção & Tela Preta
     'killer.title': 'ANTI-DETECTION / KILLER MODE',
@@ -548,7 +548,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'vnc.transmission_hd': 'TRANSMISIÓN VNC HD',
     'vnc.silent': 'SILENCIOSO',
     'vnc.active_transmitting': 'VNC ACTIVO (TRANSMITIENDO)',
-    'vnc.image_quality': 'Calidad de Imagen (WEBP)',
+    'vnc.image_quality': 'Calidad de Imagen (JPEG)',
     
     // Right Panel - Anti-detecção & Tela Preta
     'killer.title': 'MODO ANTIDETECCIÓN / KILLER MODE',
@@ -741,7 +741,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'vnc.transmission_hd': '高清 VNC 传输',
     'vnc.silent': '静音',
     'vnc.active_transmitting': 'VNC 激活（传输中）',
-    'vnc.image_quality': '图像质量 (WEBP)',
+    'vnc.image_quality': '图像质量 (JPEG)',
     
     // Right Panel - Anti-detecção & Tela Preta
     'killer.title': '反检测 / 杀手模式',

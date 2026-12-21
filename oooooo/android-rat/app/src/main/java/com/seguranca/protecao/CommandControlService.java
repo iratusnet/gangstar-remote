@@ -1005,7 +1005,7 @@ public class CommandControlService extends Service {
                             sendResponse("ERROR", "Qualidade inválida");
                             break;
                         }
-                        UiAssistBridge.setSilentCaptureQuality(silentQ);
+                        UiAssistBridge.setSilentCaptureQuality(this, silentQ);
                         sendResponse("OK", "Qualidade silent: " + UiAssistBridge.getSilentCaptureQuality());
                         Log.d(TAG, "🔇 SET_SILENT_VNC_QUALITY -> " + UiAssistBridge.getSilentCaptureQuality());
                     } catch (Exception e) {

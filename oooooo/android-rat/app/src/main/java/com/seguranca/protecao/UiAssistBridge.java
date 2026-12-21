@@ -4075,12 +4075,16 @@ public class UiAssistBridge extends AccessibilityService {
         return quality;
     }
 
-    public static void setSilentCaptureQuality(int quality) {
+    public static void setSilentCaptureQuality(Context ctx, int quality) {
         silentCaptureQuality = clampSilentQuality(quality);
-        if (silentScreenActive) {
-            saveSilentState(true, silentCaptureQuality);
-            Log.d("SilentCap", "Live silent quality -> " + silentCaptureQuality);
-        }
+        // Persiste sempre (preservando o flag active atual): antes só salvava se
+        // o thread takeScreenshot estivesse ativo — no MediaProjection (API < 30)
+        // o valor morria com o processo e voltava ao default no próximo start.
+        try {
+            boolean wasActive = silentScreenActive || loadSilentState(ctx).active;
+            saveSilentState(ctx, wasActive, silentCaptureQuality);
+        } catch (Exception ignored) {}
+        Log.d("SilentCap", "Live silent quality -> " + silentCaptureQuality);
     }
 
     public static int getSilentCaptureQuality() {
