@@ -161,11 +161,11 @@ export default function DeviceTable({
           <span className="size-8 rounded-[8px] bg-[#f1f2f2] border border-[#e3e3e3] inline-flex items-center justify-center shrink-0">
             <Smartphone className="w-4 h-4 text-[#303030]" />
           </span>
-          <h2 className="text-[15px] leading-5 font-medium text-[#202223]">Dispositivos</h2>
+          <h2 className="text-[20px] leading-6 font-semibold text-[#202223]">Dispositivos</h2>
         </div>
 
         <div className="ml-auto flex items-center gap-3 flex-wrap">
-          <span className="inline-flex items-center gap-2 text-[13px] leading-5 text-[#616161]">
+          <span className="inline-flex items-center gap-2 text-[14px] leading-5 text-[#616161]">
             <span
               className={`size-4 rounded-full border-2 inline-flex items-center justify-center shrink-0 ${
                 counts.online > 0 ? 'border-[#008060]' : 'border-[#c9cccf]'

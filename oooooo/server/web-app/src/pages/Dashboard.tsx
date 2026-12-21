@@ -4,6 +4,7 @@ import { devicesAPI, apkStudioAPI, authAPI } from '../services/api';
 import type { Device } from '../types';
 import { RefreshCw, Package, Smartphone, Download, X, User, Wifi, Copy } from 'lucide-react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
+import { IconView } from '../components/dashboard/navIcons';
 import { PanelTopBarShell, PanelControls, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 import DeviceTable from '../components/dashboard/DeviceTable';
 import ContextMenu from '../components/dashboard/ContextMenu';
@@ -636,10 +637,11 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         <PanelTopBarShell thin />
         <div className="flex-1 flex overflow-hidden">
           <main className="flex-1 p-4 sm:p-6 overflow-auto">
-          {/* 🏷️ Título da página (padrão Polaris: heading da rota, mesma escala de Configurações) */}
-          <h1 className="text-[28px] leading-tight font-semibold tracking-tight text-[#202223] mb-5">
-            {t('nav.devices')}
-          </h1>
+          {/* 🏷️ Page header — padrão ref (heading-and-accessory): ícone da rota + h1 14px semibold */}
+          <div className="flex items-center gap-2 mb-5">
+            <IconView className="w-[18px] h-[18px] text-[#303030] shrink-0" />
+            <h1 className="text-[14px] leading-5 font-semibold text-[#303030]">{t('nav.devices')}</h1>
+          </div>
           {/* 🚀 PAINEL PREMIUM DE ESTATÍSTICAS (PING SERVIDOR, APARELHOS E APPS GUARDADOS) */}
           <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* ⚡ BADGE 1: PING SERVIDOR */}
