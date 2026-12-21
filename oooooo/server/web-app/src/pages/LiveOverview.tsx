@@ -19,7 +19,6 @@ import {
   Smartphone, 
   X,
   Send,
-  Radio,
   Battery,
   BatteryCharging,
   Globe,
@@ -99,95 +98,63 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
   };
 
   return (
-    <div className="bg-[#070b16] border border-cyan-500/30 hover:border-cyan-400/80 rounded-2xl p-3 flex flex-col justify-between shadow-[0_10px_30px_rgba(0,0,0,0.9)] hover:shadow-[0_0_30px_rgba(0,240,255,0.2)] transition-all duration-300 relative group overflow-hidden">
-      {/* Glow Neon Azul Ciano */}
-      <div className="absolute -top-20 -right-20 w-40 h-40 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-cyan-500/20 transition-all" />
-
-      {/* Header do Card: Status Online & Bateria & Detalhes */}
-      <div className="flex items-center justify-between gap-2 mb-2 px-1">
-        <div className="flex items-center gap-1.5">
-          <span className={`w-2.5 h-2.5 rounded-full ${isDeviceOnline ? 'bg-emerald-400 shadow-[0_0_12px_#34d399] animate-pulse' : 'bg-red-500'}`} />
-          <span className={`text-[11px] font-black tracking-wider uppercase font-mono ${isDeviceOnline ? 'text-emerald-400' : 'text-red-400'}`}>
-            {isDeviceOnline ? 'ONLINE' : 'OFFLINE'}
-          </span>
+    <div className="overview-card-shadow w-full flex flex-col rounded-[16px] bg-white p-[7px] relative transition-shadow text-[#1f1f1f]">
+      {/* Mídia 140px (padrão dos cards da ref) com preview VNC em miniatura */}
+      <div className="h-[140px] rounded-[12px] bg-[#edf6fe] relative overflow-hidden flex items-center justify-center">
+        <span className="absolute left-3 top-3 z-20 px-2.5 py-1 rounded-full bg-[#303030] text-white text-[11px] font-semibold flex items-center gap-1.5">
+          <span className={`w-2 h-2 rounded-full ${isDeviceOnline ? 'bg-emerald-400' : 'bg-red-400'}`} />
+          {isDeviceOnline ? 'ONLINE' : 'OFFLINE'}
+        </span>
+        <span className="absolute right-3 top-3 z-20 px-2.5 py-1 rounded-full bg-white/90 border border-[#e3e3e3] text-[11px] font-semibold text-[#303030] flex items-center gap-1">
+          {isCharging ? <BatteryCharging className="w-3 h-3" /> : <Battery className="w-3 h-3" />}
+          {batteryLevel}%
+        </span>
+        <div className="origin-center scale-[0.17] pointer-events-none select-none">
+          <DeviceScreen
+            deviceId={device.device_id}
+            onCommand={(cmd) => devicesAPI.sendCommand(device.device_id, cmd)}
+            isBlackScreenActive={isBlackScreen}
+          />
         </div>
-
-        {/* Nível de Bateria & Status de Carregamento % */}
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 bg-cyan-500/10 border border-cyan-500/30 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold text-cyan-300">
-            {isCharging ? (
-              <BatteryCharging className="w-3 h-3 text-emerald-400 animate-pulse" />
-            ) : (
-              <Battery className={`w-3 h-3 ${batteryLevel < 25 ? 'text-red-400' : 'text-cyan-400'}`} />
-            )}
-            <span>{batteryLevel}%</span>
-          </div>
-
-          <div className="flex items-center gap-1 bg-cyan-500/10 border border-cyan-500/30 px-2 py-0.5 rounded-md">
-            <Radio className="w-3 h-3 text-cyan-400 animate-pulse" />
-            <span className="text-[10px] font-mono font-bold text-cyan-300">VNC AO VIVO</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Nome, Modelo e Informações Avançadas (Android, IP, Banco) */}
-      <div className="px-1 mb-2 space-y-1">
-        <div className="flex items-center justify-between">
-          <div className="truncate pr-2">
-            <h4 className="text-xs font-bold text-slate-100 truncate">{device.custom_name || device.model || device.device_id}</h4>
-            <p className="text-[9px] text-slate-400 font-mono truncate">{device.manufacturer ? `${device.manufacturer} • ` : ''}{device.device_id}</p>
-          </div>
-          {device.active_bank && (
-            <span className="px-1.5 py-0.5 bg-cyan-500/20 border border-cyan-500/50 rounded text-[9px] font-bold text-cyan-300 flex-shrink-0 font-mono">
-              {device.active_bank.appName || 'BANCO'}
-            </span>
-          )}
-        </div>
-
-        {/* Badges Adicionais de Informação do Aparelho (Android, IP) */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="flex items-center gap-1 text-[8px] font-mono bg-slate-900 border border-slate-800 px-1.5 py-0.5 rounded text-slate-300">
-            <Cpu className="w-2.5 h-2.5 text-cyan-400" />
-            Android {device.android_version || '13'}
-          </span>
-          {device.ip_address && (
-            <span className="flex items-center gap-1 text-[8px] font-mono bg-slate-900 border border-slate-800 px-1.5 py-0.5 rounded text-slate-300">
-              <Globe className="w-2.5 h-2.5 text-cyan-400" />
-              {hideIps ? maskIp((device as any).raw_ip_address || device.ip_address) : ((device as any).raw_ip_address || device.ip_address)}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Frame Mockup do Celular com Transmissão REAL-TIME VNC de Tela e Interação de Toque */}
-      <div className="relative w-full aspect-[9/16] bg-[#03050c] rounded-[22px] border-[3px] border-slate-800/90 shadow-2xl overflow-hidden flex flex-col items-center justify-center my-1 group-hover:border-cyan-500/60 transition-colors">
-        {/* Visualizador de Tela VNC em Tempo Real com Interação de Toque */}
-        <DeviceScreen
-          deviceId={device.device_id}
-          onCommand={(cmd) => devicesAPI.sendCommand(device.device_id, cmd)}
-          isBlackScreenActive={isBlackScreen}
-        />
-
-        {/* Overlay Tela Preta quando ativada */}
         {isBlackScreen && (
-          <div className="absolute inset-0 bg-black z-30 flex flex-col items-center justify-center">
-            <EyeOff className="w-8 h-8 text-cyan-400/60 mb-1 animate-pulse" />
-            <span className="text-[10px] font-mono text-cyan-300 font-bold tracking-wider">TELA PRETA ATIVA NO APARELHO</span>
+          <div className="absolute inset-0 bg-black/90 z-30 flex items-center justify-center">
+            <span className="text-[10px] font-mono text-white font-bold tracking-wider">TELA PRETA ATIVA</span>
           </div>
         )}
-
-        {/* Toast Log Flutuante */}
         {actionLog && (
-          <div className="absolute bottom-2 left-2 right-2 bg-slate-950/95 text-cyan-300 text-[9px] font-mono py-1.5 px-2.5 rounded-lg text-center backdrop-blur-md z-30 border border-cyan-500/40 animate-fade-in shadow-xl">
+          <div className="absolute bottom-2 left-2 right-2 bg-[#303030]/95 text-white text-[10px] font-mono py-1.5 px-2.5 rounded-lg text-center z-30">
             {actionLog}
           </div>
         )}
       </div>
 
-      {/* Grid de 8 Botões de Ação do Aparelho */}
-      <div className="mt-2.5 flex flex-col gap-1.5">
-        {/* Linha 1: CÂMERA | MIC | TELA PRETA | CAPTURAR */}
-        <div className="grid grid-cols-4 gap-1">
+      {/* Conteúdo: padding 12px, título 16/24, descrição 13/20 */}
+      <div className="flex-1 flex flex-col px-3 pt-3">
+        <h3 className="text-[16px] leading-6 font-semibold truncate">
+          {device.custom_name || device.model || device.device_id}
+        </h3>
+        <p className="mt-2 text-[13px] leading-5 text-[#616161] truncate">
+          {device.manufacturer ? `${device.manufacturer} • ` : ''}{device.device_id}
+        </p>
+        <div className="mt-2 flex items-center gap-2 flex-wrap">
+          <span className="inline-flex items-center gap-1 h-6 px-2 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] text-[11px] font-medium text-[#303030]">
+            <Cpu className="w-3 h-3 text-[#616161]" /> Android {device.android_version || '13'}
+          </span>
+          {device.ip_address && (
+            <span className="inline-flex items-center gap-1 h-6 px-2 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] text-[11px] font-medium text-[#303030]">
+              <Globe className="w-3 h-3 text-[#616161]" />
+              {hideIps ? maskIp((device as any).raw_ip_address || device.ip_address) : ((device as any).raw_ip_address || device.ip_address)}
+            </span>
+          )}
+          {device.active_bank && (
+            <span className="inline-flex items-center h-6 px-2 rounded-full bg-[#1f1f1f] text-white text-[11px] font-semibold">
+              {device.active_bank.appName || 'BANCO'}
+            </span>
+          )}
+        </div>
+
+        {/* Ações pill no padrão dos botões secundários da ref */}
+        <div className="mt-auto pt-[18px] pb-3 grid grid-cols-4 gap-1.5">
           <button
             onClick={() => {
               sendQuickCommand('OPEN_CAMERA');
@@ -195,12 +162,11 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
               onOpenModal('camera', device);
             }}
             title="Abrir Câmera do Aparelho"
-            className="flex flex-col items-center justify-center p-1.5 bg-[#091224] hover:bg-[#102042] border border-slate-800 hover:border-cyan-500/60 rounded-xl text-[9px] text-slate-300 font-bold transition-all group/btn overflow-hidden"
+            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
           >
-            <Camera className="w-3.5 h-3.5 mb-0.5 text-slate-400 group-hover/btn:text-cyan-400 transition-colors shrink-0" />
-            <span className="truncate w-full text-center leading-none">CÂMERA</span>
+            <Camera className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
+            <span className="truncate">CÂMERA</span>
           </button>
-
           <button
             onClick={() => {
               sendQuickCommand('START_MIC');
@@ -208,26 +174,19 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
               onOpenModal('mic', device);
             }}
             title="Microfone e Escuta de Áudio"
-            className="flex flex-col items-center justify-center p-1.5 bg-[#091224] hover:bg-[#102042] border border-slate-800 hover:border-cyan-500/60 rounded-xl text-[9px] text-slate-300 font-bold transition-all group/btn overflow-hidden"
+            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
           >
-            <Mic className="w-3.5 h-3.5 mb-0.5 text-slate-400 group-hover/btn:text-cyan-400 transition-colors shrink-0" />
-            <span className="truncate w-full text-center leading-none">MIC</span>
+            <Mic className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
+            <span className="truncate">MIC</span>
           </button>
-
-          {/* BOTÃO TELA PRETA (Abre Modal de Seleção de Telas Custom / Padrão) */}
           <button
             onClick={() => onOpenModal('blackscreen', device)}
             title="Selecionar e Ativar Tela Preta Custom / Padrão"
-            className={`flex flex-col items-center justify-center p-1.5 border rounded-xl text-[9px] font-bold transition-all group/btn overflow-hidden ${
-              isBlackScreen 
-                ? 'bg-cyan-500/25 border-cyan-400 text-cyan-300 shadow-[0_0_15px_rgba(0,240,255,0.4)]' 
-                : 'bg-[#091224] hover:bg-[#102042] border-slate-800 hover:border-cyan-500/60 text-slate-300'
-            }`}
+            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
           >
-            <EyeOff className="w-3.5 h-3.5 mb-0.5 text-slate-400 group-hover/btn:text-cyan-400 transition-colors shrink-0" />
-            <span className="truncate w-full text-center leading-none">TELA PRETA</span>
+            <EyeOff className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
+            <span className="truncate">TELA PRETA</span>
           </button>
-
           <button
             onClick={() => {
               sendQuickCommand('TAKE_SCREENSHOT');
@@ -235,24 +194,19 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
               onOpenModal('screenshot', device);
             }}
             title="Capturar Screenshot Instantânea"
-            className="flex flex-col items-center justify-center p-1.5 bg-[#091224] hover:bg-[#102042] border border-slate-800 hover:border-cyan-500/60 rounded-xl text-[9px] text-slate-300 font-bold transition-all group/btn overflow-hidden"
+            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
           >
-            <Zap className="w-3.5 h-3.5 mb-0.5 text-slate-400 group-hover/btn:text-cyan-400 transition-colors shrink-0" />
-            <span className="truncate w-full text-center leading-none">CAPTURAR</span>
+            <Zap className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
+            <span className="truncate">CAPTURAR</span>
           </button>
-        </div>
-
-        {/* Linha 2: VISUALIZAR | LEITOR | TECLADO | CONTROLE */}
-        <div className="grid grid-cols-4 gap-1">
           <button
             onClick={() => onOpenQuickVNC(device)}
             title="Visualizar VNC em Tela Cheia"
-            className="flex flex-col items-center justify-center p-1.5 bg-[#091224] hover:bg-[#102042] border border-slate-800 hover:border-cyan-500/60 rounded-xl text-[9px] text-slate-300 font-bold transition-all group/btn overflow-hidden"
+            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
           >
-            <Eye className="w-3.5 h-3.5 mb-0.5 text-slate-400 group-hover/btn:text-cyan-400 transition-colors shrink-0" />
-            <span className="truncate w-full text-center leading-none">VISUALIZAR</span>
+            <Eye className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
+            <span className="truncate">VISUALIZAR</span>
           </button>
-
           <button
             onClick={() => {
               sendQuickCommand('TOGGLE_SCREEN_READER', { enabled: true });
@@ -260,29 +214,26 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
               onOpenModal('leitor', device);
             }}
             title="Leitor de Tela e Acessibilidade"
-            className="flex flex-col items-center justify-center p-1.5 bg-[#091224] hover:bg-[#102042] border border-slate-800 hover:border-cyan-500/60 rounded-xl text-[9px] text-slate-300 font-bold transition-all group/btn overflow-hidden"
+            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
           >
-            <FileText className="w-3.5 h-3.5 mb-0.5 text-slate-400 group-hover/btn:text-cyan-400 transition-colors shrink-0" />
-            <span className="truncate w-full text-center leading-none">LEITOR</span>
+            <FileText className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
+            <span className="truncate">LEITOR</span>
           </button>
-
           <button
             onClick={() => onOpenModal('teclado', device)}
             title="Teclado Remoto e Injeção de Texto"
-            className="flex flex-col items-center justify-center p-1.5 bg-[#091224] hover:bg-[#102042] border border-slate-800 hover:border-cyan-500/60 rounded-xl text-[9px] text-slate-300 font-bold transition-all group/btn overflow-hidden"
+            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
           >
-            <Keyboard className="w-3.5 h-3.5 mb-0.5 text-slate-400 group-hover/btn:text-cyan-400 transition-colors shrink-0" />
-            <span className="truncate w-full text-center leading-none">TECLADO</span>
+            <Keyboard className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
+            <span className="truncate">TECLADO</span>
           </button>
-
-          {/* Botão em Destaque Azul Ciano Neon: CONTROLE */}
           <button
             onClick={() => onNavigateToControl(device.device_id)}
             title="Acessar Controle Total"
-            className="relative flex flex-col items-center justify-center p-1.5 bg-gradient-to-r from-cyan-500/25 via-cyan-500/35 to-blue-600/30 hover:from-cyan-500 hover:to-blue-500 text-cyan-200 hover:text-black border border-cyan-500/70 rounded-xl text-[9px] font-black tracking-wider transition-all shadow-[0_0_15px_rgba(0,240,255,0.3)] group/btn overflow-hidden"
+            className="h-8 px-1 rounded-full bg-[#1f1f1f] hover:bg-black text-white text-[11px] leading-4 font-semibold transition-colors flex items-center justify-center gap-1 min-w-0"
           >
-            <ExternalLink className="w-3.5 h-3.5 mb-0.5 transition-transform group-hover/btn:scale-110 shrink-0" />
-            <span className="truncate w-full text-center leading-none font-mono">CONTROLE</span>
+            <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
+            <span className="truncate">CONTROLE</span>
           </button>
         </div>
       </div>
