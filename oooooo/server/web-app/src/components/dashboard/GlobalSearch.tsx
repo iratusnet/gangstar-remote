@@ -146,7 +146,7 @@ export default function GlobalSearch() {
         className="flex items-center gap-1.5 w-full h-9 px-5 rounded-[13px] bg-[#303030] text-[#b5b5b5] hover:bg-[#3a3a3a] hover:text-[#e3e3e3] transition-colors text-left"
         aria-keyshortcuts="Control+K Meta+K"
       >
-        <IconSearch className="w-4 h-4 text-current flex-shrink-0" />
+        <IconSearch className="w-4 h-4 text-[#dcdcdc] flex-shrink-0" />
         <span className="flex-1 text-[13px] font-[450] leading-5 truncate">{t('nav.search')}</span>
         <span className="text-[13px] font-[450] text-current flex-shrink-0">Ctrl K</span>
       </button>

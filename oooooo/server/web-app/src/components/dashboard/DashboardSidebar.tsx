@@ -138,7 +138,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }
 
   return (
-    <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#1a1a1a] flex flex-col z-30 overflow-y-auto hide-scrollbar`}>
+    <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0b0b0a] flex flex-col z-30 overflow-y-auto hide-scrollbar`}>
       {/* LogoRow (ref): min-height 40px, padding-inline 20px 8px; logo 21x24 */}
       <div className={`w-full flex items-center justify-between gap-2 h-10 mb-2 ${collapsed ? 'justify-center' : 'pl-5 pr-2'}`}>
         {!collapsed && (
@@ -155,7 +155,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           title={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
           aria-label={collapsed ? 'Expandir sidebar' : 'Encolher sidebar'}
           aria-keyshortcuts="Control+B Meta+B"
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-[#e1e1e1] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors cursor-pointer flex-shrink-0"
+          className="w-8 h-8 rounded-lg flex items-center justify-center text-[#dcdcdc] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors cursor-pointer flex-shrink-0"
         >
           <IconLayoutSidebarLeft className="w-4 h-4" />
         </button>
@@ -185,7 +185,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
                 active ? 'bg-[#303030]' : 'hover:bg-white/[0.06]'
               }`}
             >
-              <Icon className={`w-4 h-4 flex-shrink-0 ${active ? 'text-white' : 'text-[#b5b5b5]'}`} />
+              <Icon className="w-4 h-4 flex-shrink-0 text-[#dcdcdc]" />
               <span className={`truncate text-[13px] leading-5 ${active ? 'font-medium text-white' : 'font-[450] text-[#e3e3e3]'} ${collapsed ? 'hidden' : ''}`}>
                 {item.label}
               </span>
@@ -209,7 +209,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               title="Adicionar app — ver os selecionados"
               className="w-full flex items-center gap-[10px] px-3 h-[34px] rounded-[13px] text-left text-[#8a8a8a] hover:bg-white/[0.06] hover:text-[#e3e3e3] transition-colors cursor-pointer"
             >
-              <IconPlusCircle className="w-4 h-4 flex-shrink-0" />
+              <IconPlusCircle className="w-4 h-4 flex-shrink-0 text-[#dcdcdc]" />
               <span className="truncate text-[13px] font-medium">Add</span>
             </button>
           </div>
@@ -228,7 +228,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             title={t('sidebar.settings')}
             className={`w-full flex items-center gap-[10px] px-2.5 h-[34px] rounded-[13px] text-left transition-colors cursor-pointer hover:bg-white/[0.06] ${collapsed ? 'justify-center px-0' : ''}`}
           >
-            <IconSettings className="w-4 h-4 flex-shrink-0 text-[#b5b5b5]" />
+            <IconSettings className="w-4 h-4 flex-shrink-0 text-[#dcdcdc]" />
             <span className={`truncate text-[13px] leading-5 font-[450] text-[#e3e3e3] ${collapsed ? 'hidden' : ''}`}>
               {t('sidebar.settings')}
             </span>
