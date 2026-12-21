@@ -392,13 +392,13 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
             </div>
 
             {/* Content: max-width ampliado */}
-            <div className="w-full max-w-[780px] mx-auto relative">
+            <div className="w-full max-w-[663px] mx-auto relative">
 
               {/* Heading box: espaço acima 80px em tela cheia (8.89vh = 80px a 900px de altura), responsivo via clamp */}
-              <div className="px-8 pb-8" style={{ marginTop: 'clamp(48px, 8.89vh, 80px)' }}>
-                <h1 className="max-w-[720px] mx-auto text-center mb-2">
-                  <span className="block text-[32px] leading-[40px] font-medium tracking-[-0.02em] text-[#303030]">Bem-vindo ao Gangstar Remote</span>{' '}
-                  <span className="block text-[32px] leading-[40px] font-medium tracking-[-0.02em] text-[#303030]">
+              <div className="px-[27px] pb-[27px]" style={{ marginTop: 'clamp(41px, 7.56vh, 68px)' }}>
+                <h1 className="max-w-[612px] mx-auto text-center mb-2">
+                  <span className="block text-[27.2px] leading-[34px] font-medium tracking-[-0.02em] text-[#303030]">Bem-vindo ao Gangstar Remote</span>{' '}
+                  <span className="block text-[27.2px] leading-[34px] font-medium tracking-[-0.02em] text-[#303030]">
                     Vamos configurar{' '}
                     <span className="underline decoration-dotted decoration-1 underline-offset-2">seu painel</span>
                   </span>
@@ -406,38 +406,38 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
               </div>
 
               {/* InputWrapper: padding-inline 32px */}
-              <div className="px-8">
-                {/* Sidekick field ampliado: radius 30, padding 16, shadow container */}
-                <div className="overview-composer-shadow rounded-[30px] bg-white p-4 min-h-[132px] flex flex-col justify-between">
+              <div className="px-[27px]">
+                {/* Sidekick field (15% menor): radius 26, padding 14, shadow container */}
+                <div className="overview-composer-shadow rounded-[26px] bg-white p-[14px] min-h-[112px] flex flex-col justify-between">
                   <div className="flex flex-col gap-2">
-                    <p className="text-[16px] leading-6 text-[#616161] px-2.5 pt-1.5">Criar um novo build</p>
+                    <p className="text-[14px] leading-5 text-[#616161] px-2 pt-1">Criar um novo build</p>
                   </div>
-                  <div className="flex items-center justify-between px-1.5 pb-1.5">
-                    <div className="w-7 h-7 rounded-full bg-[#7126ff] flex items-center justify-center flex-shrink-0">
-                      <span className="w-3.5 h-3.5 rounded-full bg-white" />
+                  <div className="flex items-center justify-between px-1 pb-1">
+                    <div className="w-6 h-6 rounded-full bg-[#7126ff] flex items-center justify-center flex-shrink-0">
+                      <span className="w-3 h-3 rounded-full bg-white" />
                     </div>
                     <div className="flex items-center gap-2 text-[#303030]">
                       <button
                         type="button"
                         onClick={() => navigate('/build-apk')}
-                        className="flex items-center gap-2 h-10 px-3 rounded-full hover:bg-[#f4f4f4] text-[15px] leading-6 font-medium transition-colors"
+                        className="flex items-center gap-2 h-[34px] px-3 rounded-full hover:bg-[#f4f4f4] text-[13px] leading-5 font-medium transition-colors"
                       >
-                        <span className="w-5 h-5 rounded-full border-2 border-[#303030] flex items-center justify-center">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#303030]" />
+                        <span className="w-4 h-4 rounded-full border-2 border-[#303030] flex items-center justify-center">
+                          <span className="w-1 h-1 rounded-full bg-[#303030]" />
                         </span>
                         Recents
                       </button>
-                      <span className="w-px h-5 bg-[#e3e3e3] mx-1" />
-                      <button type="button" onClick={() => navigate('/build-apk')} className="w-10 h-10 rounded-full hover:bg-[#f4f4f4] flex items-center justify-center text-[24px] leading-none font-light" title="Add">+</button>
-                      <button type="button" className="w-10 h-10 rounded-full hover:bg-[#f4f4f4] flex items-center justify-center" title="Dictate">
-                        <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="5.75" y="2" width="4.5" height="7" rx="2.25"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2"/></svg>
+                      <span className="w-px h-4 bg-[#e3e3e3] mx-1" />
+                      <button type="button" onClick={() => navigate('/build-apk')} className="w-[34px] h-[34px] rounded-full hover:bg-[#f4f4f4] flex items-center justify-center text-[20px] leading-none font-light" title="Add">+</button>
+                      <button type="button" className="w-[34px] h-[34px] rounded-full hover:bg-[#f4f4f4] flex items-center justify-center" title="Dictate">
+                        <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="5.75" y="2" width="4.5" height="7" rx="2.25"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2"/></svg>
                       </button>
-                      <button type="button" className="w-10 h-10 rounded-full hover:bg-[#f4f4f4] flex items-center justify-center" title="Voice">
-                        <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M3 6v4M6 3v10M9 4.5v7M12.5 6v4"/></svg>
+                      <button type="button" className="w-[34px] h-[34px] rounded-full hover:bg-[#f4f4f4] flex items-center justify-center" title="Voice">
+                        <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M3 6v4M6 3v10M9 4.5v7M12.5 6v4"/></svg>
                       </button>
-                      <span className="w-px h-5 bg-[#e3e3e3] mx-1" />
-                      <button type="button" className="w-10 h-10 rounded-full hover:bg-[#f4f4f4] flex items-center justify-center" title="Open">
-                        <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2.25" y="2.75" width="11.5" height="10.5" rx="2"/><path d="M10 2.75v10.5"/></svg>
+                      <span className="w-px h-4 bg-[#e3e3e3] mx-1" />
+                      <button type="button" className="w-[34px] h-[34px] rounded-full hover:bg-[#f4f4f4] flex items-center justify-center" title="Open">
+                        <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2.25" y="2.75" width="11.5" height="10.5" rx="2"/><path d="M10 2.75v10.5"/></svg>
                       </button>
                     </div>
                   </div>
