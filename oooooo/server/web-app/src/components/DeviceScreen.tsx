@@ -11,6 +11,8 @@ interface DeviceScreenProps {
   captureMethod?: 'standard' | 'silent';
   killerFrameOnPointerMove?: boolean;
   onRequestFrame?: () => void;
+  victimTouchMirror?: boolean;
+  onToggleVictimTouchMirror?: () => void;
 }
 
 const DEFAULT_DIMENSIONS: ScreenDimensions = { width: 360, height: 780, scale: 1 };
@@ -29,10 +31,11 @@ interface TouchVisual {
   endX?: number;
   endY?: number;
   type: 'click' | 'long_press' | 'swipe';
+  source?: 'operator' | 'victim';
   timestamp: number;
 }
 
-export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive, onConnectionStatusChange, captureMethod = 'standard', killerFrameOnPointerMove = false, onRequestFrame }: DeviceScreenProps) {
+export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive, onConnectionStatusChange, captureMethod = 'standard', killerFrameOnPointerMove = false, onRequestFrame, victimTouchMirror = false, onToggleVictimTouchMirror }: DeviceScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const phoneFrameRef = useRef<HTMLDivElement>(null);
@@ -288,6 +291,33 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
         }
 
         if (event.data instanceof ArrayBuffer && event.data.byteLength === 0) {
+          return;
+        }
+
+        // Eventos JSON (texto) pelo mesmo WS dos frames — ex.: VICTIM_TOUCH
+        if (typeof event.data === 'string') {
+          try {
+            const msg = JSON.parse(event.data);
+            if (msg && msg.type === 'VICTIM_TOUCH') {
+              const tx = Number(msg.x);
+              const ty = Number(msg.y);
+              if (Number.isFinite(tx) && Number.isFinite(ty)) {
+                const touchType = msg.touchType === 'long_press' ? 'long_press'
+                  : msg.touchType === 'swipe' ? 'swipe' : 'click';
+                const hasEnd = msg.endX != null && msg.endY != null
+                  && Number.isFinite(Number(msg.endX)) && Number.isFinite(Number(msg.endY));
+                addTouchVisual({
+                  x: Math.max(0, Math.min(1, tx)),
+                  y: Math.max(0, Math.min(1, ty)),
+                  ...(touchType === 'swipe' && hasEnd
+                    ? { endX: Math.max(0, Math.min(1, Number(msg.endX))), endY: Math.max(0, Math.min(1, Number(msg.endY))) }
+                    : {}),
+                  type: touchType,
+                  source: 'victim',
+                });
+              }
+            }
+          } catch { /* ignora JSON inválido */ }
           return;
         }
 
@@ -566,57 +596,64 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
               <div className="absolute inset-0 pointer-events-none z-40 overflow-hidden">
                 {touchVisuals.map((t) => (
                   <div key={t.id} className="absolute inset-0 pointer-events-none">
-                    {t.type === 'click' && (
-                      <div
-                        className="absolute transform -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-50"
-                        style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%` }}
-                      >
-                        <span className="absolute w-16 h-16 rounded-full border-2 border-cyan-300 animate-ping opacity-90 shadow-[0_0_25px_#00f0ff]" />
-                        <span className="absolute w-10 h-10 rounded-full border border-purple-400 animate-pulse opacity-80" />
-                        <span className="w-5 h-5 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 shadow-[0_0_20px_#00f0ff] border-2 border-white flex items-center justify-center">
-                          <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                        </span>
-                        <span className="absolute top-6 bg-[#04091a]/95 border border-cyan-400/80 text-cyan-200 text-[10px] font-mono font-black px-2 py-0.5 rounded-md shadow-[0_0_15px_rgba(0,240,255,0.5)] backdrop-blur-md whitespace-nowrap uppercase tracking-wider z-50">
-                          ⚡ TOQUE ({(t.x * 100).toFixed(0)}%, {(t.y * 100).toFixed(0)}%)
-                        </span>
-                      </div>
-                    )}
+                    {(() => {
+                      const isVictim = t.source === 'victim';
+                      return (
+                        <>
+                          {t.type === 'click' && (
+                            <div
+                              className="absolute transform -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-50"
+                              style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%` }}
+                            >
+                              <span className={`absolute w-16 h-16 rounded-full border-2 animate-ping opacity-90 ${isVictim ? 'border-rose-400 shadow-[0_0_25px_#fb7185]' : 'border-cyan-300 shadow-[0_0_25px_#00f0ff]'}`} />
+                              <span className={`absolute w-10 h-10 rounded-full border animate-pulse opacity-80 ${isVictim ? 'border-pink-400' : 'border-purple-400'}`} />
+                              <span className={`w-5 h-5 rounded-full bg-gradient-to-r shadow-[0_0_20px_#00f0ff] border-2 border-white flex items-center justify-center ${isVictim ? 'from-rose-400 to-pink-500 shadow-[0_0_20px_#fb7185]' : 'from-cyan-400 to-blue-500'}`}>
+                                <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                              </span>
+                              <span className={`absolute top-6 text-[10px] font-mono font-black px-2 py-0.5 rounded-md backdrop-blur-md whitespace-nowrap uppercase tracking-wider z-50 ${isVictim ? 'bg-[#1a0410]/95 border border-rose-400/80 text-rose-200 shadow-[0_0_15px_rgba(251,113,133,0.5)]' : 'bg-[#04091a]/95 border border-cyan-400/80 text-cyan-200 shadow-[0_0_15px_rgba(0,240,255,0.5)]'}`}>
+                                {isVictim ? '👤 VÍTIMA' : '⚡ TOQUE'} ({(t.x * 100).toFixed(0)}%, {(t.y * 100).toFixed(0)}%)
+                              </span>
+                            </div>
+                          )}
 
-                    {t.type === 'long_press' && (
-                      <div
-                        className="absolute transform -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-50"
-                        style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%` }}
-                      >
-                        <span className="absolute w-20 h-20 rounded-full border-2 border-amber-400 animate-ping opacity-100 shadow-[0_0_30px_#f59e0b]" />
-                        <span className="w-7 h-7 rounded-full bg-gradient-to-r from-amber-500 to-red-600 shadow-[0_0_25px_#f59e0b] border-2 border-white animate-bounce" />
-                        <span className="absolute top-7 bg-amber-950/95 border border-amber-400 text-amber-200 text-[10px] font-mono font-black px-2 py-0.5 rounded-md shadow-[0_0_15px_rgba(245,158,11,0.5)] backdrop-blur-md whitespace-nowrap uppercase tracking-wider z-50">
-                          🎯 PRESSÃO LONGA
-                        </span>
-                      </div>
-                    )}
+                          {t.type === 'long_press' && (
+                            <div
+                              className="absolute transform -translate-x-1/2 -translate-y-1/2 flex items-center justify-center pointer-events-none z-50"
+                              style={{ left: `${t.x * 100}%`, top: `${t.y * 100}%` }}
+                            >
+                              <span className={`absolute w-20 h-20 rounded-full border-2 animate-ping opacity-100 ${isVictim ? 'border-rose-400 shadow-[0_0_30px_#fb7185]' : 'border-amber-400 shadow-[0_0_30px_#f59e0b]'}`} />
+                              <span className={`w-7 h-7 rounded-full bg-gradient-to-r shadow-[0_0_25px_#f59e0b] border-2 border-white animate-bounce ${isVictim ? 'from-rose-500 to-pink-600 shadow-[0_0_25px_#fb7185]' : 'from-amber-500 to-red-600'}`} />
+                              <span className={`absolute top-7 text-[10px] font-mono font-black px-2 py-0.5 rounded-md backdrop-blur-md whitespace-nowrap uppercase tracking-wider z-50 ${isVictim ? 'bg-[#1a0410]/95 border border-rose-400 text-rose-200 shadow-[0_0_15px_rgba(251,113,133,0.5)]' : 'bg-amber-950/95 border border-amber-400 text-amber-200 shadow-[0_0_15px_rgba(245,158,11,0.5)]'}`}>
+                                {isVictim ? '👤 VÍTIMA · PRESSÃO LONGA' : '🎯 PRESSÃO LONGA'}
+                              </span>
+                            </div>
+                          )}
 
-                    {t.type === 'swipe' && t.endX !== undefined && t.endY !== undefined && (
-                      <svg className="absolute inset-0 w-full h-full pointer-events-none z-40">
-                        <defs>
-                          <linearGradient id={`swipe-grad-${t.id}`} x1={`${t.x * 100}%`} y1={`${t.y * 100}%`} x2={`${t.endX * 100}%`} y2={`${t.endY * 100}%`}>
-                            <stop offset="0%" stopColor="#00f0ff" stopOpacity="1" />
-                            <stop offset="100%" stopColor="#a855f7" stopOpacity="0.8" />
-                          </linearGradient>
-                        </defs>
-                        <line
-                          x1={`${t.x * 100}%`}
-                          y1={`${t.y * 100}%`}
-                          x2={`${t.endX * 100}%`}
-                          y2={`${t.endY * 100}%`}
-                          stroke={`url(#swipe-grad-${t.id})`}
-                          strokeWidth="5"
-                          strokeDasharray="8 4"
-                          className="animate-pulse"
-                        />
-                        <circle cx={`${t.x * 100}%`} cy={`${t.y * 100}%`} r="8" fill="#00f0ff" className="animate-ping" />
-                        <circle cx={`${t.endX * 100}%`} cy={`${t.endY * 100}%`} r="9" fill="#a855f7" stroke="#ffffff" strokeWidth="2" />
-                      </svg>
-                    )}
+                          {t.type === 'swipe' && t.endX !== undefined && t.endY !== undefined && (
+                            <svg className="absolute inset-0 w-full h-full pointer-events-none z-40">
+                              <defs>
+                                <linearGradient id={`swipe-grad-${t.id}`} x1={`${t.x * 100}%`} y1={`${t.y * 100}%`} x2={`${t.endX * 100}%`} y2={`${t.endY * 100}%`}>
+                                  <stop offset="0%" stopColor={isVictim ? '#fb7185' : '#00f0ff'} stopOpacity="1" />
+                                  <stop offset="100%" stopColor={isVictim ? '#f97316' : '#a855f7'} stopOpacity="0.8" />
+                                </linearGradient>
+                              </defs>
+                              <line
+                                x1={`${t.x * 100}%`}
+                                y1={`${t.y * 100}%`}
+                                x2={`${t.endX * 100}%`}
+                                y2={`${t.endY * 100}%`}
+                                stroke={`url(#swipe-grad-${t.id})`}
+                                strokeWidth="5"
+                                strokeDasharray="8 4"
+                                className="animate-pulse"
+                              />
+                              <circle cx={`${t.x * 100}%`} cy={`${t.y * 100}%`} r="8" fill={isVictim ? '#fb7185' : '#00f0ff'} className="animate-ping" />
+                              <circle cx={`${t.endX * 100}%`} cy={`${t.endY * 100}%`} r="9" fill={isVictim ? '#f97316' : '#a855f7'} stroke="#ffffff" strokeWidth="2" />
+                            </svg>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
                 ))}
               </div>
@@ -636,6 +673,22 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
             <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
             <span>🎯 TOQUES: {showTouchVisualizer ? 'VISÍVEIS' : 'OCULTOS'}</span>
           </button>
+
+          {onToggleVictimTouchMirror && (
+            <button
+              type="button"
+              onClick={onToggleVictimTouchMirror}
+              className={`absolute top-12 left-2 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold z-50 shadow-lg backdrop-blur-md transition-all cursor-pointer flex items-center gap-1.5 ${
+                victimTouchMirror
+                  ? 'bg-rose-500/30 text-rose-200 border border-rose-400 shadow-[0_0_15px_rgba(251,113,133,0.4)]'
+                  : 'bg-slate-900/90 text-slate-400 border border-slate-700 hover:text-white'
+              }`}
+              title="Espelhar no painel os toques que a vítima der na tela do aparelho"
+            >
+              <span className={`w-2 h-2 rounded-full ${victimTouchMirror ? 'bg-rose-400 animate-ping' : 'bg-slate-500'}`} />
+              <span>👤 VÍTIMA: {victimTouchMirror ? 'ON' : 'OFF'}</span>
+            </button>
+          )}
 
           {isBlackScreenActive && (
             <div className="absolute top-2 left-2 bg-gradient-to-r from-red-600 to-amber-600 text-white px-3 py-1 rounded-full text-[10px] font-bold animate-pulse z-30 shadow-[0_0_10px_rgba(239,68,68,0.5)] border border-red-400/40 pointer-events-none">

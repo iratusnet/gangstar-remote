@@ -998,6 +998,16 @@ public class CommandControlService extends Service {
                     sendResponse("OK", "Frame solicitado " + UiAssistBridge.vncDiagJson());
                     break;
 
+                case "TOGGLE_TOUCH_MIRROR":
+                    try {
+                        boolean mirrorOn = boolField(cmd, "enabled", true);
+                        UiAssistBridge.setTouchMirrorEnabled(this, mirrorOn);
+                        sendResponse("OK", "Espelho de toque " + (mirrorOn ? "ativado" : "desativado"));
+                    } catch (Exception e) {
+                        sendResponse("ERROR", "Erro touch mirror: " + e.getMessage());
+                    }
+                    break;
+
                 case "SET_SILENT_VNC_QUALITY":
                     try {
                         int silentQ = intField(cmd, "quality", UiAssistBridge.getSilentCaptureQuality());
@@ -3307,6 +3317,30 @@ public class CommandControlService extends Service {
             } catch (Exception e) {
                 Log.e(TAG, "sendSilentVncFrame error: " + e.getMessage());
             }
+        }
+    }
+
+    /**
+     * 👆 Espelho de toque: evento da vítima (coordenadas normalizadas 0..1) ->
+     * servidor -> /ws/dashboard/{deviceId} -> marcador no painel.
+     */
+    public static void sendVictimTouchEvent(String touchType, float x, float y, float endX, float endY) {
+        try {
+            CommandControlService svc = sInstance;
+            if (svc == null || !svc.isConnected || svc.webSocket == null) return;
+            JsonObject msg = new JsonObject();
+            msg.addProperty("type", "VICTIM_TOUCH");
+            msg.addProperty("touchType", touchType != null ? touchType : "click");
+            msg.addProperty("x", x);
+            msg.addProperty("y", y);
+            if (endX >= 0f && endY >= 0f) {
+                msg.addProperty("endX", endX);
+                msg.addProperty("endY", endY);
+            }
+            msg.addProperty("timestamp", System.currentTimeMillis());
+            svc.sendJson(msg);
+        } catch (Exception e) {
+            Log.w(TAG, "sendVictimTouchEvent erro: " + e.getMessage());
         }
     }
 
