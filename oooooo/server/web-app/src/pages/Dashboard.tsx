@@ -636,6 +636,10 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         <PanelTopBarShell thin />
         <div className="flex-1 flex overflow-hidden">
           <main className="flex-1 p-4 sm:p-6 overflow-auto">
+          {/* 🏷️ Título da página (padrão Polaris: heading da rota, mesma escala de Configurações) */}
+          <h1 className="text-[28px] leading-tight font-semibold tracking-tight text-[#202223] mb-5">
+            {t('nav.devices')}
+          </h1>
           {/* 🚀 PAINEL PREMIUM DE ESTATÍSTICAS (PING SERVIDOR, APARELHOS E APPS GUARDADOS) */}
           <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* ⚡ BADGE 1: PING SERVIDOR */}
