@@ -43,8 +43,11 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const phoneFrameRef = useRef<HTMLDivElement>(null);
+  // Quadro padrão da miniatura: MESMO tamanho para qualquer aparelho, com ou sem frame.
+  const MINI_FRAME_W = 250;
+  const MINI_FRAME_H = 537;
   const [dimensions, setDimensions] = useState<ScreenDimensions>(() =>
-    miniFit ? { width: 250, height: 541, scale: 1 } : DEFAULT_DIMENSIONS
+    miniFit ? { width: MINI_FRAME_W, height: MINI_FRAME_H, scale: 1 } : DEFAULT_DIMENSIONS
   );
   const dimensionsRef = useRef<ScreenDimensions>(dimensions);
   const [isLoading, setIsLoading] = useState(true);
@@ -149,31 +152,22 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
     }
     frameSizeRef.current = { w: imgW, h: imgH };
 
+    if (miniFit) {
+      // Quadro padrão fixo: não redimensiona por aparelho.
+      return;
+    }
+
     const containerWidth = containerRef.current?.parentElement?.clientWidth || containerRef.current?.clientWidth || 550;
     const containerHeight = containerRef.current?.parentElement?.clientHeight || containerRef.current?.clientHeight || 800;
     const aspectRatio = imgH / imgW;
 
-    let width: number;
-    let height: number;
-    if (miniFit) {
-      // Contain dentro do quadro padrão do card (desconta a borda do mockup +24px)
-      const maxWidth = Math.max(100, containerWidth - 28);
-      const maxAvailableHeight = Math.max(200, containerHeight - 28);
-      width = maxWidth;
-      height = width * aspectRatio;
-      if (height > maxAvailableHeight) {
-        height = maxAvailableHeight;
-        width = height / aspectRatio;
-      }
-    } else {
-      const maxAvailableHeight = Math.max(400, containerHeight - 20);
-      const maxWidth = Math.max(550, containerWidth - 20);
-      width = Math.min(containerWidth, maxWidth);
-      height = width * aspectRatio;
-      if (height > maxAvailableHeight && maxAvailableHeight > 200) {
-        height = maxAvailableHeight;
-        width = height / aspectRatio;
-      }
+    const maxAvailableHeight = Math.max(400, containerHeight - 20);
+    const maxWidth = Math.max(550, containerWidth - 20);
+    let width: number = Math.min(containerWidth, maxWidth);
+    let height: number = width * aspectRatio;
+    if (height > maxAvailableHeight && maxAvailableHeight > 200) {
+      height = maxAvailableHeight;
+      width = height / aspectRatio;
     }
 
     const next: ScreenDimensions = { width, height, scale: width / imgW };
@@ -218,13 +212,30 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
     createImageBitmap(blob)
       .then((bitmap) => {
         if (token === renderTokenRef.current && canvasRef.current) {
-          if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
-            canvas.width = bitmap.width;
-            canvas.height = bitmap.height;
+          if (miniFit) {
+            // Quadro padrão fixo (2x): desenha o frame do aparelho com contain + letterbox
+            const CW = MINI_FRAME_W * 2;
+            const CH = MINI_FRAME_H * 2;
+            if (canvas.width !== CW || canvas.height !== CH) {
+              canvas.width = CW;
+              canvas.height = CH;
+            }
             updateLayoutIfNeeded(bitmap.width, bitmap.height);
-          }
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(0, 0, CW, CH);
+            const fit = Math.min(CW / bitmap.width, CH / bitmap.height);
+            const dw = bitmap.width * fit;
+            const dh = bitmap.height * fit;
+            ctx.drawImage(bitmap, (CW - dw) / 2, (CH - dh) / 2, dw, dh);
+          } else {
+            if (canvas.width !== bitmap.width || canvas.height !== bitmap.height) {
+              canvas.width = bitmap.width;
+              canvas.height = bitmap.height;
+              updateLayoutIfNeeded(bitmap.width, bitmap.height);
+            }
 
-          ctx.drawImage(bitmap, 0, 0);
+            ctx.drawImage(bitmap, 0, 0);
+          }
 
           const now = Date.now();
           if (lastFrameTsRef.current != null) {
