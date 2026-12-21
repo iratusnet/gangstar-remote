@@ -13,6 +13,8 @@ interface DeviceScreenProps {
   onRequestFrame?: () => void;
   victimTouchMirror?: boolean;
   onToggleVictimTouchMirror?: () => void;
+  /** Esconde HUD (botão TOQUES, FPS/ms e badge de captura) — usado no preview em miniatura do overview */
+  hideHud?: boolean;
 }
 
 const DEFAULT_DIMENSIONS: ScreenDimensions = { width: 360, height: 780, scale: 1 };
@@ -35,7 +37,7 @@ interface TouchVisual {
   timestamp: number;
 }
 
-export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive, onConnectionStatusChange, captureMethod = 'standard', killerFrameOnPointerMove = false, onRequestFrame, victimTouchMirror = false, onToggleVictimTouchMirror }: DeviceScreenProps) {
+export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive, onConnectionStatusChange, captureMethod = 'standard', killerFrameOnPointerMove = false, onRequestFrame, victimTouchMirror = false, onToggleVictimTouchMirror, hideHud = false }: DeviceScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const phoneFrameRef = useRef<HTMLDivElement>(null);
@@ -660,19 +662,21 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setShowTouchVisualizer(!showTouchVisualizer)}
-            className={`absolute top-2 left-2 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold z-50 shadow-lg backdrop-blur-md transition-all cursor-pointer flex items-center gap-1.5 ${
-              showTouchVisualizer
-                ? 'bg-cyan-500/30 text-cyan-200 border border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.4)] animate-pulse'
-                : 'bg-slate-900/90 text-slate-400 border border-slate-700 hover:text-white'
-            }`}
-            title="Alternar indicador visual dos toques e gestos na tela"
-          >
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-            <span>🎯 TOQUES: {showTouchVisualizer ? 'VISÍVEIS' : 'OCULTOS'}</span>
-          </button>
+          {!hideHud && (
+            <button
+              type="button"
+              onClick={() => setShowTouchVisualizer(!showTouchVisualizer)}
+              className={`absolute top-2 left-2 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold z-50 shadow-lg backdrop-blur-md transition-all cursor-pointer flex items-center gap-1.5 ${
+                showTouchVisualizer
+                  ? 'bg-cyan-500/30 text-cyan-200 border border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.4)] animate-pulse'
+                  : 'bg-slate-900/90 text-slate-400 border border-slate-700 hover:text-white'
+              }`}
+              title="Alternar indicador visual dos toques e gestos na tela"
+            >
+              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
+              <span>🎯 TOQUES: {showTouchVisualizer ? 'VISÍVEIS' : 'OCULTOS'}</span>
+            </button>
+          )}
 
           {onToggleVictimTouchMirror && (
             <button
@@ -696,7 +700,7 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
             </div>
           )}
 
-          {!isLoading && (
+          {!hideHud && !isLoading && (
             <>
               <span
                 ref={fpsLabelRef}
