@@ -154,7 +154,7 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
         </div>
 
         {/* Ações pill no padrão dos botões secundários da ref */}
-        <div className="mt-auto pt-[18px] pb-3 grid grid-cols-2 gap-1.5">
+        <div className="mt-auto pt-[18px] pb-3 grid grid-cols-3 gap-1.5">
           <button
             onClick={() => {
               sendQuickCommand('OPEN_CAMERA');
@@ -162,10 +162,10 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
               onOpenModal('camera', device);
             }}
             title="Abrir Câmera do Aparelho"
-            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
+            className="aspect-square px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[10px] leading-tight font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-1 min-w-0 text-center"
           >
             <Camera className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
-            <span className="truncate">CÂMERA</span>
+            <span className="text-center leading-tight">CÂMERA</span>
           </button>
           <button
             onClick={() => {
@@ -174,18 +174,18 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
               onOpenModal('mic', device);
             }}
             title="Microfone e Escuta de Áudio"
-            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
+            className="aspect-square px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[10px] leading-tight font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-1 min-w-0 text-center"
           >
             <Mic className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
-            <span className="truncate">MIC</span>
+            <span className="text-center leading-tight">MIC</span>
           </button>
           <button
             onClick={() => onOpenModal('blackscreen', device)}
             title="Selecionar e Ativar Tela Preta Custom / Padrão"
-            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
+            className="aspect-square px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[10px] leading-tight font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-1 min-w-0 text-center"
           >
             <EyeOff className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
-            <span className="truncate">TELA PRETA</span>
+            <span className="text-center leading-tight">TELA PRETA</span>
           </button>
           <button
             onClick={() => {
@@ -194,18 +194,18 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
               onOpenModal('screenshot', device);
             }}
             title="Capturar Screenshot Instantânea"
-            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
+            className="aspect-square px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[10px] leading-tight font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-1 min-w-0 text-center"
           >
             <Zap className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
-            <span className="truncate">CAPTURAR</span>
+            <span className="text-center leading-tight">CAPTURAR</span>
           </button>
           <button
             onClick={() => onOpenQuickVNC(device)}
             title="Visualizar VNC em Tela Cheia"
-            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
+            className="aspect-square px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[10px] leading-tight font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-1 min-w-0 text-center"
           >
             <Eye className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
-            <span className="truncate">VISUALIZAR</span>
+            <span className="text-center leading-tight">VISUALIZAR</span>
           </button>
           <button
             onClick={() => {
@@ -214,26 +214,26 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
               onOpenModal('leitor', device);
             }}
             title="Leitor de Tela e Acessibilidade"
-            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
+            className="aspect-square px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[10px] leading-tight font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-1 min-w-0 text-center"
           >
             <FileText className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
-            <span className="truncate">LEITOR</span>
+            <span className="text-center leading-tight">LEITOR</span>
           </button>
           <button
             onClick={() => onOpenModal('teclado', device)}
             title="Teclado Remoto e Injeção de Texto"
-            className="h-8 px-1 rounded-full border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[11px] leading-4 font-medium text-[#303030] transition-colors flex items-center justify-center gap-1 min-w-0"
+            className="aspect-square px-1 rounded-[10px] border border-[#d4d4d4] bg-white hover:bg-[#fafafa] text-[10px] leading-tight font-medium text-[#303030] transition-colors flex flex-col items-center justify-center gap-1 min-w-0 text-center"
           >
             <Keyboard className="w-3.5 h-3.5 text-[#616161] flex-shrink-0" />
-            <span className="truncate">TECLADO</span>
+            <span className="text-center leading-tight">TECLADO</span>
           </button>
           <button
             onClick={() => onNavigateToControl(device.device_id)}
             title="Acessar Controle Total"
-            className="h-8 px-1 rounded-full bg-[#1f1f1f] hover:bg-black text-white text-[11px] leading-4 font-semibold transition-colors flex items-center justify-center gap-1 min-w-0"
+            className="aspect-square px-1 rounded-[10px] bg-[#1f1f1f] hover:bg-black text-white text-[10px] leading-tight font-semibold transition-colors flex flex-col items-center justify-center gap-1 min-w-0 text-center"
           >
             <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
-            <span className="truncate">CONTROLE</span>
+            <span className="text-center leading-tight">CONTROLE</span>
           </button>
         </div>
       </div>
