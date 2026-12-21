@@ -578,6 +578,7 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
               mesmo alinhamento à direita de antes. */}
           <div className="mb-4">
             <PanelControls
+              hidePrefs
               online={onlineCount}
               offline={offlineCount}
               onRefresh={fetchDevices}

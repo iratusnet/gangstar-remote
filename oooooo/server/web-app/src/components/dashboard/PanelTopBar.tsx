@@ -20,6 +20,8 @@ interface PanelTopBarProps {
   showRadar?: boolean;
   radarOpen?: boolean;
   onToggleRadar?: () => void;
+  /** Esconde seletor de idioma e botão de tema (ex.: overview) */
+  hidePrefs?: boolean;
 }
 
 export function PanelControls(p: PanelTopBarProps) {
@@ -74,16 +76,20 @@ export function PanelControls(p: PanelTopBarProps) {
             <span className="hidden sm:inline">{p.hideIps ? t('nav.hide_ips') : t('nav.show_ips')}</span>
           </button>
 
-          <LanguageSelector />
+          {!p.hidePrefs && (
+            <>
+              <LanguageSelector />
 
-          <button
-            type="button"
-            onClick={() => setLight((v) => !v)}
-            className="p-2 rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all cursor-pointer"
-            title={light ? 'Tema escuro (preto)' : 'Tema claro (branco)'}
-          >
-            {light ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-          </button>
+              <button
+                type="button"
+                onClick={() => setLight((v) => !v)}
+                className="p-2 rounded-full bg-slate-900 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/40 transition-all cursor-pointer"
+                title={light ? 'Tema escuro (preto)' : 'Tema claro (branco)'}
+              >
+                {light ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+              </button>
+            </>
+          )}
 
           <button
             type="button"
