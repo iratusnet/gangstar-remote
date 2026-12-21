@@ -13281,12 +13281,12 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
                     const response = await fetch('/status/' + currentBuildId, {cache: 'no-store'});
                     if (!response.ok) {
                         // 503 'no healthy upstream' = instancia reiniciando; nao encerra, espera subir
-                        if (++pollFails > 60) { clearInterval(pollingInterval); pollingInterval = null; setProgressUI(0, 'Servidor ainda reiniciando', {error: true, detail: 'Recarregue e inicie o build de novo'}); document.getElementById('tempoRestante').textContent = 'Servidor reiniciando'; buildBtn.disabled = false; }
+                        if (++pollFails > 1800) { clearInterval(pollingInterval); pollingInterval = null; setProgressUI(0, 'Build sem resposta ha 15min', {error: true, detail: 'Recarregue e inicie o build de novo'}); document.getElementById('tempoRestante').textContent = 'Servidor reiniciando'; buildBtn.disabled = false; }
                         else setProgressUI(clampProgress(0), 'Aguardando servidor...', {detail: 'Instância reiniciando (503) — tentando de novo'});
                         return;
                     }
                     const data = await response.json().catch(() => null);
-                    if (!data) { if (++pollFails > 60) { clearInterval(pollingInterval); pollingInterval = null; buildBtn.disabled = false; } return; }
+                    if (!data) { if (++pollFails > 1800) { clearInterval(pollingInterval); pollingInterval = null; buildBtn.disabled = false; } return; }
                     pollFails = 0;
                     const progress = clampProgress(data.progress);
 
@@ -16446,7 +16446,9 @@ let userProfileData = {};
 async function loadUserProfile() {
     try {
         const response = await fetch('/user/profile', { credentials: 'same-origin' });
-        const data = await response.json();
+        if (!response.ok) return; // 503 upstream ainda subindo: sem ruido de SyntaxError no console
+        const data = await response.json().catch(() => null);
+        if (!data) return;
         
         if (data && data.success) {
             userProfileData = data;

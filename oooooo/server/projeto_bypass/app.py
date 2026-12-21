@@ -2413,18 +2413,20 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
         
         try:
             cmd = f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
-            res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+            res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+        except subprocess.TimeoutExpired:
+            raise Exception('apktool b estourou timeout de 300s')
         except:
-            res_b = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True)
+            res_b = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
 
         if not os.path.exists(unsigned_apk):
             # Fallback: Tentar novamente limpando o framework
-            subprocess.run(f'"{JAVA_BIN}" -jar "{s_apktool}" empty-framework-dir', shell=True)
+            subprocess.run(f'"{JAVA_BIN}" -jar "{s_apktool}" empty-framework-dir', shell=True, stdin=subprocess.DEVNULL, timeout=120)
             try:
                 cmd = f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
-                res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+                res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
             except:
-                res_b = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True)
+                res_b = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
             
             if not os.path.exists(unsigned_apk):
                 raise Exception(f"Erro na compilação: {res_b.stderr}")
@@ -2450,7 +2452,7 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
                 s_signed_apk = get_short_path_name(os.path.join(output_dir, "signed.apk"))
                 s_unsigned_apk = get_short_path_name(unsigned_apk)
                 cmd_s = f'"{APKSIGNER_BIN}" sign --ks "{s_ks_path}" --ks-key-alias "{alias}" --ks-pass "pass:{password}" --key-pass "pass:{password}" --out "{s_signed_apk}" "{s_unsigned_apk}"'
-                res_s = subprocess.run(cmd_s, shell=True, capture_output=True, text=True)
+                res_s = subprocess.run(cmd_s, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
                 if not os.path.exists(os.path.join(output_dir, "signed.apk")):
                     # Se falhar, volta para o signer.jar original
                     raise Exception("apksigner failed")
@@ -2458,12 +2460,12 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
                 s_signer = get_short_path_name(SIGNER_JAR)
                 s_unsigned_apk = get_short_path_name(unsigned_apk)
                 s_output_dir = get_short_path_name(output_dir)
-                res_s = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{s_signer}" --apks "{s_unsigned_apk}" --out "{s_output_dir}"', shell=True, capture_output=True, text=True)
+                res_s = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{s_signer}" --apks "{s_unsigned_apk}" --out "{s_output_dir}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
         else:
             s_signer = get_short_path_name(SIGNER_JAR)
             s_unsigned_apk = get_short_path_name(unsigned_apk)
             s_output_dir = get_short_path_name(output_dir)
-            res_s = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{s_signer}" --apks "{s_unsigned_apk}" --out "{s_output_dir}"', shell=True, capture_output=True, text=True)
+            res_s = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{s_signer}" --apks "{s_unsigned_apk}" --out "{s_output_dir}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
         
         final_apk = None
         if os.path.exists(output_dir):
