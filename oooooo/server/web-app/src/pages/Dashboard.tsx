@@ -678,29 +678,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
             </div>
           </div>
           
-          {/* Controles que saíram da navbar de cima: no fluxo do conteúdo, acima da
-              barra de Alertas Financeiros (o cluster inteiro, mesmas props de antes) */}
-          <div className="mb-3">
-            <PanelControls
-              total={clientes.length}
-              online={onlineCount}
-              offline={offlineCount}
-              onRefresh={() => loadDevices(false)}
-              refreshing={refreshing}
-              hideIps={hideIps}
-              onToggleIps={() => {
-                const next = !hideIps;
-                setHideIps(next);
-                localStorage.setItem('hide_ips', String(next));
-              }}
-              showMyApps
-              onMyApps={() => {
-                setShowMyAppsModal(true);
-                loadBuilds();
-              }}
-            />
-          </div>
-
           <div id="tour-device-table">
             <DeviceTable
               clientes={clientes}
@@ -710,6 +687,26 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               onDeleteDevice={handleDeleteDevice}
               onCreateApk={() => navigate('/build-apk')}
               onOpenVnc={handleOpenVnc}
+              headerControls={
+                <PanelControls
+                  total={clientes.length}
+                  online={onlineCount}
+                  offline={offlineCount}
+                  onRefresh={() => loadDevices(false)}
+                  refreshing={refreshing}
+                  hideIps={hideIps}
+                  onToggleIps={() => {
+                    const next = !hideIps;
+                    setHideIps(next);
+                    localStorage.setItem('hide_ips', String(next));
+                  }}
+                  showMyApps
+                  onMyApps={() => {
+                    setShowMyAppsModal(true);
+                    loadBuilds();
+                  }}
+                />
+              }
               onOpenMyApps={() => {
                 setShowMyAppsModal(true);
                 loadBuilds();

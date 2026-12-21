@@ -1,4 +1,4 @@
-import { useMemo, useState, type MouseEvent } from 'react';
+import { useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Cliente } from '@/types/dashboard';
 import {
@@ -26,6 +26,8 @@ interface DeviceTableProps {
   onCreateApk?: () => void;
   onOpenVnc?: (cliente: Cliente) => void;
   onOpenMyApps?: () => void;
+  /** cluster de controles (MEUS APPS, Exibir IPs, refresh) ao lado do botão Meus Apps */
+  headerControls?: ReactNode;
 }
 
 type TabId = 'todos' | 'online' | 'offline' | 'bancos';
@@ -78,6 +80,7 @@ export default function DeviceTable({
   onCreateApk,
   onOpenVnc,
   onOpenMyApps,
+  headerControls,
 }: DeviceTableProps) {
   const navigate = useNavigate();
   const [tab, setTab] = useState<TabId>('todos');
@@ -234,11 +237,14 @@ export default function DeviceTable({
             </button>
           );
         })}
+        {headerControls && (
+          <div className="ml-auto flex items-center shrink-0">{headerControls}</div>
+        )}
         {onOpenMyApps && (
           <button
             type="button"
             onClick={onOpenMyApps}
-            className="ml-auto h-8 px-3.5 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] hover:bg-[#e9ebec] text-[13px] leading-5 text-[#303030] transition-colors cursor-pointer inline-flex items-center gap-1.5 shrink-0"
+            className="h-8 px-3.5 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] hover:bg-[#e9ebec] text-[13px] leading-5 text-[#303030] transition-colors cursor-pointer inline-flex items-center gap-1.5 shrink-0"
           >
             <Package className="w-4 h-4 text-[#616161]" />
             <span>Meus Apps</span>
