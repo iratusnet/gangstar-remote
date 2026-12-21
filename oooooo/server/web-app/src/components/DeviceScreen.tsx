@@ -575,10 +575,12 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
         style={{ width: dimensions.width + 12, height: dimensions.height + 12 }}
       >
         {/* Notch / Punch Hole da Câmera do Celular */}
-        <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-24 h-4 bg-slate-950 rounded-full z-30 border border-[#303030] flex items-center justify-center gap-2 shadow-inner pointer-events-none">
-          <div className="w-2.5 h-2.5 rounded-full bg-slate-900 border border-slate-700"></div>
-          <div className="w-1.5 h-1.5 rounded-full bg-slate-800"></div>
-        </div>
+        {!hideHud && (
+          <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-24 h-4 bg-slate-950 rounded-full z-30 border border-[#303030] flex items-center justify-center gap-2 shadow-inner pointer-events-none">
+            <div className="w-2.5 h-2.5 rounded-full bg-slate-900 border border-slate-700"></div>
+            <div className="w-1.5 h-1.5 rounded-full bg-slate-800"></div>
+          </div>
+        )}
 
         <div className="relative w-full h-full bg-slate-950 rounded-[32px] overflow-hidden">
           {!hideHud && isLoading && (
@@ -793,7 +795,9 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
           )}
         </div>
 
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-20 h-1 bg-slate-700/70 rounded-full z-30 pointer-events-none"></div>
+        {!hideHud && (
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-20 h-1 bg-slate-700/70 rounded-full z-30 pointer-events-none"></div>
+        )}
       </div>
     </div>
   );
