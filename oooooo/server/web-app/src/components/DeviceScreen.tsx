@@ -43,8 +43,10 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const phoneFrameRef = useRef<HTMLDivElement>(null);
-  const [dimensions, setDimensions] = useState<ScreenDimensions>(DEFAULT_DIMENSIONS);
-  const dimensionsRef = useRef<ScreenDimensions>(DEFAULT_DIMENSIONS);
+  const [dimensions, setDimensions] = useState<ScreenDimensions>(() =>
+    miniFit ? { width: 250, height: 541, scale: 1 } : DEFAULT_DIMENSIONS
+  );
+  const dimensionsRef = useRef<ScreenDimensions>(dimensions);
   const [isLoading, setIsLoading] = useState(true);
   const [isConnectTimeout, setIsConnectTimeout] = useState(false);
   const [streamStatus, setStreamStatus] = useState<'connecting' | 'online' | 'offline'>('connecting');
@@ -568,7 +570,7 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
         </div>
 
         <div className="relative w-full h-full bg-slate-950 rounded-[32px] overflow-hidden">
-          {isLoading && (
+          {!hideHud && isLoading && (
             <div className="absolute inset-0 flex items-center justify-center bg-slate-900/90 z-20">
               <div className="text-white text-center">
                 {isConnectTimeout ? (
@@ -742,7 +744,7 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
             </div>
           )}
 
-          {isDeviceOffline && (
+          {!hideHud && isDeviceOffline && (
             <div className="absolute inset-0 flex items-center justify-center bg-[#030712]/95 z-40 backdrop-blur-md p-4">
               <div className="text-center text-white p-6 max-w-sm border border-cyan-500/30 rounded-2xl bg-[#091124] shadow-[0_0_35px_rgba(6,182,212,0.25)] relative overflow-hidden">
                 <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent"></div>
