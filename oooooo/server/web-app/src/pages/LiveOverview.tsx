@@ -443,17 +443,14 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
               <div className="w-full h-0" />
             </div>
 
-            {/* OnboardingGridHeading: margin-top 72px, width 934px */}
-            <h2 className="w-[calc(100%-32px)] max-w-[934px] mx-auto mt-[72px] px-[2px] text-[16px] leading-6 font-semibold text-[#1f1f1f]">
-              Dispositivos em tempo real
-            </h2>
           </div>
 
           <div className="p-6 w-full max-w-[982px] mx-auto">
-          {/* Elementos que saíram da navbar de cima: no fluxo do conteúdo, abaixo
-              do MONITORAMENTO, acima dos cards/estado vazio. Mesmas props e
-              mesmo alinhamento à direita de antes. */}
-          <div className="mb-4">
+          {/* Título da seção e controles na mesma linha: título à esquerda, ações à direita */}
+          <div className="flex items-center justify-between gap-4 mt-[72px] mb-4">
+            <h2 className="text-[16px] leading-6 font-semibold text-[#1f1f1f]">
+              Dispositivos em tempo real
+            </h2>
             <PanelControls
               hidePrefs
               online={onlineCount}
