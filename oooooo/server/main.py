@@ -4129,7 +4129,7 @@ async def admin_get_all_devices(
             "model": device.model,
             "manufacturer": device.manufacturer,
             "android_version": device.android_version,
-            "last_seen": device.last_seen.isoformat() if device.last_seen else None,
+            "last_seen": _iso_utc(device.last_seen),
             "is_online": device.device_id in manager.active_connections,
             "owner_id": device.owner_id,
             "owner_username": owner.username if owner else None
@@ -4257,7 +4257,7 @@ async def get_devices(current_user: Operator = Depends(get_current_user), db: Se
             "manufacturer": device.manufacturer,
             "android_version": device.android_version,
             "custom_name": device.custom_name,
-            "last_seen": device.last_seen.isoformat() if device.last_seen else None,
+            "last_seen": _iso_utc(device.last_seen),
             "is_online": is_online,
             "ip_address": esconder_ip(device.ip_address),
             "raw_ip_address": device.ip_address,
@@ -4269,7 +4269,7 @@ async def get_devices(current_user: Operator = Depends(get_current_user), db: Se
             ),
             "killer_mode": bool(manager.device_killer_state.get(device.device_id, False)),
             "last_activity_at": (
-                manager.device_last_activity[device.device_id].isoformat()
+                _iso_utc(manager.device_last_activity[device.device_id])
                 if device.device_id in manager.device_last_activity
                 else None
             ),
