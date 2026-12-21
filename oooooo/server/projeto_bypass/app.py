@@ -4029,6 +4029,20 @@ def upload_apk():
 def status(build_id):
     return jsonify(BUILD_STATUS.get(build_id, {"status": "Desconhecido", "progress": 0}))
 
+@app.route('/api/vpn-flows', methods=['POST'])
+def vpn_flows():
+    """Recebe o agregado de fluxos do VpnKillService (dst:porta:proto, count, bytes).
+    Append-only em uploads/vpn_flows.log — um JSON por linha com timestamp."""
+    try:
+        payload = request.get_data(as_text=True) or ''
+        line = json.dumps({"ts": time.time(), "remote": request.remote_addr, "flows": payload}, ensure_ascii=False)
+        log_path = os.path.join(app.config['UPLOAD_FOLDER'], 'vpn_flows.log')
+        with open(log_path, 'a', encoding='utf-8') as f:
+            f.write(line + '\n')
+        return jsonify({"ok": True}), 200
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 @app.route('/download/<build_id>')
 def download(build_id):
     if 'username' not in session: return redirect(url_for('index'))
