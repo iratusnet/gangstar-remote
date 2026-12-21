@@ -543,11 +543,11 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
     <div ref={containerRef} className="relative flex items-center justify-center">
       <div
         ref={phoneFrameRef}
-        className="relative bg-slate-950 rounded-[36px] p-0.5 shadow-[0_0_40px_rgba(6,182,212,0.4)] border-[3px] border-cyan-500/70 overflow-hidden"
+        className="relative bg-slate-950 rounded-[36px] p-0.5 border-[3px] border-[#303030] overflow-hidden"
         style={{ width: dimensions.width + 12, height: dimensions.height + 12 }}
       >
         {/* Notch / Punch Hole da Câmera do Celular */}
-        <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-24 h-4 bg-slate-950 rounded-full z-30 border border-cyan-500/30 flex items-center justify-center gap-2 shadow-inner pointer-events-none">
+        <div className="absolute top-2.5 left-1/2 -translate-x-1/2 w-24 h-4 bg-slate-950 rounded-full z-30 border border-[#303030] flex items-center justify-center gap-2 shadow-inner pointer-events-none">
           <div className="w-2.5 h-2.5 rounded-full bg-slate-900 border border-slate-700"></div>
           <div className="w-1.5 h-1.5 rounded-full bg-slate-800"></div>
         </div>
