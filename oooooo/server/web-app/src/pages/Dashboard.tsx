@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } fro
 import { useNavigate } from 'react-router-dom';
 import { devicesAPI, apkStudioAPI, authAPI } from '../services/api';
 import type { Device } from '../types';
-import { RefreshCw, Package, Smartphone, Download, X, User, Wifi, Copy } from 'lucide-react';
+import { RefreshCw, Smartphone, Download, X, User, Copy } from 'lucide-react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
 import { IconView } from '../components/dashboard/navIcons';
 import { PanelTopBarShell, PanelControls, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
@@ -642,83 +642,22 @@ export default function Dashboard({ onLogout }: DashboardProps) {
             <IconView className="w-[18px] h-[18px] text-[#303030] shrink-0" />
             <h1 className="text-[14px] leading-5 font-semibold text-[#303030]">{t('nav.devices')}</h1>
           </div>
-          {/* 🚀 PAINEL PREMIUM DE ESTATÍSTICAS (PING SERVIDOR, APARELHOS E APPS GUARDADOS) */}
-          <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {/* ⚡ BADGE 1: PING SERVIDOR */}
-            <div className="relative bg-gradient-to-br from-[#091733]/90 via-[#050f24]/90 to-[#030918]/90 border border-cyan-500/40 hover:border-cyan-300 rounded-2xl p-4 backdrop-blur-2xl shadow-[0_0_25px_rgba(6,182,212,0.18)] flex items-center justify-between transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_35px_rgba(6,182,212,0.3)] group overflow-hidden">
-              <div className="absolute -right-6 -bottom-6 w-24 h-24 bg-cyan-500/10 rounded-full blur-2xl group-hover:bg-cyan-500/20 transition-all pointer-events-none"></div>
-              <div className="flex items-center gap-3.5 relative z-10">
-                <div className="p-3 rounded-xl bg-gradient-to-br from-cyan-500/25 to-blue-600/30 border border-cyan-400/60 text-cyan-300 shadow-[0_0_15px_rgba(6,182,212,0.4)] group-hover:scale-110 transition-transform">
-                  <Wifi className="w-5 h-5 text-cyan-300 animate-pulse" />
-                </div>
-                <div>
-                  <span className="text-[11px] font-black text-cyan-300/80 uppercase font-mono tracking-widest block">{t('stats.ping_server')}</span>
-                  <div className="flex items-baseline gap-1.5 mt-0.5">
-                    <span className="text-2xl font-black text-white font-mono tracking-tight group-hover:text-cyan-200 transition-colors">{serverPing}</span>
-                    <span className="text-xs text-cyan-400 font-mono font-bold">ms</span>
-                  </div>
-                </div>
-              </div>
-              <span className="text-[10px] text-cyan-400 font-mono font-black px-2.5 py-1 rounded-full bg-cyan-950/80 border border-cyan-500/40 shadow-[0_0_10px_rgba(6,182,212,0.3)] flex items-center gap-1.5 relative z-10">
-                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-                {t('nav.online')}
-              </span>
+          {/* Métricas (padrão ref: label cinza 14px, valor 20px semibold, sparkline fina) */}
+          <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div className="min-w-0">
+              <p className="text-[14px] leading-5 text-[#616161]">{t('stats.ping_server')}</p>
+              <p className="mt-1 text-[20px] leading-6 font-semibold text-[#202223]">{serverPing} ms</p>
+              <div className="mt-2 h-px w-full bg-[#7cc4e8]" />
             </div>
-
-            {/* 📱 BADGE 2: APARELHOS / DISPOSITIVOS (AZUL MODERNO) */}
-            <div className="relative bg-gradient-to-br from-[#091733]/90 via-[#050f24]/90 to-[#030918]/90 border border-cyan-500/50 hover:border-cyan-300 rounded-2xl p-4 backdrop-blur-2xl shadow-[0_0_25px_rgba(6,182,212,0.22)] flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_35px_rgba(6,182,212,0.4)] group overflow-hidden">
-              <div className="absolute -right-6 -bottom-6 w-24 h-24 bg-cyan-500/15 rounded-full blur-2xl group-hover:bg-cyan-500/25 transition-all pointer-events-none"></div>
-              <div className="flex items-center justify-between relative z-10">
-                <div className="flex items-center gap-3.5">
-                  <div className="p-3 rounded-xl bg-gradient-to-br from-cyan-500/30 to-blue-600/40 border border-cyan-400/70 text-cyan-200 shadow-[0_0_15px_rgba(6,182,212,0.5)] group-hover:scale-110 transition-transform">
-                    <Smartphone className="w-5 h-5 text-cyan-300 animate-pulse" />
-                  </div>
-                  <div>
-                    <span className="text-[11px] font-black text-cyan-300/90 uppercase font-mono tracking-widest block">{t('stats.devices')}</span>
-                    <div className="flex items-baseline gap-2 mt-0.5">
-                      <span className="text-2xl font-black text-white font-mono tracking-tight">{clientes.length}</span>
-                      <span className="text-xs text-cyan-300/70 font-mono font-bold">{t('stats.registered')}</span>
-                    </div>
-                  </div>
-                </div>
-                <span className="text-[10px] font-mono text-cyan-200 font-black px-3 py-1 rounded-full bg-cyan-950/90 border border-cyan-400/60 shadow-[0_0_12px_rgba(6,182,212,0.35)]">
-                  {onlineCount} ON
-                </span>
-              </div>
-
-              {/* Visual Progress bar ratio of Online devices in Electric Blue */}
-              <div className="mt-3 w-full bg-slate-900/90 h-1.5 rounded-full overflow-hidden border border-cyan-900/50 relative z-10">
-                <div 
-                  className="h-full bg-gradient-to-r from-blue-600 via-cyan-400 to-sky-300 rounded-full transition-all duration-500 shadow-[0_0_12px_rgba(6,182,212,0.9)]"
-                  style={{ width: clientes.length > 0 ? `${(onlineCount / clientes.length) * 100}%` : '0%' }}
-                ></div>
-              </div>
+            <div className="min-w-0">
+              <p className="text-[14px] leading-5 text-[#616161]">{t('stats.devices')}</p>
+              <p className="mt-1 text-[20px] leading-6 font-semibold text-[#202223]">{clientes.length}</p>
+              <div className="mt-2 h-px w-full bg-[#7cc4e8]" />
             </div>
-
-            {/* 📦 BADGE 3: APPS GUARDADOS (AZUL MODERNO) */}
-            <div className="relative bg-gradient-to-br from-[#091733]/90 via-[#050f24]/90 to-[#030918]/90 border border-cyan-500/50 hover:border-cyan-300 rounded-2xl p-4 backdrop-blur-2xl shadow-[0_0_25px_rgba(6,182,212,0.22)] flex items-center justify-between transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_35px_rgba(6,182,212,0.4)] group overflow-hidden">
-              <div className="absolute -right-6 -bottom-6 w-24 h-24 bg-cyan-500/15 rounded-full blur-2xl group-hover:bg-cyan-500/25 transition-all pointer-events-none"></div>
-              <div className="flex items-center gap-3.5 relative z-10">
-                <div className="p-3 rounded-xl bg-gradient-to-br from-blue-600/30 via-cyan-500/30 to-sky-400/30 border border-cyan-400/70 text-cyan-200 shadow-[0_0_15px_rgba(6,182,212,0.5)] group-hover:scale-110 transition-transform">
-                  <Package className="w-5 h-5 text-cyan-300" />
-                </div>
-                <div>
-                  <span className="text-[11px] font-black text-cyan-300/90 uppercase font-mono tracking-widest block">{t('stats.stored_apps')}</span>
-                  <div className="flex items-baseline gap-1.5 mt-0.5">
-                    <span className="text-2xl font-black text-white font-mono tracking-tight">{builds.length}</span>
-                    <span className="text-xs text-cyan-300/70 font-mono font-bold">APKs</span>
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowMyAppsModal(true)}
-                className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-sky-400 hover:from-cyan-400 hover:to-sky-300 text-white font-black font-mono text-xs transition-all hover:scale-105 active:scale-95 shadow-[0_0_15px_rgba(6,182,212,0.5)] border border-cyan-300 flex items-center gap-1 relative z-10"
-                title="Ver Central de Apps Guardados"
-              >
-                <span>Meus Apps</span>
-                <span className="text-sm">⚡</span>
-              </button>
+            <div className="min-w-0">
+              <p className="text-[14px] leading-5 text-[#616161]">{t('stats.stored_apps')}</p>
+              <p className="mt-1 text-[20px] leading-6 font-semibold text-[#202223]">{builds.length} APKs</p>
+              <div className="mt-2 h-px w-full bg-[#7cc4e8]" />
             </div>
           </div>
           
