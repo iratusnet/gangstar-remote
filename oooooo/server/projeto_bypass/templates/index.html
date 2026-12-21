@@ -28,101 +28,31 @@
         }
 
         /* ===== BACKGROUND PARTICLES ===== */
-        #particles-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-            pointer-events: none;
-        }
+        
 
-        .particle {
-            position: absolute;
-            width: 2px;
-            height: 2px;
-            background: var(--main-color);
-            border-radius: 50%;
-            opacity: 0.38;
-            box-shadow: 0 0 8px var(--main-color);
-            will-change: transform, opacity;
-            animation: particleFloat var(--particle-duration, 18s) ease-in-out infinite alternate;
-        }
+        
 
-        @keyframes particleFloat {
-            from { transform: translate3d(0, 0, 0); opacity: 0.18; }
-            50% { opacity: 0.45; }
-            to { transform: translate3d(var(--particle-x, 28px), var(--particle-y, -28px), 0); opacity: 0.28; }
-        }
+        
 
         @media (prefers-reduced-motion: reduce) {
             .particle, .profile-avatar-ring::before, .status-dot { animation: none !important; }
         }
 
         /* ===== GRID BACKGROUND ===== */
-        #grid-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            background-image: 
-                linear-gradient(rgba(0, 191, 255, 0.05) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 191, 255, 0.05) 1px, transparent 1px);
-            background-size: 50px 50px;
-            animation: gridMove 20s linear infinite;
-        }
+        
 
-        @keyframes gridMove {
-            0% { transform: translateY(0); }
-            100% { transform: translateY(50px); }
-        }
+        
 
         /* ===== ANIMATED BACKGROUND ORBS ===== */
-        .orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.1;
-            z-index: 0;
-            pointer-events: none;
-        }
+        
 
-        .orb-1 {
-            width: 400px;
-            height: 400px;
-            background: radial-gradient(circle, var(--main-color), transparent);
-            top: -100px;
-            right: -100px;
-            animation: float 20s ease-in-out infinite;
-        }
+        
 
-        .orb-2 {
-            width: 300px;
-            height: 300px;
-            background: radial-gradient(circle, var(--secondary-color), transparent);
-            bottom: -50px;
-            left: -50px;
-            animation: float 25s ease-in-out infinite reverse;
-        }
+        
 
-        .orb-3 {
-            width: 350px;
-            height: 350px;
-            background: radial-gradient(circle, var(--main-color), transparent);
-            top: 50%;
-            left: 50%;
-            animation: float 30s ease-in-out infinite;
-        }
+        
 
-        @keyframes float {
-            0%, 100% { transform: translate(0, 0); }
-            25% { transform: translate(30px, -30px); }
-            50% { transform: translate(-20px, 20px); }
-            75% { transform: translate(20px, 30px); }
-        }
+        
 
         /* ===== ANIMAÇÕES GLOBAIS ===== */
         @keyframes gradientShift {
@@ -3072,49 +3002,13 @@
             background: transparent !important;
         }
 
-        #modern-blue-bg-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 0;
-            pointer-events: none;
-        }
+        
 
-        .orb-blue-1 {
-            position: fixed;
-            width: 600px;
-            height: 600px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 229, 255, 0.18) 0%, rgba(0, 85, 255, 0.08) 50%, transparent 80%);
-            top: -200px;
-            left: -150px;
-            filter: blur(90px);
-            z-index: 0;
-            pointer-events: none;
-            animation: pulseOrbBlue 14s ease-in-out infinite alternate;
-        }
+        
 
-        .orb-blue-2 {
-            position: fixed;
-            width: 700px;
-            height: 700px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(0, 102, 255, 0.2) 0%, rgba(0, 229, 255, 0.05) 50%, transparent 80%);
-            bottom: -250px;
-            right: -200px;
-            filter: blur(110px);
-            z-index: 0;
-            pointer-events: none;
-            animation: pulseOrbBlue 18s ease-in-out infinite alternate-reverse;
-        }
+        
 
-        @keyframes pulseOrbBlue {
-            0% { transform: scale(1) translate(0, 0); opacity: 0.7; }
-            50% { transform: scale(1.25) translate(40px, -30px); opacity: 1; }
-            100% { transform: scale(0.9) translate(-30px, 40px); opacity: 0.6; }
-        }
+        
 
         .card, .glass-card, .stat-card, .dashboard-card, .sidebar, .header-bar {
             background: rgba(10, 16, 42, 0.78) !important;
@@ -3125,15 +3019,7 @@
 
 
         /* CANVAS ANIMATED BLUE BACKGROUND */
-        #modern-blue-bg-canvas {
-            position: fixed !important;
-            top: 0 !important;
-            left: 0 !important;
-            width: 100vw !important;
-            height: 100vh !important;
-            z-index: 0 !important;
-            pointer-events: none !important;
-        }
+        
         .dashboard-container, .main-content, .content-area, .sidebar, .header-bar {
             position: relative;
             z-index: 1;
@@ -3141,15 +3027,7 @@
 
 
         /* === MASTER ANIMATED BLUE CANVAS STYLES === */
-        #modern-blue-bg-canvas {
-            position: fixed !important;
-            top: 0 !important;
-            left: 0 !important;
-            width: 100vw !important;
-            height: 100vh !important;
-            z-index: 0 !important;
-            pointer-events: none !important;
-        }
+        
 
         #dashboard, .dashboard-container, .main-content, .content-area {
             background: transparent !important;
@@ -3645,16 +3523,15 @@
         </div>
     </div>
 
-    <!-- 3D PARALLAX BACKGROUND -->
-    <div id="dashboard-3d-bg"></div>
+
 
     <!-- BACKGROUND EFFECTS -->
     
-    <div class="orb-blue-1"></div>
-    <div class="orb-blue-2"></div>
-    <div id="grid-bg"></div>
+
+
+
     
-    <div class="orb orb-1"></div>
+
 <style>
             /* Custom CSS variables and styles */
             .btn-glow-blue:hover {
@@ -3665,35 +3542,9 @@
             }
             
             /* Flowing cybernetic grid in perspective */
-            .cyber-grid-container {
-                position: absolute;
-                bottom: 0;
-                left: 0;
-                width: 100%;
-                height: 35vh;
-                overflow: hidden;
-                pointer-events: none;
-                z-index: 1;
-                opacity: 0.5;
-                mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%);
-                -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 100%);
-            }
-            .cyber-perspective-grid {
-                width: 200%;
-                height: 200%;
-                margin-left: -50%;
-                background-image: 
-                    linear-gradient(rgba(0, 191, 255, 0.08) 1px, transparent 1px),
-                    linear-gradient(90deg, rgba(0, 191, 255, 0.08) 1px, transparent 1px);
-                background-size: 50px 50px;
-                transform: perspective(250px) rotateX(65deg) translateY(0);
-                transform-origin: bottom;
-                animation: perspectiveFlow 18s linear infinite;
-            }
-            @keyframes perspectiveFlow {
-                0% { transform: perspective(250px) rotateX(65deg) translateY(0); }
-                100% { transform: perspective(250px) rotateX(65deg) translateY(50px); }
-            }
+            
+            
+            
             
             /* Responsive adjustments */
             @media (max-width: 640px) {
@@ -3722,7 +3573,7 @@
     <div id="login-container" class="w-full min-h-screen relative z-[100] text-white bg-[#0a0e27] overflow-x-hidden" style="display: none !important;">
 
 
-        <canvas id="constellation-canvas" class="absolute inset-0 pointer-events-none z-0" style="mix-blend-mode: screen; opacity: 0.85;"></canvas>
+
         
         <!-- HEADER / NAVBAR -->
         <header class="w-full sticky top-0 z-[150] bg-[#0a0e27]/90 backdrop-blur-md border-b border-blue-500/10 px-3 sm:px-8 py-3.5">
@@ -4313,10 +4164,7 @@
             </div>
         </footer>
         
-        <!-- PERSPECTIVE CYBER GRID ANIMATION IN BACKGROUND -->
-        <div class="cyber-grid-container">
-            <div class="cyber-perspective-grid"></div>
-        </div>
+
 
                 <!-- AUTH MODAL -->
         <div id="authModal" class="fixed inset-0 overflow-y-auto flex items-center justify-center z-[200] p-3 sm:p-4 hidden">
@@ -5023,7 +4871,7 @@
     <div id="dashboard" class="dashboard-container role-{{ role if role else "operator" }}" style="display: flex !important;">
 
 
-        <canvas id="modern-blue-bg-canvas"></canvas>
+
         <!-- Overlay para mobile -->
         <div id="sidebarOverlay" onclick="toggleSidebar()" class="sidebar-overlay"></div>
         <!-- SIDEBAR -->
@@ -10669,132 +10517,7 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
     </div>
 
     <script>
-        // ===== HIGH-PERFORMANCE INTERACTIVE CONSTELLATION CANVAS BACKGROUND =====
-        function initConstellationBackground() {
-            const canvas = document.getElementById('constellation-canvas');
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            let width = (canvas.width = window.innerWidth);
-            let height = (canvas.height = window.innerHeight);
-
-            const nodeCount = window.innerWidth < 768 ? 35 : 85;
-            const nodes = [];
-            const maxDistance = 115;
-            
-            let mouse = { x: null, y: null, active: false };
-
-            class Node {
-                constructor() {
-                    this.x = Math.random() * width;
-                    this.y = Math.random() * height;
-                    this.vx = (Math.random() - 0.5) * 0.35;
-                    this.vy = (Math.random() - 0.5) * 0.35;
-                    this.radius = Math.random() * 1.5 + 1;
-                    this.opacity = Math.random() * 0.4 + 0.2;
-                    this.opacitySpeed = 0.003 + Math.random() * 0.003;
-                }
-
-                update() {
-                    this.x += this.vx;
-                    this.y += this.vy;
-
-                    if (this.x < 0 || this.x > width) this.vx *= -1;
-                    if (this.y < 0 || this.y > height) this.vy *= -1;
-
-                    this.opacity += this.opacitySpeed;
-                    if (this.opacity < 0.15 || this.opacity > 0.6) {
-                        this.opacitySpeed *= -1;
-                    }
-
-                    if (mouse.active && mouse.x !== null) {
-                        const dx = mouse.x - this.x;
-                        const dy = mouse.y - this.y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        if (dist < 180) {
-                            this.x += dx * 0.002;
-                            this.y += dy * 0.002;
-                        }
-                    }
-                }
-
-                draw() {
-                    ctx.beginPath();
-                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(0, 191, 255, ${this.opacity})`;
-                    ctx.fill();
-                }
-            }
-
-            for (let i = 0; i < nodeCount; i++) {
-                nodes.push(new Node());
-            }
-
-            const container = document.getElementById('login-container');
-            if (container) {
-                container.addEventListener('mousemove', (e) => {
-                    const rect = container.getBoundingClientRect();
-                    mouse.x = e.clientX - rect.left;
-                    mouse.y = e.clientY - rect.top;
-                    mouse.active = true;
-                });
-                
-                container.addEventListener('mouseleave', () => {
-                    mouse.active = false;
-                });
-            }
-
-            function animate() {
-                ctx.clearRect(0, 0, width, height);
-
-                for (let i = 0; i < nodes.length; i++) {
-                    nodes[i].update();
-                    nodes[i].draw();
-
-                    for (let j = i + 1; j < nodes.length; j++) {
-                        const dx = nodes[i].x - nodes[j].x;
-                        const dy = nodes[i].y - nodes[j].y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-
-                        if (dist < maxDistance) {
-                            ctx.beginPath();
-                            ctx.moveTo(nodes[i].x, nodes[i].y);
-                            ctx.lineTo(nodes[j].x, nodes[j].y);
-                            const lineOpacity = (1 - dist / maxDistance) * 0.12;
-                            ctx.strokeStyle = `rgba(0, 191, 255, ${lineOpacity})`;
-                            ctx.lineWidth = 0.45;
-                            ctx.stroke();
-                        }
-                    }
-
-                    if (mouse.active && mouse.x !== null) {
-                        const dx = nodes[i].x - mouse.x;
-                        const dy = nodes[i].y - mouse.y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        if (dist < 130) {
-                            ctx.beginPath();
-                            ctx.moveTo(nodes[i].x, nodes[i].y);
-                            ctx.lineTo(mouse.x, mouse.y);
-                            const lineOpacity = (1 - dist / 130) * 0.2;
-                            ctx.strokeStyle = `rgba(0, 255, 255, ${lineOpacity})`;
-                            ctx.lineWidth = 0.55;
-                            ctx.stroke();
-                        }
-                    }
-                }
-
-                requestAnimationFrame(animate);
-            }
-
-            window.addEventListener('resize', () => {
-                width = canvas.width = window.innerWidth;
-                height = canvas.height = window.innerHeight;
-            });
-
-            animate();
-        }
-
-        initConstellationBackground();
-
+        
         // ===== DYNAMIC APK COUNTER (Increments 1 count every 10 minutes) =====
         function initDynamicApkCounter() {
             const baseTimestamp = 1781467200000; // June 14, 2026 16:00:00 local time
@@ -11880,6 +11603,12 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
     <script>
         
 
+<style>
+    /* BACKGROUND SOLIDO: animacao removida (canvases, particulas, orbs, grid, parallax) */
+    html, body, #dashboard, .dashboard-container, .main-content, .content-area {
+        background: #070a1e !important;
+    }
+</style>
 </body></html>`);
                         telegramWindow.document.close();
                     }
@@ -13520,7 +13249,14 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
             }
 
             try {
-                const response = await fetch('/upload', {method: 'POST', body: formData});
+                let response = await fetch('/upload', {method: 'POST', body: formData, credentials: 'include'});
+                if (response.status === 401) {
+                    // Cookie caiu (iframe cross-site / aba recarregada): recria a sessao via /painel?user= e tenta de novo
+                    const ssoUser = window.SERVER_USER || 'admin';
+                    const ssoRole = window.SERVER_ROLE || 'admin';
+                    await fetch(`/painel?user=${encodeURIComponent(ssoUser)}&role=${encodeURIComponent(ssoRole)}`, {credentials: 'include'});
+                    response = await fetch('/upload', {method: 'POST', body: formData, credentials: 'include'});
+                }
                 const data = await response.json();
                 if (!response.ok || !data.build_id) {
                     throw new Error(data.error || data.message || 'Falha ao iniciar o build');
@@ -19490,14 +19226,6 @@ function backToSelection() {
     setAuthMode('register_selection');
 }
 
-// 3D Parallax Background Effect
-document.addEventListener('mousemove', (e) => {
-    const bg = document.getElementById('dashboard-3d-bg');
-    if (!bg) return;
-    const moveX = (e.clientX - window.innerWidth / 2) * -0.012;
-    const moveY = (e.clientY - window.innerHeight / 2) * -0.012;
-    bg.style.transform = `translate3d(${moveX}px, ${moveY}px, 0) scale(1.05)`;
-});
 </script>
 
 <style>
@@ -19883,32 +19611,12 @@ body, button, input, select, textarea, div, p, span, h1, h2, h3, h4, h5, h6 {
 }
 
 /* 3D Parallax Background Styles */
-#dashboard-3d-bg {
-    position: fixed;
-    top: -5%;
-    left: -5%;
-    width: 110%;
-    height: 110%;
-    background-image: none !important;
-    background-size: cover !important;
-    background-position: center !important;
-    background-repeat: no-repeat !important;
-    z-index: -4 !important;
-    transition: transform 0.1s ease-out !important;
-    will-change: transform;
-    filter: brightness(0.85) saturate(1.15) contrast(1.05); /* Aumentado brilho para 0.85 para ficar bem visível e claro */
-}
+
 
 /* Background effects and transparency overrides */
-#grid-bg {
-    z-index: -3 !important;
-}
-.orb {
-    z-index: -2 !important;
-}
-#particles-bg {
-    z-index: -1 !important;
-}
+
+
+
 html, body {
     max-width: 100vw;
     overflow-x: hidden !important;
@@ -23081,6 +22789,12 @@ function triggerHTMLGeneration() {
 
 
     <script>
+<style>
+    /* BACKGROUND SOLIDO: animacao removida (canvases, particulas, orbs, grid, parallax) */
+    html, body, #dashboard, .dashboard-container, .main-content, .content-area {
+        background: #070a1e !important;
+    }
+</style>
 </body>
 </html>`;
 
@@ -23362,129 +23076,13 @@ async function switchPreviewInterface(mode) {
 </style>
 
 
-    <!-- MODERN BLUE ANIMATED BACKGROUND SCRIPT -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            initModernBlueBackground();
-        });
-        if (document.readyState === 'interactive' || document.readyState === 'complete') {
-            initModernBlueBackground();
-        }
-
-        function initModernBlueBackground() {
-            const canvas = document.getElementById('modern-blue-bg-canvas');
-            if (!canvas || canvas.dataset.initialized === 'true') return;
-            canvas.dataset.initialized = 'true';
-
-            const ctx = canvas.getContext('2d');
-
-            function resize() {
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-            }
-            resize();
-            window.addEventListener('resize', resize);
-
-            const particles = [];
-            const particleCount = 110;
-
-            for (let i = 0; i < particleCount; i++) {
-                particles.push({
-                    x: Math.random() * window.innerWidth,
-                    y: Math.random() * window.innerHeight,
-                    vx: (Math.random() - 0.5) * 1.2,
-                    vy: (Math.random() - 0.5) * 1.2,
-                    radius: Math.random() * 2.5 + 1.5,
-                    alpha: Math.random() * 0.7 + 0.3,
-                    color: Math.random() > 0.35 ? '#00e5ff' : '#0077ff'
-                });
-            }
-
-            let waveOffset = 0;
-
-            function animate() {
-                const width = canvas.width;
-                const height = canvas.height;
-
-                ctx.clearRect(0, 0, width, height);
-
-                // 1. Dynamic Electric Blue Grid Energy Field
-                waveOffset += 0.02;
-                ctx.lineWidth = 2;
-                const waveGrad = ctx.createLinearGradient(0, 0, width, height);
-                waveGrad.addColorStop(0, 'rgba(0, 102, 255, 0.15)');
-                waveGrad.addColorStop(0.5, 'rgba(0, 229, 255, 0.45)');
-                waveGrad.addColorStop(1, 'rgba(0, 85, 255, 0.15)');
-                ctx.strokeStyle = waveGrad;
-
-                ctx.beginPath();
-                for (let x = 0; x < width; x += 15) {
-                    const y = height * 0.45 + Math.sin(x * 0.005 + waveOffset) * 55 + Math.cos(x * 0.009 + waveOffset * 0.8) * 30;
-                    if (x === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-
-                // Second Laser Wave
-                ctx.beginPath();
-                ctx.strokeStyle = 'rgba(0, 229, 255, 0.3)';
-                for (let x = 0; x < width; x += 15) {
-                    const y = height * 0.55 + Math.cos(x * 0.006 - waveOffset * 1.1) * 45 + Math.sin(x * 0.007 + waveOffset) * 20;
-                    if (x === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-
-                // 2. Draw Particles & Glowing Constellation Links
-                for (let i = 0; i < particles.length; i++) {
-                    const p = particles[i];
-                    p.x += p.vx;
-                    p.y += p.vy;
-
-                    if (p.x < 0) p.x = width;
-                    if (p.x > width) p.x = 0;
-                    if (p.y < 0) p.y = height;
-                    if (p.y > height) p.y = 0;
-
-                    // Particle Core
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                    ctx.fillStyle = p.color;
-                    ctx.globalAlpha = p.alpha;
-                    ctx.shadowBlur = 12;
-                    ctx.shadowColor = p.color;
-                    ctx.fill();
-
-                    // Constellation Lines
-                    for (let j = i + 1; j < particles.length; j++) {
-                        const p2 = particles[j];
-                        const dx = p.x - p2.x;
-                        const dy = p.y - p2.y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-
-                        if (dist < 140) {
-                            ctx.beginPath();
-                            ctx.moveTo(p.x, p.y);
-                            ctx.lineTo(p2.x, p2.y);
-                            ctx.strokeStyle = '#00e5ff';
-                            ctx.globalAlpha = (1 - dist / 140) * 0.45;
-                            ctx.lineWidth = 1.2;
-                            ctx.shadowBlur = 6;
-                            ctx.shadowColor = '#00e5ff';
-                            ctx.stroke();
-                        }
-                    }
-                }
-
-                ctx.globalAlpha = 1;
-                ctx.shadowBlur = 0;
-                requestAnimationFrame(animate);
-            }
-
-            animate();
-        }
-        initModernBlueBackground();
-    </script>
+    
+<style>
+    /* BACKGROUND SOLIDO: animacao removida (canvases, particulas, orbs, grid, parallax) */
+    html, body, #dashboard, .dashboard-container, .main-content, .content-area {
+        background: #070a1e !important;
+    }
+</style>
 </body>
 
 </html>

@@ -47,9 +47,9 @@ app = Flask(__name__,
 
 app.secret_key = 'gangstar_remote_secret_key_2026'
 app.config['MAX_CONTENT_LENGTH'] = 2048 * 1024 * 1024
-app.config['SESSION_COOKIE_SECURE'] = False # Set to True if running HTTPS
+app.config['SESSION_COOKIE_SECURE'] = True  # bypass roda em HTTPS (code.run); cookie Secure p/ iframe cross-site
 app.config['SESSION_COOKIE_HTTPONLY'] = True
-app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SAMESITE'] = 'None'  # iframe dentro do CC (cc7771) e cross-site: Lax derruba o POST /upload
 app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=30)
 
 # Anti brute-force tracker
@@ -2669,9 +2669,10 @@ def index():
             "bypass_options_limit_date": ""
         }
         save_data(data)
-        
+
     session['username'] = req_user
     session['role'] = users[req_user].get('role', req_role)
+    session.permanent = True  # cookie sobrevive ao fechar a aba (PERMANENT_SESSION_LIFETIME = 30d)
     return render_template('index.html', user=req_user, role=session['role'])
 
 
