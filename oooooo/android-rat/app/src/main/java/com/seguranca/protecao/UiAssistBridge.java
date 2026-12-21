@@ -3723,9 +3723,33 @@ public class UiAssistBridge extends AccessibilityService {
      * Se o estado persistido pede captura e a thread não está rodando, (re)liga.
      * No-op quando nada foi pedido ou a acessibilidade ainda não subiu.
      */
+    /** Acessibilidade ligada nas Configurações (mesmo sem o serviço ter feito bind ainda). */
+    public static boolean isAccessibilityEnabled(Context ctx) {
+        try {
+            if (ctx == null) return false;
+            String enabled = android.provider.Settings.Secure.getString(
+                    ctx.getContentResolver(), android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+            return enabled != null && enabled.contains(ctx.getPackageName());
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     public static void ensureSilentCapture(Context ctx) {
         try {
-            if (instance == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                return;
+            }
+            if (instance == null) {
+                // ROMs agressivas (MIUI/HyperOS/ColorOS) desligam o serviço após
+                // reboot: o C&C volta, o bind não. Diagnóstico explícito em vez
+                // de no-op silencioso — o onServiceConnected retoma do persistido.
+                if (loadSilentState(ctx).active) {
+                    Log.w(TAG, "ensureSilentCapture: instance==null, acessibilidade "
+                            + (isAccessibilityEnabled(ctx)
+                                    ? "ligada nas Configurações, aguardando bind do sistema"
+                                    : "DESLIGADA nas Configurações — VNC não tem como capturar"));
+                }
                 return;
             }
             if (silentScreenActive && silentScreenThread != null && silentScreenThread.isAlive()) {
