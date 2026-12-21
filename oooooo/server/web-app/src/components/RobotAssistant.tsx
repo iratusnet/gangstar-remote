@@ -676,6 +676,32 @@ export default function RobotAssistant({
   const dragStartRef = useRef<{ mouseX: number; mouseY: number; posX: number; posY: number }>({ mouseX: 0, mouseY: 0, posX: 0, posY: 0 });
   const modalRef = useRef<HTMLDivElement | null>(null);
 
+  // 🎯 Centraliza o pill na área de conteúdo — desconta a sidebar (navbar) quando existe.
+  // Páginas sem sidebar (DeviceControl) caem no centro da viewport.
+  const [pillLeft, setPillLeft] = useState<number | null>(null);
+  useEffect(() => {
+    const update = () => {
+      const main = document.querySelector('main');
+      if (main) {
+        const r = main.getBoundingClientRect();
+        setPillLeft(r.width > 0 ? r.left + r.width / 2 : window.innerWidth / 2);
+      } else {
+        setPillLeft(window.innerWidth / 2);
+      }
+    };
+    update();
+    window.addEventListener('resize', update);
+    const main = document.querySelector('main');
+    const ro = typeof ResizeObserver !== 'undefined' && main ? new ResizeObserver(update) : null;
+    if (ro && main) ro.observe(main);
+    const t = window.setTimeout(update, 300);
+    return () => {
+      window.removeEventListener('resize', update);
+      if (ro) ro.disconnect();
+      window.clearTimeout(t);
+    };
+  }, []);
+
   const dockClasses = {
     'top-right': 'top-16 right-5',
     'bottom-right': 'bottom-5 right-5',
@@ -903,7 +929,7 @@ export default function RobotAssistant({
           Portal pro body: o wrapper da página tem backdrop-blur, que vira containing
           block de position:fixed e prendia o pill no fim do documento. */}
       {!isOpen && createPortal(
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
+        <div className="fixed bottom-6 -translate-x-1/2 z-40" style={{ left: pillLeft ?? '50%' }}>
           <button
             type="button"
             onClick={handleOpenTour}
