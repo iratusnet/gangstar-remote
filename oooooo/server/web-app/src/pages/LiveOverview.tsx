@@ -434,9 +434,9 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
             <div className="px-6 pb-12">
               {/* Hero */}
               <div className="text-center mt-10 mb-7">
-                <h2 className="text-[32px] leading-[1.15] font-medium tracking-tight">Welcome to Shopify</h2>
+                <h2 className="text-[32px] leading-[1.15] font-medium tracking-tight">Bem-vindo ao Gangstar Remote</h2>
                 <h2 className="text-[32px] leading-[1.15] font-medium tracking-tight">
-                  Let&apos;s set up <span className="underline decoration-[1.5px] underline-offset-[5px]">My Store</span>
+                  Vamos configurar <span className="underline decoration-[1.5px] underline-offset-[5px]">seu painel</span>
                 </h2>
               </div>
 
