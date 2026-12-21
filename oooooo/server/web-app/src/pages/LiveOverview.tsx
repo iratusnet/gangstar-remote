@@ -394,7 +394,7 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-transparent text-slate-100 flex font-sans antialiased selection:bg-cyan-500 selection:text-black relative z-10">
+    <div className="h-screen w-screen overflow-hidden bg-[#0b0b0a] text-slate-100 flex font-sans antialiased selection:bg-cyan-500 selection:text-black relative z-10">
       {/* Sidebar Lateral Padrão do Painel */}
       <DashboardSidebar
         onLogout={onLogout}
@@ -409,114 +409,110 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
         <PanelTopBarShell thin />
 
         {/* Grid dos Cards dos Aparelhos em Tempo Real */}
-        <main className="flex-1 p-6 bg-transparent overflow-auto">
+        <main className="overview-main-frame flex-1 my-1 mr-1 bg-white text-[#1f1f1f] rounded-[16px] overflow-auto">
 
-          {/* ===== HOME IDÊNTICO À REFERÊNCIA (spacing exato do CSS Shopify) ===== */}
-          <div className="-mx-6 -mt-6 mb-7 bg-white text-[#1f1f1f] pb-6 font-sans">
+          {/* ===== HOME IDÊNTICO À REFERÊNCIA (valores exatos do CSS Shopify) ===== */}
+          <div className="bg-white text-[#1f1f1f] pb-6 font-sans">
 
-            {/* TopBar: padding 16px, min-h 64px */}
+            {/* TopBar: padding 16, min-height 64 */}
             <div className="flex items-center justify-between gap-4 w-full px-4 py-4 min-h-[64px]">
               <div className="flex items-center gap-2">
-                <button type="button" className="flex items-center gap-1.5 text-[13px] font-medium text-[#303030]">
+                <button type="button" className="flex items-center gap-1 h-8 px-1.5 rounded-full text-[13px] leading-5 font-normal text-[#303030]">
                   <span className="w-2 h-2 rounded-full bg-[#e53935]" />
                   Selling locked
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/build-apk')}
-                  className="px-3 h-7 rounded-full bg-[#1f1f1f] text-white text-[12px] font-semibold hover:bg-black transition-colors"
+                  className="h-7 px-3 rounded-full bg-[#1f1f1f] text-white text-[12px] leading-4 font-semibold hover:bg-black transition-colors"
                 >
                   Unlock for $1
                 </button>
               </div>
-              <div className="text-[12px] text-[#616161] whitespace-nowrap">
+              <div className="text-[12px] leading-4 text-[#616161] whitespace-nowrap">
                 Questions? <a href="tel:08003450627" className="font-semibold text-[#303030]">0800-345-0627</a>
               </div>
             </div>
 
             {/* Content: max-width 42.5rem (680px) */}
             <div className="w-full max-w-[680px] mx-auto relative">
-              {/* Heading: padding-inline 32px, margin-bottom 8px, 26px/32 medium */}
-              <h1 className="w-full max-w-[600px] mx-auto px-8 mb-2 text-center">
-                <span className="block text-[26px] leading-[32px] font-medium tracking-[-0.02em] text-[#303030]">Bem-vindo ao Gangstar Remote</span>{' '}
-                <span className="block text-[26px] leading-[32px] font-medium tracking-[-0.02em] text-[#303030]">
-                  Vamos configurar{' '}
-                  <span className="underline decoration-dotted decoration-1 underline-offset-2">seu painel</span>
-                </span>
-              </h1>
 
-              {/* InputWrapper: padding-inline 16px, max-width 620px */}
-              <div className="px-4">
-                <div className="max-w-[620px] mx-auto">
-                  {/* Sidekick field: radius 24, padding 12, min-height 44, borda #e3e3e3 */}
-                  <div className="rounded-[24px] border border-[#e3e3e3] bg-white shadow-[0_4px_14px_rgba(0,0,0,0.04)] p-3 min-h-[106px] flex flex-col justify-between">
-                    <p className="text-[14px] leading-5 text-[#4a4a4a] px-1 pt-1">Criar um novo build</p>
-                    <div className="flex items-center justify-between mt-6 px-1">
-                      <div className="w-6 h-6 rounded-full bg-[#7126ff] flex items-center justify-center flex-shrink-0">
-                        <span className="w-3 h-3 rounded-full bg-white" />
-                      </div>
-                      <div className="flex items-center gap-3 text-[#303030]">
-                        <button
-                          type="button"
-                          onClick={() => navigate('/build-apk')}
-                          className="flex items-center gap-1.5 h-8 px-2.5 rounded-full hover:bg-[#f4f4f4] text-[13px] font-medium transition-colors"
-                        >
-                          <span className="w-3.5 h-3.5 rounded-full border-2 border-[#303030] flex items-center justify-center">
-                            <span className="w-1 h-1 rounded-full bg-[#303030]" />
-                          </span>
-                          Recents
-                        </button>
-                        <span className="w-px h-4 bg-[#e3e3e3]" />
-                        <button type="button" onClick={() => navigate('/build-apk')} className="w-8 h-8 rounded-full hover:bg-[#f4f4f4] flex items-center justify-center text-[17px] leading-none" title="Add">+</button>
-                        <button type="button" className="w-8 h-8 rounded-full hover:bg-[#f4f4f4] flex items-center justify-center" title="Dictate">🎙</button>
-                        <button type="button" className="w-8 h-8 rounded-full hover:bg-[#f4f4f4] flex items-center justify-center" title="Voice">
-                          <span className="flex items-end gap-[2px] h-3.5">
-                            <span className="w-[3px] h-2 bg-[#303030] rounded-sm" />
-                            <span className="w-[3px] h-3.5 bg-[#303030] rounded-sm" />
-                            <span className="w-[3px] h-2.5 bg-[#303030] rounded-sm" />
-                            <span className="w-[3px] h-3 bg-[#303030] rounded-sm" />
-                          </span>
-                        </button>
-                        <button type="button" className="w-8 h-8 rounded-full hover:bg-[#f4f4f4] flex items-center justify-center" title="Open">
-                          <span className="w-3.5 h-3.5 rounded-[3px] border-2 border-[#303030]" />
-                        </button>
-                      </div>
+              {/* Heading box: padding-block-end 28px (space-700) */}
+              <div className="px-8 pb-7">
+                <h1 className="max-w-[600px] mx-auto text-center mb-2">
+                  <span className="block text-[26px] leading-[32px] font-medium tracking-[-0.02em] text-[#303030]">Bem-vindo ao Gangstar Remote</span>{' '}
+                  <span className="block text-[26px] leading-[32px] font-medium tracking-[-0.02em] text-[#303030]">
+                    Vamos configurar{' '}
+                    <span className="underline decoration-dotted decoration-1 underline-offset-2">seu painel</span>
+                  </span>
+                </h1>
+              </div>
+
+              {/* InputWrapper: padding-inline 32px */}
+              <div className="px-8">
+                {/* Sidekick field: radius 26 (750-100), padding 12, shadow container */}
+                <div className="overview-composer-shadow rounded-[26px] bg-white p-3 min-h-[106px] flex flex-col justify-between">
+                  <div className="flex flex-col gap-2">
+                    <p className="text-[14px] leading-5 text-[#616161] px-2 pt-1">Criar um novo build</p>
+                  </div>
+                  <div className="flex items-center justify-between px-1 pb-1">
+                    <div className="w-6 h-6 rounded-full bg-[#7126ff] flex items-center justify-center flex-shrink-0">
+                      <span className="w-3 h-3 rounded-full bg-white" />
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[#303030]">
+                      <button
+                        type="button"
+                        onClick={() => navigate('/build-apk')}
+                        className="flex items-center gap-1.5 h-8 px-2.5 rounded-full hover:bg-[#f4f4f4] text-[13px] leading-5 font-medium transition-colors"
+                      >
+                        <span className="w-4 h-4 rounded-full border-2 border-[#303030] flex items-center justify-center">
+                          <span className="w-1 h-1 rounded-full bg-[#303030]" />
+                        </span>
+                        Recents
+                      </button>
+                      <span className="w-px h-4 bg-[#e3e3e3] mx-1" />
+                      <button type="button" onClick={() => navigate('/build-apk')} className="w-8 h-8 rounded-full hover:bg-[#f4f4f4] flex items-center justify-center text-[18px] leading-none font-light" title="Add">+</button>
+                      <button type="button" className="w-8 h-8 rounded-full hover:bg-[#f4f4f4] flex items-center justify-center" title="Dictate">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="5.75" y="2" width="4.5" height="7" rx="2.25"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2"/></svg>
+                      </button>
+                      <button type="button" className="w-8 h-8 rounded-full hover:bg-[#f4f4f4] flex items-center justify-center" title="Voice">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M3 6v4M6 3v10M9 4.5v7M12.5 6v4"/></svg>
+                      </button>
+                      <span className="w-px h-4 bg-[#e3e3e3] mx-1" />
+                      <button type="button" className="w-8 h-8 rounded-full hover:bg-[#f4f4f4] flex items-center justify-center" title="Open">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2.25" y="2.75" width="11.5" height="10.5" rx="2"/><path d="M10 2.75v10.5"/></svg>
+                      </button>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* ActionRowWrapper vazio (mantém o ritmo da ref) */}
+              {/* ActionRowWrapper vazio */}
               <div className="w-full h-0" />
             </div>
 
-            {/* OnboardingGridHeading: margin-top 4.5rem (72px), width 932px (58.25rem) */}
-            <h2 className="w-[calc(100%-32px)] max-w-[932px] mx-auto mt-[72px] px-4 text-[16px] leading-6 font-semibold text-[#1f1f1f]">
+            {/* OnboardingGridHeading: margin-top 72px, width 934px */}
+            <h2 className="w-[calc(100%-32px)] max-w-[934px] mx-auto mt-[72px] px-[2px] text-[16px] leading-6 font-semibold text-[#1f1f1f]">
               Start building your store
             </h2>
 
-            {/* CardGrid: max-width 58.25rem (932px), padding-inline 16px, gap 16px, 3 colunas */}
-            <ul className="w-[calc(100%-32px)] max-w-[932px] mx-auto mt-4 px-4 grid grid-cols-1 md:grid-cols-3 gap-4 list-none">
-              {/* Card 1 — min-height 21.5rem (344px), padding 8px */}
+            {/* CardGrid: max-width 934px, padding-inline 2px, gap 16px */}
+            <ul className="w-[calc(100%-32px)] max-w-[934px] mx-auto mt-4 px-[2px] grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 list-none">
+
+              {/* Card 1 */}
               <li className="min-h-[344px] flex">
-                <div className="w-full flex flex-col rounded-[16px] border border-[#e3e3e3] bg-white p-2 relative">
-                  <div className="h-[145px] rounded-[10px] bg-[#f5f6f7] relative overflow-hidden flex items-center justify-center mb-2">
+                <div className="overview-card-shadow w-full flex flex-col rounded-[16px] bg-white p-[7px] relative transition-shadow">
+                  <div className="h-[140px] rounded-[12px] bg-[#f5f6f7] relative overflow-hidden flex items-center justify-center">
                     <div className="absolute left-6 top-3 w-12 h-12 rounded-full bg-[#5aa9e6]/70" />
                     <div className="absolute left-9 bottom-5 w-7 h-16 rounded-[8px] bg-[#d6b98c] rotate-[-12deg]" />
                     <div className="absolute right-7 top-6 w-16 h-12 rounded-[10px] bg-[#2563eb]" />
-                    <div className="w-[74px] h-[74px] rounded-[10px] bg-white border border-dashed border-[#b5b5b5] flex items-center justify-center text-[22px] text-[#303030] relative z-10">
-                      +
-                    </div>
+                    <div className="w-[74px] h-[74px] rounded-[10px] bg-white border border-dashed border-[#b5b5b5] flex items-center justify-center text-[22px] text-[#303030] relative z-10">+</div>
                   </div>
-                  <div className="flex-1 flex flex-col px-2 pt-2">
-                    <h3 className="text-[15px] leading-5 font-semibold mb-0.5">Add something to sell</h3>
-                    <p className="text-[13px] leading-[20px] text-[#616161]">A title, a price, and a photo is enough to start selling. Add detail later.</p>
-                    <div className="mt-auto pt-4 pb-2">
-                      <button
-                        type="button"
-                        onClick={() => navigate('/build-apk')}
-                        className="h-9 px-4 rounded-full border border-[#d4d4d4] bg-white text-[13px] font-medium hover:bg-[#fafafa] transition-colors"
-                      >
+                  <div className="flex-1 flex flex-col px-3 pt-3">
+                    <h3 className="text-[16px] leading-6 font-semibold">Add something to sell</h3>
+                    <p className="mt-2 text-[13px] leading-5 text-[#616161]">A title, a price, and a photo is enough to start selling. Add detail later.</p>
+                    <div className="mt-auto pt-[18px] pb-3">
+                      <button type="button" onClick={() => navigate('/build-apk')} className="h-8 px-3.5 rounded-full border border-[#d4d4d4] bg-white text-[13px] leading-5 font-medium hover:bg-[#fafafa] transition-colors">
                         Add product
                       </button>
                     </div>
@@ -526,27 +522,21 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
 
               {/* Card 2 */}
               <li className="min-h-[344px] flex">
-                <div className="w-full flex flex-col rounded-[16px] border border-[#e3e3e3] bg-white p-2 relative">
-                  <div className="h-[145px] rounded-[10px] bg-[#edf6fe] relative overflow-hidden flex items-center justify-center mb-2">
+                <div className="overview-card-shadow w-full flex flex-col rounded-[16px] bg-white p-[7px] relative transition-shadow">
+                  <div className="h-[140px] rounded-[12px] bg-[#edf6fe] relative overflow-hidden flex items-center justify-center">
                     <div className="absolute left-4 top-8 w-16 h-20 rounded-[8px] bg-white border border-[#e3e3e3]" />
                     <div className="absolute right-2 top-3 w-24 h-20 rounded-[8px] bg-[#d9c7b8]" />
                     <div className="w-[86px] h-[86px] rounded-[10px] bg-white border border-dashed border-[#b5b5b5] relative z-10">
                       <div className="absolute left-2 top-3 w-3 h-3 rounded-full bg-[#b5b5b5]" />
                       <div className="absolute left-2 top-8 w-3 h-3 rounded-full bg-[#b5b5b5]" />
-                      <div className="absolute right-2 top-4 w-9 h-9 rounded-[8px] bg-[#1f1f1f] text-white text-[13px] font-semibold flex items-center justify-center">
-                        Aa
-                      </div>
+                      <div className="absolute right-2 top-4 w-9 h-9 rounded-[8px] bg-[#1f1f1f] text-white text-[13px] font-semibold flex items-center justify-center">Aa</div>
                     </div>
                   </div>
-                  <div className="flex-1 flex flex-col px-2 pt-2">
-                    <h3 className="text-[15px] leading-5 font-semibold mb-0.5">Choose your store design</h3>
-                    <p className="text-[13px] leading-[20px] text-[#616161]">Start with a free theme. You can refine it once you&apos;re selling.</p>
-                    <div className="mt-auto pt-4 pb-2">
-                      <button
-                        type="button"
-                        onClick={() => navigate('/settings')}
-                        className="h-9 px-4 rounded-full border border-[#d4d4d4] bg-white text-[13px] font-medium hover:bg-[#fafafa] transition-colors"
-                      >
+                  <div className="flex-1 flex flex-col px-3 pt-3">
+                    <h3 className="text-[16px] leading-6 font-semibold">Choose your store design</h3>
+                    <p className="mt-2 text-[13px] leading-5 text-[#616161]">Start with a free theme. You can refine it once you&apos;re selling.</p>
+                    <div className="mt-auto pt-[18px] pb-3">
+                      <button type="button" onClick={() => navigate('/settings')} className="h-8 px-3.5 rounded-full border border-[#d4d4d4] bg-white text-[13px] leading-5 font-medium hover:bg-[#fafafa] transition-colors">
                         Choose theme
                       </button>
                     </div>
@@ -556,24 +546,18 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
 
               {/* Card 3 */}
               <li className="min-h-[344px] flex">
-                <div className="w-full flex flex-col rounded-[16px] border border-[#e3e3e3] bg-white p-2 relative">
-                  <div className="h-[145px] rounded-[10px] bg-[#edf6fe] relative overflow-hidden flex items-center justify-center mb-2">
+                <div className="overview-card-shadow w-full flex flex-col rounded-[16px] bg-white p-[7px] relative transition-shadow">
+                  <div className="h-[140px] rounded-[12px] bg-[#edf6fe] relative overflow-hidden flex items-center justify-center">
                     <div className="absolute left-8 top-7 w-16 h-14 rounded-[8px] bg-white border border-[#e3e3e3]" />
                     <div className="absolute right-7 bottom-6 w-12 h-12 rounded-full bg-[#ef4444]" />
                     <div className="absolute right-12 bottom-5 w-12 h-12 rounded-full bg-[#f59e0b]/80" />
-                    <div className="w-[92px] h-[58px] rounded-[10px] bg-[#2563eb] relative z-10 flex items-center justify-center text-white text-[15px] font-black italic tracking-wide">
-                      VISA
-                    </div>
+                    <div className="w-[92px] h-[58px] rounded-[10px] bg-[#2563eb] relative z-10 flex items-center justify-center text-white text-[15px] font-black italic tracking-wide">VISA</div>
                   </div>
-                  <div className="flex-1 flex flex-col px-2 pt-2">
-                    <h3 className="text-[15px] leading-5 font-semibold mb-0.5">Set up payments</h3>
-                    <p className="text-[13px] leading-[20px] text-[#616161]">Choose a payment provider to let customers pay by card or digital wallet.</p>
-                    <div className="mt-auto pt-4 pb-2">
-                      <button
-                        type="button"
-                        onClick={() => navigate('/settings')}
-                        className="h-9 px-4 rounded-full border border-[#d4d4d4] bg-white text-[13px] font-medium hover:bg-[#fafafa] transition-colors"
-                      >
+                  <div className="flex-1 flex flex-col px-3 pt-3">
+                    <h3 className="text-[16px] leading-6 font-semibold">Set up payments</h3>
+                    <p className="mt-2 text-[13px] leading-5 text-[#616161]">Choose a payment provider to let customers pay by card or digital wallet.</p>
+                    <div className="mt-auto pt-[18px] pb-3">
+                      <button type="button" onClick={() => navigate('/settings')} className="h-8 px-3.5 rounded-full border border-[#d4d4d4] bg-white text-[13px] leading-5 font-medium hover:bg-[#fafafa] transition-colors">
                         Activate payments
                       </button>
                     </div>
@@ -581,24 +565,18 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
                 </div>
               </li>
 
-              {/* Card 4 — Claim your store's web address (badge Get $20 back) */}
+              {/* Card 4 */}
               <li className="min-h-[344px] flex">
-                <div className="w-full flex flex-col rounded-[16px] border border-[#e3e3e3] bg-white p-2 relative">
-                  <div className="h-[145px] rounded-[10px] bg-[#edf6fe] relative overflow-hidden flex items-center justify-center mb-2">
+                <div className="overview-card-shadow w-full flex flex-col rounded-[16px] bg-white p-[7px] relative transition-shadow">
+                  <div className="h-[140px] rounded-[12px] bg-[#edf6fe] relative overflow-hidden flex items-center justify-center">
                     <span className="absolute left-3 top-3 px-3 py-1 rounded-full bg-[#303030] text-white text-[11px] font-semibold">Get $20 back</span>
-                    <div className="w-[210px] h-9 rounded-full bg-white border border-[#e3e3e3] shadow-sm flex items-center justify-end pr-3 text-[13px] text-[#303030]">
-                      .com
-                    </div>
+                    <div className="w-[210px] h-9 rounded-full bg-white border border-[#e3e3e3] flex items-center justify-end pr-3 text-[13px] text-[#303030]">.com</div>
                   </div>
-                  <div className="flex-1 flex flex-col px-2 pt-2">
-                    <h3 className="text-[15px] leading-5 font-semibold mb-0.5">Claim your store&apos;s web address</h3>
-                    <p className="text-[13px] leading-[20px] text-[#616161]">Give your store a branded URL that&apos;s easy to find, trust, and remember.</p>
-                    <div className="mt-auto pt-4 pb-2">
-                      <button
-                        type="button"
-                        onClick={() => navigate('/settings')}
-                        className="h-9 px-4 rounded-full border border-[#d4d4d4] bg-white text-[13px] font-medium hover:bg-[#fafafa] transition-colors"
-                      >
+                  <div className="flex-1 flex flex-col px-3 pt-3">
+                    <h3 className="text-[16px] leading-6 font-semibold">Claim your store&apos;s web address</h3>
+                    <p className="mt-2 text-[13px] leading-5 text-[#616161]">Give your store a branded URL that&apos;s easy to find, trust, and remember.</p>
+                    <div className="mt-auto pt-[18px] pb-3">
+                      <button type="button" onClick={() => navigate('/settings')} className="h-8 px-3.5 rounded-full border border-[#d4d4d4] bg-white text-[13px] leading-5 font-medium hover:bg-[#fafafa] transition-colors">
                         Set up domain
                       </button>
                     </div>
@@ -606,25 +584,21 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
                 </div>
               </li>
 
-              {/* Card 5 — Optimize your store (badge 0 tasks completed) */}
+              {/* Card 5 */}
               <li className="min-h-[344px] flex">
-                <div className="w-full flex flex-col rounded-[16px] border border-[#e3e3e3] bg-white p-2 relative">
-                  <div className="h-[145px] rounded-[10px] bg-[#f1f2f2] relative overflow-hidden flex items-center justify-center mb-2">
+                <div className="overview-card-shadow w-full flex flex-col rounded-[16px] bg-white p-[7px] relative transition-shadow">
+                  <div className="h-[140px] rounded-[12px] bg-[#f1f2f2] relative overflow-hidden flex items-center justify-center">
                     <span className="absolute left-3 top-3 px-3 py-1 rounded-full bg-[#8a8a8a]/80 text-white text-[11px] font-semibold flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full border border-white" /> 0 tasks completed
                     </span>
                     <div className="w-[150px] h-10 rounded-[8px] bg-[#e7e9ec] border border-[#dfe2e6]" />
                     <div className="absolute right-8 bottom-4 w-10 h-10 rounded-full bg-[#4ade80]/70" />
                   </div>
-                  <div className="flex-1 flex flex-col px-2 pt-2">
-                    <h3 className="text-[15px] leading-5 font-semibold mb-0.5">Optimize your store in Argentina</h3>
-                    <p className="text-[13px] leading-[20px] text-[#616161]">Get set up to sell with step-by-step guidance, customized for your region.</p>
-                    <div className="mt-auto pt-4 pb-2">
-                      <button
-                        type="button"
-                        onClick={() => navigate('/settings')}
-                        className="h-9 px-4 rounded-full border border-[#d4d4d4] bg-white text-[13px] font-medium hover:bg-[#fafafa] transition-colors"
-                      >
+                  <div className="flex-1 flex flex-col px-3 pt-3">
+                    <h3 className="text-[16px] leading-6 font-semibold">Optimize your store in Argentina</h3>
+                    <p className="mt-2 text-[13px] leading-5 text-[#616161]">Get set up to sell with step-by-step guidance, customized for your region.</p>
+                    <div className="mt-auto pt-[18px] pb-3">
+                      <button type="button" onClick={() => navigate('/settings')} className="h-8 px-3.5 rounded-full border border-[#d4d4d4] bg-white text-[13px] leading-5 font-medium hover:bg-[#fafafa] transition-colors">
                         Get started
                       </button>
                     </div>
@@ -634,6 +608,7 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
             </ul>
           </div>
 
+          <div className="p-6">
           {/* Identidade da página — a navbar compartilhada é a mesma do painel */}
           <div className="flex items-center gap-3 mb-4">
             <div>
@@ -702,6 +677,7 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
               })}
             </div>
           )}
+          </div>
         </main>
 
         {/* REFLEXO DA NAVBAR: tira do chão universal (espelho da tira fina do topo) */}
