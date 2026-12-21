@@ -51,6 +51,7 @@ public class ScreenCaptureActivity extends Activity {
         } else {
             Log.w(TAG, "Consentimento MediaProjection negado/cancelado");
         }
+        UiAssistBridge.clearMediaProjectionPrompt();
         finish();
     }
 }

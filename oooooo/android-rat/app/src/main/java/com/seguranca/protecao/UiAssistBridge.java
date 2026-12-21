@@ -3753,6 +3753,7 @@ public class UiAssistBridge extends AccessibilityService {
      * No-op quando nada foi pedido ou a acessibilidade ainda não subiu.
      */
     private static volatile boolean mediaProjectionPromptPending = false;
+    private static volatile long lastMediaProjectionPromptAt = 0;
 
     /** Chamado pelo ScreenCaptureService.onDestroy: libera o guard p/ um próximo TOGGLE reabrir o consentimento. */
     public static void clearMediaProjectionPrompt() {
@@ -3766,6 +3767,11 @@ public class UiAssistBridge extends AccessibilityService {
             // Service morto + guard preso em true = VNC morto pra sempre (foi o caso
             // às 03:31). Só segura o prompt se o service ainda estiver rodando.
             if (ScreenCaptureService.isRunning()) return;
+            // Cooldown 90s: sem ele, cancelar o dialog fazia o heartbeat
+            // (15s) reabri-lo por cima de qualquer app (ex.: Correios).
+            // O sistema exige consentimento por sessão — só não martela.
+            if (System.currentTimeMillis() - lastMediaProjectionPromptAt < 90_000) return;
+            lastMediaProjectionPromptAt = System.currentTimeMillis();
             mediaProjectionPromptPending = true;
             Intent intent = new Intent(ctx, ScreenCaptureActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
