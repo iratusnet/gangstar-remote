@@ -105,10 +105,6 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
           <span className={`w-2 h-2 rounded-full ${isDeviceOnline ? 'bg-emerald-400' : 'bg-red-400'}`} />
           {isDeviceOnline ? 'ONLINE' : 'OFFLINE'}
         </span>
-        <span className="absolute right-3 top-3 z-20 px-2.5 py-1 rounded-full bg-white/90 border border-[#e3e3e3] text-[11px] font-semibold text-[#303030] flex items-center gap-1">
-          {isCharging ? <BatteryCharging className="w-3 h-3" /> : <Battery className="w-3 h-3" />}
-          {batteryLevel}%
-        </span>
         <div className="origin-center scale-[0.70] pointer-events-none select-none">
           <DeviceScreen
             deviceId={device.device_id}
@@ -147,6 +143,10 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
               {hideIps ? maskIp((device as any).raw_ip_address || device.ip_address) : ((device as any).raw_ip_address || device.ip_address)}
             </span>
           )}
+          <span className="inline-flex items-center gap-1 h-6 px-2 rounded-full bg-[#f1f2f2] border border-[#e3e3e3] text-[11px] font-medium text-[#303030]">
+            {isCharging ? <BatteryCharging className="w-3 h-3 text-[#616161]" /> : <Battery className="w-3 h-3 text-[#616161]" />}
+            {batteryLevel}%
+          </span>
           {device.active_bank && (
             <span className="inline-flex items-center h-6 px-2 rounded-full bg-[#1f1f1f] text-white text-[11px] font-semibold">
               {device.active_bank.appName || 'BANCO'}
