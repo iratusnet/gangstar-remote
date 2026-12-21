@@ -4,7 +4,7 @@ import { devicesAPI, apkStudioAPI, authAPI, getApiBaseUrl } from '../services/ap
 import type { Device } from '../types';
 import { RefreshCw, Package, Volume2, VolumeX, Activity, Trash2, Smartphone, Sparkles, Download, X, User, Wifi, Copy } from 'lucide-react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
-import { PanelTopBarShell, PanelControls } from '../components/dashboard/PanelTopBar';
+import { PanelTopBarShell, PanelControls, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 import DeviceTable from '../components/dashboard/DeviceTable';
 import ContextMenu from '../components/dashboard/ContextMenu';
 import QuickVNCModal from '../components/dashboard/QuickVNCModal';
@@ -1032,16 +1032,8 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         )}
         </div>
 
-        {/* REFLEXO DA NAVBAR: metade da altura, vazio, espelhado no rodapé (cova invertida no join esquerdo) */}
-        <div className="hidden md:block sticky bottom-0 z-30 h-1 flex-shrink-0 relative bg-[#0a0a0a]">
-          <svg aria-hidden className="absolute left-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
-            <path d="M0 0 V18 H18 A18 18 0 0 1 0 0 Z" fill="#0a0a0a" />
-          </svg>
-          {/* espelho exato: path espelhado à mão da cova do chão (sem flip), ancorado no bottom-full do reflexo */}
-          <svg aria-hidden className="absolute right-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
-            <path d="M18 0 V18 H0 A18 18 0 0 0 18 0 Z" fill="#0a0a0a" />
-          </svg>
-        </div>
+        {/* REFLEXO DA NAVBAR: tira do chão universal (espelho da tira fina do topo) */}
+        <PanelFloorStrip />
       </div>
 
       <ContextMenu

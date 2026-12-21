@@ -6,7 +6,7 @@ import {
   Activity, Server, Eye, ShieldCheck
 } from 'lucide-react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
-import PanelTopBar from '../components/dashboard/PanelTopBar';
+import { PanelTopBarShell, PanelControls, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 import { devicesAPI, winBuilderAPI } from '../services/api';
 import type { Device } from '../types';
 
@@ -147,7 +147,13 @@ export default function WinBuilder({ onLogout }: WinBuilderProps) {
 
       {/* Conteúdo Principal com tema Azul Elétrico & Sapphire Neon */}
       <div className="flex-1 flex flex-col h-full overflow-hidden">
-        <PanelTopBar
+        {/* Navbar de cima como tira fina (h-1): universal com Dashboard e
+            Visão Geral — os controles moram no fluxo do conteúdo abaixo. */}
+        <PanelTopBarShell thin />
+        <main className="flex-1 overflow-auto p-6 space-y-6">
+        {/* Controles que saíram da navbar de cima (pills/botões), no fluxo
+            do conteúdo acima do header da página. */}
+        <PanelControls
           online={devices.filter((d) => d.is_online).length}
           offline={devices.filter((d) => !d.is_online).length}
           onRefresh={fetchDevices}
@@ -158,8 +164,7 @@ export default function WinBuilder({ onLogout }: WinBuilderProps) {
             localStorage.setItem('hide_ips', String(next));
           }}
         />
-        <main className="flex-1 overflow-auto p-6 space-y-6">
-        
+
         {/* Header Ultra-Moderno Azul Elétrico */}
         <div className="bg-[#081535]/80 backdrop-blur-xl border border-blue-500/30 rounded-2xl p-5 shadow-[0_4px_30px_rgba(14,165,233,0.15)] flex flex-col md:flex-row items-center justify-between gap-4 relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent"></div>
@@ -605,6 +610,8 @@ export default function WinBuilder({ onLogout }: WinBuilderProps) {
 
       </main>
 
+        {/* REFLEXO DA NAVBAR: tira do chão universal (espelho da tira fina do topo) */}
+        <PanelFloorStrip />
       </div>
     </div>
   );

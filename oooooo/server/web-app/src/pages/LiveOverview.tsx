@@ -5,7 +5,7 @@ import type { Device } from '../types';
 import DeviceScreen from '../components/DeviceScreen';
 import QuickVNCModal from '../components/dashboard/QuickVNCModal';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
-import { PanelTopBarShell, PanelControls } from '../components/dashboard/PanelTopBar';
+import { PanelTopBarShell, PanelControls, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 import { mapDeviceToCliente, maskIp } from '../utils/mapDeviceToCliente';
 import { 
   Camera, 
@@ -480,16 +480,8 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
           )}
         </main>
 
-        {/* REFLEXO DA NAVBAR: metade da altura, vazio, espelhado no rodapé (cova invertida no join esquerdo) */}
-        <div className="hidden md:block sticky bottom-0 z-30 h-1 flex-shrink-0 relative bg-[#0a0a0a]">
-          <svg aria-hidden className="absolute left-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
-            <path d="M0 0 V18 H18 A18 18 0 0 1 0 0 Z" fill="#0a0a0a" />
-          </svg>
-          {/* espelho exato: path espelhado à mão da cova do chão (sem flip), ancorado no bottom-full do reflexo */}
-          <svg aria-hidden className="absolute right-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
-            <path d="M18 0 V18 H0 A18 18 0 0 0 18 0 Z" fill="#0a0a0a" />
-          </svg>
-        </div>
+        {/* REFLEXO DA NAVBAR: tira do chão universal (espelho da tira fina do topo) */}
+        <PanelFloorStrip />
       </div>
 
       {/* QUICK VNC MODAL (Ao Clicar em VISUALIZAR) */}

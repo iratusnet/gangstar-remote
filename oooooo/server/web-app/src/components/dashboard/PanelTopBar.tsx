@@ -161,6 +161,22 @@ export function PanelTopBarShell({ children, thin = false }: { children?: ReactN
   );
 }
 
+// Tira do CHÃO do rodapé: h-1 (4px) #0a0a0a espelhando a tira fina do topo
+// (gussets de 18px ancorados no bottom-full, pendendo pra cima). Universal:
+// Dashboard, Visão Geral e WinBuilder usam a mesma casca.
+export function PanelFloorStrip() {
+  return (
+    <div className="hidden md:block sticky bottom-0 z-30 h-1 flex-shrink-0 relative bg-[#0a0a0a]">
+      <svg aria-hidden className="absolute left-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
+        <path d="M0 0 V18 H18 A18 18 0 0 1 0 0 Z" fill="#0a0a0a" />
+      </svg>
+      <svg aria-hidden className="absolute right-0 bottom-full w-[18px] h-[18px] pointer-events-none" viewBox="0 0 18 18">
+        <path d="M18 0 V18 H0 A18 18 0 0 0 18 0 Z" fill="#0a0a0a" />
+      </svg>
+    </div>
+  );
+}
+
 // Faixa sticky (WinBuilder): casca + os mesmos controles dentro dela.
 export default function PanelTopBar(p: PanelTopBarProps) {
   return (
