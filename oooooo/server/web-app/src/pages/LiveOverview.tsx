@@ -411,8 +411,8 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
         {/* Grid dos Cards dos Aparelhos em Tempo Real */}
         <main className="flex-1 p-6 bg-transparent overflow-auto">
 
-          {/* ===== HOME IDÊNTICO À REFERÊNCIA (Welcome to Shopify) no topo do overview ===== */}
-          <div className="max-w-[1160px] mx-auto mb-7 bg-white text-[#1f1f1f] rounded-[18px] border border-[#e3e3e3] overflow-hidden font-sans">
+          {/* ===== HOME IDÊNTICO À REFERÊNCIA (Welcome to Shopify) no topo do overview — elementos soltos, sem quadro ===== */}
+          <div className="-mx-6 -mt-6 mb-7 bg-white text-[#1f1f1f] px-6 sm:px-10 pt-2 pb-12 font-sans">
             {/* Barra superior do conteúdo */}
             <div className="flex items-center justify-between gap-4 px-6 py-4">
               <div className="flex items-center gap-3">
