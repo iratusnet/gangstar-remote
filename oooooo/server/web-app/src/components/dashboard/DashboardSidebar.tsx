@@ -140,7 +140,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   return (
     <aside className={`${collapsed ? 'w-14 p-2' : 'w-[220px] p-2.5'} flex-shrink-0 h-full max-h-screen sticky top-0 bg-[#0b0b0a] flex flex-col z-30 overflow-y-auto hide-scrollbar`}>
       {/* LogoRow (ref): min-height 40px, padding-inline 20px 8px; logo 21x24 */}
-      <div className={`w-full flex items-center justify-between gap-2 h-10 mb-2 ${collapsed ? 'justify-center' : 'pl-5 pr-2'}`}>
+      <div className={`w-full flex items-center justify-between gap-2 h-10 mb-2 ${collapsed ? 'justify-center' : 'pl-5 pr-0'}`}>
         {!collapsed && (
           <img
             src="/gangastar-logo.svg"
