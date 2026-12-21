@@ -1,8 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
   ChevronRight,
-  ChevronLeft,
   User,
   Mail,
   Lock,
@@ -17,6 +15,8 @@ import {
 } from 'lucide-react';
 import { authAPI } from '../services/api';
 import { LANGUAGES, getCurrentLanguage, setPanelLanguage, type Language } from '../utils/i18n';
+import DashboardSidebar from '../components/dashboard/DashboardSidebar';
+import { PanelTopBarShell } from '../components/dashboard/PanelTopBar';
 
 interface SettingsPageProps {
   onLogout?: () => void;
@@ -25,7 +25,13 @@ interface SettingsPageProps {
 type RowKey = 'username' | 'email' | 'password' | null;
 
 export default function SettingsPage({ onLogout }: SettingsPageProps) {
-  const navigate = useNavigate();
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const [isLight, setIsLight] = useState(() => localStorage.getItem('gangstar_theme') === 'light');
   const [lang, setLang] = useState<Language>(getCurrentLanguage());
@@ -207,16 +213,12 @@ export default function SettingsPage({ onLogout }: SettingsPageProps) {
   );
 
   return (
-    <div className="settings-page min-h-screen w-full overflow-auto font-sans" style={{ background: c.bg, color: c.text }}>
-      <div className="max-w-[760px] mx-auto px-5 sm:px-8 py-8">
-        <button
-          type="button"
-          onClick={() => navigate('/dashboard')}
-          className="inline-flex items-center gap-1.5 text-[13px] mb-6 px-3 py-1.5 rounded-full border transition-colors hover:brightness-95"
-          style={{ borderColor: c.border, color: c.sub, background: c.card }}
-        >
-          <ChevronLeft className="w-4 h-4" /> Voltar ao painel
-        </button>
+    <div className="h-screen w-screen overflow-hidden bg-[#0b0b0a] text-slate-100 flex font-sans antialiased relative z-10">
+      <DashboardSidebar onLogout={() => onLogout?.()} isMobile={isMobile} />
+      <div className="flex-1 flex flex-col h-full min-w-0 overflow-hidden bg-transparent relative z-10">
+        <PanelTopBarShell thin />
+        <main className="settings-page flex-1 overflow-auto font-sans bg-white" style={{ background: c.bg, color: c.text }}>
+          <div className="max-w-[760px] mx-auto px-5 sm:px-8 py-8">
 
         {/* Header no estilo da referência: badge quadrado + título + pílula de status */}
         <div className="flex items-start justify-between gap-4 mb-7">
@@ -487,6 +489,8 @@ export default function SettingsPage({ onLogout }: SettingsPageProps) {
         <p className="text-[12px] text-center" style={{ color: c.muted }}>
           GANGSTAR REMOTE · Configurações
         </p>
+          </div>
+        </main>
       </div>
     </div>
   );
