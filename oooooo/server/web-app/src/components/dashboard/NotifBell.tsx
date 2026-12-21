@@ -9,12 +9,14 @@ import type { Device } from '../../types';
 // InlineStack space-between + heading + controls terciários + feed scroll com onboarding.
 export default function NotifBell() {
   const [show, setShow] = useState(false);
+  const [positioned, setPositioned] = useState(false);
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const popRef = useRef<HTMLDivElement | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
 
-  // Parede esquerda alinhada no x do ÍCONE do sino; CHÃO alinhado no chão
-  // do ÍCONE da Configurações (engrenagem, row acima da conta), clamp em 8px.
+  // Sem deslocamento: o pop nasce oculto (visibility:hidden) e o useEffect
+  // mede a altura real e crava a posição de uma vez só — nada de estimativa
+  // no clique + salto no recálculo. Padrão único dos popovers da sidebar.
   useEffect(() => {
     if (!show) return;
     const el = popRef.current;
@@ -26,6 +28,7 @@ export default function NotifBell() {
     let top = gear.bottom - el.offsetHeight;
     if (top < 8) top = 8;
     setPos({ left: bell.left, top });
+    setPositioned(true);
   }, [show]);
 
   const [devices, setDevices] = useState<Device[]>([]);
@@ -86,10 +89,8 @@ export default function NotifBell() {
       <button
         ref={btnRef}
         onClick={() => {
-          const bell = btnRef.current?.firstElementChild?.getBoundingClientRect();
-          const gear = btnRef.current?.parentElement?.parentElement?.parentElement?.previousElementSibling?.firstElementChild?.getBoundingClientRect();
-          // Estimativa inicial (o useEffect recalcula com a altura real)
-          if (bell) setPos({ left: bell.left, top: gear ? gear.bottom - 200 : bell.top - 19 });
+          // Posição provisória invisível: o useEffect mede e crava de uma vez
+          setPositioned(false);
           setShow((v) => !v);
         }}
         title="Notificações do Painel"
@@ -107,7 +108,7 @@ export default function NotifBell() {
           <div
             ref={popRef}
             className="fixed w-[400px] max-w-[calc(100vw-16px)] rounded-xl bg-white border border-[#e3e3e3] shadow-2xl z-50"
-            style={{ left: pos.left, top: pos.top }}
+            style={{ left: pos.left, top: pos.top, visibility: positioned ? 'visible' : 'hidden' }}
           >
             {/* header Polaris da ref: Box padding 12/8/12/12 + InlineStack space-between center */}
             <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">

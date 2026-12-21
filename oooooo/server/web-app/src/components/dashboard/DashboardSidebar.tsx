@@ -65,6 +65,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   }, [collapsed]);
 
   const [accountOpen, setAccountOpen] = useState(false);
+  const [accountPositioned, setAccountPositioned] = useState(false);
   const [addAppsOpen, setAddAppsOpen] = useState(false);
   const [installApp, setInstallApp] = useState<AppPick | null>(null);
   const [accountEmail, setAccountEmail] = useState('');
@@ -80,9 +81,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   const accountPopRef = useRef<HTMLDivElement | null>(null);
   const [accountPos, setAccountPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 });
 
-  // Parede esquerda alinhada no x do avatar; CHÃO do popover alinhado no
-  // chão do ÍCONE da Configurações (engrenagem, row acima da conta),
-  // clamp em 8px.
+  // Sem deslocamento: o pop nasce oculto e o useEffect mede a altura real e
+  // crava a posição de uma vez só (parede esquerda no x do avatar, chão no
+  // chão do ícone da Configurações), clamp em 8px.
   useEffect(() => {
     if (!accountOpen) return;
     const el = accountPopRef.current;
@@ -93,6 +94,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
     let top = gear.bottom - el.offsetHeight;
     if (top < 8) top = 8;
     setAccountPos({ left: av.left, top });
+    setAccountPositioned(true);
   }, [accountOpen]);
 
   // Minhas sessões: ícones da família do index (paths exatos dos s-internal-icon da ref),
@@ -236,13 +238,9 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           <div className="relative flex items-center gap-1.5 w-full">
           <div
             ref={accountRowRef}
-            onClick={(e) => {
-              const row = e.currentTarget as HTMLElement;
-              const av = row.firstElementChild?.getBoundingClientRect();
-              const gear = row.parentElement?.previousElementSibling?.firstElementChild?.getBoundingClientRect();
-              // Estimativa inicial (o useEffect recalcula com a altura real):
-              // chão do popover já nasce no chão do ícone da Configurações.
-              setAccountPos({ left: av ? av.left : row.getBoundingClientRect().left, top: gear ? gear.bottom - 230 : row.getBoundingClientRect().top });
+            onClick={() => {
+              // Posição provisória invisível: o useEffect mede e crava de uma vez
+              setAccountPositioned(false);
               setAccountOpen((v) => !v);
             }}
             title={`Perfil do Usuário: ${username}`}
@@ -263,7 +261,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               <div
                 ref={accountPopRef}
                 className="fixed w-[300px] rounded-xl bg-white border border-black/10 shadow-[0_8px_28px_rgba(0,0,0,0.35)] z-50 overflow-hidden"
-                style={{ left: accountPos.left, top: accountPos.top }}
+                style={{ left: accountPos.left, top: accountPos.top, visibility: accountPositioned ? 'visible' : 'hidden' }}
               >
                 {/* Cabeçalho da conta: avatar de iniciais + nome + atalho dev (ref Polaris) */}
                 <div className="flex items-center gap-3 px-3 py-2.5 bg-[#f1f2f4]">
