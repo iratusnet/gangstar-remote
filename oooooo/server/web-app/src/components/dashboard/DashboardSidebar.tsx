@@ -182,7 +182,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               onClick={() => navigate(item.path)}
               aria-current={active ? 'page' : undefined}
               className={`w-full flex items-center gap-[10px] px-2.5 h-[34px] rounded-[12.35px] text-left transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''} ${
-                active ? 'bg-[#303030]' : 'hover:bg-white/[0.06]'
+                active ? 'bg-[#262626]' : 'hover:bg-white/[0.06]'
               }`}
             >
               <Icon className="w-4 h-4 flex-shrink-0 text-[#dcdcdc]" />
