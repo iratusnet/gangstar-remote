@@ -8,6 +8,7 @@ import { IconView } from '../components/dashboard/navIcons';
 import { PanelTopBarShell, PanelControls, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 import DeviceTable from '../components/dashboard/DeviceTable';
 import AutopilotBanner from '../components/dashboard/AutopilotBanner';
+import MetricSparkline from '../components/dashboard/MetricSparkline';
 import ContextMenu from '../components/dashboard/ContextMenu';
 import QuickVNCModal from '../components/dashboard/QuickVNCModal';
 // robo sai do chunk principal: lazy + pre-warm em idle pra bolha ja estar pronta quando o painel interage
@@ -651,28 +652,28 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.ping_server')}</p>
               <div className="mt-1 flex items-center gap-3">
                 <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{serverPing} ms</p>
-                <div className="h-px flex-1 bg-[#7cc4e8]" />
+                <MetricSparkline id="ping" value={serverPing} ready={!initialLoading} />
               </div>
             </div>
             <div className="min-w-0">
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.devices')}</p>
               <div className="mt-1 flex items-center gap-3">
                 <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{clientes.length}</p>
-                <div className="h-px flex-1 bg-[#7cc4e8]" />
+                <MetricSparkline id="devices" value={clientes.length} ready={!initialLoading} />
               </div>
             </div>
             <div className="min-w-0">
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.stored_apps')}</p>
               <div className="mt-1 flex items-center gap-3">
                 <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{builds.length} APKs</p>
-                <div className="h-px flex-1 bg-[#7cc4e8]" />
+                <MetricSparkline id="apps" value={builds.length} ready={!buildsLoading} />
               </div>
             </div>
             <div className="min-w-0">
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">Alertas Financeiros</p>
               <div className="mt-1 flex items-center gap-3">
                 <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{alerts.filter((a) => a.status === 'open').length}</p>
-                <div className="h-px flex-1 bg-[#7cc4e8]" />
+                <MetricSparkline id="alerts" value={alerts.filter((a) => a.status === 'open').length} ready={!initialLoading} />
               </div>
             </div>
           </div>
