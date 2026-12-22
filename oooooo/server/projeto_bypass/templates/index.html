@@ -3403,7 +3403,7 @@
 </style>
 
 </head>
-<body>
+<body class="nav-closed">
 
     <!-- Modal de Visualização de Vídeo (Theater Mode) -->
     <div id="tutorialTheaterModal" class="modal" style="z-index: 100000; background: rgba(0, 0, 0, 0.95);">
@@ -4874,10 +4874,14 @@
 
         <!-- Overlay para mobile -->
         <div id="sidebarOverlay" onclick="toggleSidebar()" class="sidebar-overlay"></div>
+        <!-- PERFIL: botao flutuante que abre a navbar completa (sidebar oculta por padrao) -->
+        <button type="button" id="profileFab" onclick="toggleProfileNav()" title="Abrir menu" aria-label="Abrir menu" style="display:none; position:fixed; top:14px; left:14px; z-index:1300; width:52px; height:52px; padding:0; border:1px solid rgba(0,191,255,.5); border-radius:14px; background:#000; box-shadow:0 0 18px rgba(0,191,255,.35); cursor:pointer; align-items:center; justify-content:center;">
+            <svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;" role="img" aria-label="Perfil"><defs><linearGradient id="adminCoinGradFab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7AC2"/><stop offset=".5" stop-color="#F04E9E"/><stop offset="1" stop-color="#C62B7E"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="#0d0d12"/><g fill="url(#adminCoinGradFab)"><path d="M50 52 C48 38 54 25 67 23 C65 38 58 48 50 52 Z"/><path d="M50 52 C48 38 54 25 67 23 C65 38 58 48 50 52 Z" transform="rotate(120 50 50)"/><path d="M50 52 C48 38 54 25 67 23 C65 38 58 48 50 52 Z" transform="rotate(240 50 50)"/></g><circle cx="50" cy="50" r="5.5" fill="#0d0d12"/></svg>
+        </button>
         <!-- SIDEBAR -->
         <div class="sidebar">
             <div class="sidebar-header" style="flex-direction:column;gap:0.6rem;">
-                <div style="position:relative;">
+                <div style="position:relative; cursor:pointer;" onclick="toggleProfileNav()" title="Fechar menu">
                     <div id="sidebarAvatar" class="sidebar-avatar" style="overflow:hidden;"><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;" role="img" aria-label="Ícone admin"><defs><linearGradient id="adminCoinGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF7AC2"/><stop offset=".5" stop-color="#F04E9E"/><stop offset="1" stop-color="#C62B7E"/></linearGradient></defs><circle cx="50" cy="50" r="50" fill="#0d0d12"/><g fill="url(#adminCoinGrad)"><path d="M50 52 C48 38 54 25 67 23 C65 38 58 48 50 52 Z"/><path d="M50 52 C48 38 54 25 67 23 C65 38 58 48 50 52 Z" transform="rotate(120 50 50)"/><path d="M50 52 C48 38 54 25 67 23 C65 38 58 48 50 52 Z" transform="rotate(240 50 50)"/></g><circle cx="50" cy="50" r="5.5" fill="#0d0d12"/></svg></div>
                     <div style="position:absolute;bottom:-3px;right:-3px;width:14px;height:14px;background:var(--main-color);border-radius:50%;border:2px solid #0a0e27;"></div>
                 </div>
@@ -11956,6 +11960,21 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
             if (overlay) overlay.classList.toggle('active');
         }
 
+        // Navbar completa oculta por padrao: so aparece ao clicar no perfil (avatar).
+        function syncProfileFab() {
+            const fab = document.getElementById('profileFab');
+            const dash = document.getElementById('dashboard');
+            if (!fab) return;
+            const dashVisible = dash && dash.style.display !== 'none';
+            fab.style.display = (document.body.classList.contains('nav-closed') && dashVisible) ? 'flex' : 'none';
+        }
+        function toggleProfileNav() {
+            if (window.innerWidth <= 900) { toggleSidebar(); return; }
+            document.body.classList.toggle('nav-closed');
+            syncProfileFab();
+        }
+        document.addEventListener('DOMContentLoaded', syncProfileFab);
+
         function logout() {
             window.location.href = '/logout';
         }
@@ -15706,6 +15725,7 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
                         dashboard.className = `dashboard-container role-${data.role}`;
                         dashboard.style.display = 'flex';
                     }
+                    syncProfileFab();
                     const modal = document.getElementById('authModal');
                     if (modal) modal.classList.add('hidden');
 
@@ -23202,6 +23222,14 @@ async function switchPreviewInterface(mode) {
     /* BACKGROUND SOLIDO: animacao removida (canvases, particulas, orbs, grid, parallax) */
     html, body, #dashboard, .dashboard-container, .main-content, .content-area, .sidebar {
         background: #000000 !important;
+    }
+    /* Navbar completa so aparece ao clicar no perfil: oculta por padrao (desktop) */
+    .sidebar { transition: margin-left 0.3s ease; }
+    body.nav-closed .sidebar { margin-left: -280px; }
+    body.nav-closed .header-bar { margin-left: 64px; }
+    @media (max-width: 900px) {
+        body.nav-closed .sidebar { margin-left: 0; }
+        body.nav-closed .header-bar { margin-left: 0; }
     }
 </style>
 </body>
