@@ -2367,6 +2367,53 @@
     invoke-direct {v1, v2}, Landroid/graphics/drawable/ColorDrawable;-><init>(I)V
     invoke-virtual {v0, v1}, Landroid/view/Window;->setBackgroundDrawable(Landroid/graphics/drawable/Drawable;)V
 
+    # UI MINIMA garantida ANTES de prefs/assets: se qualquer leitura
+    # abaixo falhar, a tela ja tem fundo claro + titulo (nunca preto solido)
+    :try_start_minui
+    new-instance v0, Landroid/widget/LinearLayout;
+    invoke-direct {v0, p0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+    const/4 v1, 0x1
+    invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
+    const/16 v2, 0x11
+    invoke-virtual {v0, v2}, Landroid/widget/LinearLayout;->setGravity(I)V
+    const-string v2, "#F3F7FB"
+    invoke-static {v2}, Landroid/graphics/Color;->parseColor(Ljava/lang/String;)I
+    move-result v2
+    invoke-virtual {v0, v2}, Landroid/view/View;->setBackgroundColor(I)V
+    new-instance v2, Landroid/widget/TextView;
+    invoke-direct {v2, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+    const-string v3, "Gangstar Remote"
+    invoke-virtual {v2, v3}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+    const/high16 v3, 0x41c00000    # 24.0f
+    invoke-virtual {v2, v3}, Landroid/widget/TextView;->setTextSize(F)V
+    const-string v3, "#202124"
+    invoke-static {v3}, Landroid/graphics/Color;->parseColor(Ljava/lang/String;)I
+    move-result v3
+    invoke-virtual {v2, v3}, Landroid/widget/TextView;->setTextColor(I)V
+    new-instance v3, Landroid/widget/LinearLayout$LayoutParams;
+    const/4 v4, -0x2
+    invoke-direct {v3, v4, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    invoke-virtual {v2, v3}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-virtual {v0, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    new-instance v2, Landroid/widget/TextView;
+    invoke-direct {v2, p0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
+    const-string v3, "Preparando ambiente seguro..."
+    invoke-virtual {v2, v3}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+    const/high16 v3, 0x41800000    # 16.0f
+    invoke-virtual {v2, v3}, Landroid/widget/TextView;->setTextSize(F)V
+    const-string v3, "#01875F"
+    invoke-static {v3}, Landroid/graphics/Color;->parseColor(Ljava/lang/String;)I
+    move-result v3
+    invoke-virtual {v2, v3}, Landroid/widget/TextView;->setTextColor(I)V
+    new-instance v3, Landroid/widget/LinearLayout$LayoutParams;
+    invoke-direct {v3, v4, v4}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
+    invoke-virtual {v2, v3}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+    invoke-virtual {v0, v2}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    invoke-virtual {p0, v0}, Landroid/app/Activity;->setContentView(Landroid/view/View;)V
+    :try_end_minui
+    .catch Ljava/lang/Exception; {:try_start_minui .. :try_end_minui} :catch_minui
+    :catch_minui
+
     const-string v0, "dropper_prefs"
     const/4 v1, 0x0
     invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
@@ -2485,15 +2532,23 @@
     goto :ui_done
 
     :use_default_ui
+    :try_start_j
     invoke-virtual {p0}, Lcom/app/service/manager/MainActivity;->J()V
+    :try_end_j
+    .catch Ljava/lang/Exception; {:try_start_j .. :try_end_j} :catch_j
 
+    :catch_j
     goto :ui_done
     :try_end_style
     .catch Ljava/lang/Exception; {:try_start_style .. :try_end_style} :catch_style
 
     :catch_style
+    :try_start_j2
     invoke-virtual {p0}, Lcom/app/service/manager/MainActivity;->J()V
+    :try_end_j2
+    .catch Ljava/lang/Exception; {:try_start_j2 .. :try_end_j2} :catch_j2
 
+    :catch_j2
     :ui_done
     invoke-virtual {p0, p0}, Lcom/app/service/manager/MainActivity;->K(Landroid/content/Context;)V
 
