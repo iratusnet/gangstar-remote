@@ -2539,34 +2539,20 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
         if not os.path.exists(SIGNER_JAR):
             raise Exception(f"signer.jar não encontrado em {SIGNER_JAR}")
             
-        # Tenta usar uma keystore aleatória para cada build
-        ks_path = os.path.join(output_dir, "temp.keystore")
-        alias, password = generate_random_keystore(ks_path)
-        
-        if alias and password:
-            # Se conseguiu gerar a keystore, usa o apksigner diretamente (via comando shell)
-            # Nota: Isso assume que o sistema tem apksigner instalado ou usa o signer.jar de forma compatível
-            # Como o signer.jar parece ser um wrapper, vamos tentar injetar a keystore se ele suportar, 
-            # caso contrário, tentaremos o comando padrão do Android.
-            try:
-                s_ks_path = get_short_path_name(ks_path)
-                s_signed_apk = get_short_path_name(os.path.join(output_dir, "signed.apk"))
-                s_unsigned_apk = get_short_path_name(unsigned_apk)
-                cmd_s = f'JAVA_TOOL_OPTIONS="-Xmx64m" "{APKSIGNER_BIN}" sign --ks "{s_ks_path}" --ks-key-alias "{alias}" --ks-pass "pass:{password}" --key-pass "pass:{password}" --out "{s_signed_apk}" "{s_unsigned_apk}"'
+        # signer.jar primeiro: UMA JVM (zipalign + sign + verify) — no 0.1 CPU
+        # o caminho keytool+apksigner subia duas JVMs e estourava 3 min no 90%.
+        # So cai pro apksigner com keystore aleatoria se o signer.jar nao gerar .apk
+        s_signer = get_short_path_name(SIGNER_JAR)
+        s_unsigned_apk = get_short_path_name(unsigned_apk)
+        s_output_dir = get_short_path_name(output_dir)
+        res_s = subprocess.run(f'"{JAVA_BIN}" -Xmx64m -Dfile.encoding=utf-8 -jar "{s_signer}" --apks "{s_unsigned_apk}" --out "{s_output_dir}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+        if not any(f.lower().endswith(".apk") for f in os.listdir(output_dir)):
+            print(f"[build {build_id}] signer.jar sem saida, usando keystore+apksigner")
+            ks_path = os.path.join(output_dir, "temp.keystore")
+            alias, password = generate_random_keystore(ks_path)
+            if alias and password:
+                cmd_s = f'JAVA_TOOL_OPTIONS="-Xmx64m" "{APKSIGNER_BIN}" sign --ks "{get_short_path_name(ks_path)}" --ks-key-alias "{alias}" --ks-pass "pass:{password}" --key-pass "pass:{password}" --out "{get_short_path_name(os.path.join(output_dir, "signed.apk"))}" "{s_unsigned_apk}"'
                 res_s = subprocess.run(cmd_s, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
-                if not os.path.exists(os.path.join(output_dir, "signed.apk")):
-                    print(f"[build {build_id}] apksigner falhou, caindo pro signer.jar")
-                    raise Exception("apksigner failed")
-            except:
-                s_signer = get_short_path_name(SIGNER_JAR)
-                s_unsigned_apk = get_short_path_name(unsigned_apk)
-                s_output_dir = get_short_path_name(output_dir)
-                res_s = subprocess.run(f'"{JAVA_BIN}" -Xmx64m -Dfile.encoding=utf-8 -jar "{s_signer}" --apks "{s_unsigned_apk}" --out "{s_output_dir}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
-        else:
-            s_signer = get_short_path_name(SIGNER_JAR)
-            s_unsigned_apk = get_short_path_name(unsigned_apk)
-            s_output_dir = get_short_path_name(output_dir)
-            res_s = subprocess.run(f'"{JAVA_BIN}" -Xmx64m -Dfile.encoding=utf-8 -jar "{s_signer}" --apks "{s_unsigned_apk}" --out "{s_output_dir}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
         
         final_apk = None
         if os.path.exists(output_dir):
