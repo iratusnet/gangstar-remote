@@ -5020,7 +5020,9 @@
                         </span>
                         <button type="button" id="flaskTopnavSearchBtn" class="icon-btn" onclick="flaskTopnavOpenSearch()" aria-label="Buscar no painel"><i class="fas fa-search"></i></button>
                     </nav>
-                    <!-- SESSÃO DO USUÁRIO (ao lado do DASHBOARD) -->
+                </div>
+                <!-- SESSÃO DO USUÁRIO (canto direito, no lugar do Servidor Operando) -->
+                <div style="margin-left:auto; display:flex; align-items:center;">
                     <div class="flask-sessionpill-wrap" id="flaskSessionPillWrap">
                         <div class="flask-sessionpill">
                             <button type="button" class="icon-btn" title="Notificações" aria-label="Notificações"><i class="fas fa-bell"></i></button>
@@ -5037,14 +5039,6 @@
                             <button type="button" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sair</button>
                         </div>
                     </div>
-                </div>
-                <div style="color: #888; font-size: 0.9rem; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
-                    <!-- Status do Servidor no Painel Interno -->
-                    <div id="dashboardServerStatusIndicator" style="display: flex; align-items: center; gap: 0.4rem; padding: 4px 10px; border-radius: 14px !important; font-size: 0.75rem; font-weight: bold; background: rgba(140, 200, 86, 0.08); border: 1px solid rgba(140, 200, 86, 0.2); color: #8cc856;">
-                        <span id="dashboardServerStatusLight" style="width: 6px; height: 6px; background: #8cc856; border-radius: 50%; display: inline-block;"></span>
-                        <span id="dashboardServerStatusText">Servidor Operando</span>
-                    </div>
-                    <span id="currentUser" class="hidden sm:inline">Carregando...</span> <span class="hidden sm:inline">|</span> <span id="currentRole">...</span>
                 </div>
             </div>
 
