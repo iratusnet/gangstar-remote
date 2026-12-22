@@ -13447,6 +13447,32 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
                     if (data.error) {
                         clearInterval(pollingInterval);
                         pollingInterval = null;
+                        // Instancia reiniciou no meio do build (plano 0.1 CPU): o arquivo
+                        // continua selecionado, entao reenvia sozinho ate 3x em vez
+                        // de deixar o usuario clicar de novo — builds infinitos sem dor
+                        if ((data.status || '').includes('reiniciou') && selectedFile && (window.__buildRetries = (window.__buildRetries || 0) + 1) <= 3) {
+                            const _retryFd = new FormData();
+                            _retryFd.append('file', selectedFile);
+                            _retryFd.append('app_name', document.getElementById('appName').value.trim());
+                            _retryFd.append('interface_config', JSON.stringify(getApkInterfaceConfig()));
+                            if (iconInput.files.length > 0) _retryFd.append('icon', iconInput.files[0]);
+                            setProgressUI(3, `Instância reiniciou — reenviando (tentativa ${window.__buildRetries}/3)...`, {detail: 'Mesmo APK e mesmas opções, sem clicar de novo'});
+                            try {
+                                let _r = await fetch('/upload', {method: 'POST', body: _retryFd, credentials: 'include'});
+                                if (_r.status === 401) {
+                                    await fetch(`/painel?user=${encodeURIComponent(window.SERVER_USER || 'admin')}&role=${encodeURIComponent(window.SERVER_ROLE || 'admin')}`, {credentials: 'include'});
+                                    _r = await fetch('/upload', {method: 'POST', body: _retryFd, credentials: 'include'});
+                                }
+                                const _d = await _r.json().catch(() => null);
+                                if (_d && _d.build_id) {
+                                    currentBuildId = _d.build_id;
+                                    startPolling();
+                                    return;
+                                }
+                            } catch (e) { /* cai pro erro abaixo */ }
+                        } else {
+                            window.__buildRetries = 0;
+                        }
                         buildEmAndamento = false;
                         setProgressUI(progress, data.status || 'Erro no build', {error: true, detail: 'O processo foi interrompido'});
                         document.getElementById('tempoRestante').textContent = 'Build interrompido';
@@ -13460,6 +13486,7 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
                     if (progress >= 100) {
                         clearInterval(pollingInterval);
                         pollingInterval = null;
+                        window.__buildRetries = 0;
                         buildEmAndamento = false;
                         setProgressUI(100, data.status || 'Concluído', {detail: 'APK pronto para download'});
                         document.getElementById('tempoRestante').textContent = 'Concluído!';
