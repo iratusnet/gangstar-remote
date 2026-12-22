@@ -573,7 +573,7 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
       <div
         ref={phoneFrameRef}
         className={miniFit
-          ? 'relative bg-slate-950 overflow-hidden w-full h-full'
+          ? 'relative bg-slate-950 rounded-[16px] overflow-hidden w-full h-full'
           : 'relative bg-slate-950 rounded-[36px] p-0.5 border-[3px] border-[#303030] overflow-hidden'}
         style={miniFit ? undefined : { width: dimensions.width + 12, height: dimensions.height + 12 }}
       >
@@ -585,7 +585,7 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
           </div>
         )}
 
-        <div className={`relative w-full h-full bg-slate-950 overflow-hidden ${miniFit ? '' : 'rounded-[32px]'}`}>
+        <div className={`relative w-full h-full bg-slate-950 overflow-hidden ${miniFit ? 'rounded-[16px]' : 'rounded-[32px]'}`}>
           {!hideHud && isLoading && (
             <div className="absolute inset-0 flex items-center justify-center bg-slate-900/90 z-20">
               <div className="text-white text-center">
