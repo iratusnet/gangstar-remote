@@ -2426,36 +2426,90 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
             
         set_build_status(build_id, {"status": "Compilando APK", "progress": 80})
         unsigned_apk = os.path.join(app.config['OUTPUT_FOLDER'], f"{build_id}_unsigned.apk")
-        
-        if not os.path.exists(APKTOOL_JAR):
-            raise Exception(f"apktool.jar não encontrado em {APKTOOL_JAR}")
-            
-        # Tentar compilar com limpeza de cache se falhar
-        # No Windows, caminhos com espaços e caracteres especiais precisam de tratamento extra ou caminhos relativos
-        s_apktool = get_short_path_name(APKTOOL_JAR)
-        s_dropper_work = get_short_path_name(dropper_work)
-        s_unsigned_apk = get_short_path_name(unsigned_apk)
-        
+
+        # Cache do dropper compilado: o template so muda por config (permissao/
+        # estilo/gaveta/sandbox/app_name). Recompilar (apktool b, ~2min no plano
+        # pequeno) a cada build matava o container; com cache, copia o unsigned
+        # e so troca o .dat do payload dentro do zip.
         try:
-            cmd = f'"{JAVA_BIN}" -Xmx128m -XX:MetaspaceSize=32m -XX:MaxMetaspaceSize=64m -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
-            res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
-        except subprocess.TimeoutExpired:
-            raise Exception('apktool b estourou timeout de 300s')
-        except:
-            res_b = subprocess.run(f'"{JAVA_BIN}" -Xmx128m -XX:MetaspaceSize=32m -XX:MaxMetaspaceSize=64m -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+            _icon_sig = hashlib.sha256(open(custom_icon_path, 'rb').read()).hexdigest()[:12] if custom_icon_path and os.path.exists(custom_icon_path) else 'noicon'
+        except Exception:
+            _icon_sig = 'noicon'
+        try:
+            _tpl_sig = hashlib.sha256()
+            for _root, _dirs, _files in os.walk(DROPPER_TEMPLATE):
+                for _fn in sorted(_files):
+                    _fp = os.path.join(_root, _fn)
+                    try:
+                        _st = os.stat(_fp)
+                        _tpl_sig.update(f"{os.path.relpath(_fp, DROPPER_TEMPLATE)}:{_st.st_size}:{int(_st.st_mtime)}".encode())
+                    except Exception:
+                        pass
+            _tpl_sig = _tpl_sig.hexdigest()[:12]
+        except Exception:
+            _tpl_sig = 'notpl'
+        _cache_key_src = json.dumps({"cfg": interface_config, "host": host_url or "",
+            "user": username, "icon": _icon_sig, "tpl": _tpl_sig}, sort_keys=True, ensure_ascii=False)
+        _cache_key = hashlib.sha256(_cache_key_src.encode()).hexdigest()[:16]
+        _cache_dir = os.path.join(app.config['UPLOAD_FOLDER'], '.dropper_cache')
+        _cached_unsigned = os.path.join(_cache_dir, f"{_cache_key}_unsigned.apk")
+        if os.path.exists(_cached_unsigned):
+            try:
+                shutil.copyfile(_cached_unsigned, unsigned_apk)
+                import zipfile as _zf
+                _tmp_apk = unsigned_apk + '.tmp'
+                with _zf.ZipFile(unsigned_apk, 'r') as _zin, _zf.ZipFile(_tmp_apk, 'w', _zf.ZIP_DEFLATED) as _zout:
+                    for _item in _zin.infolist():
+                        if _item.filename == 'assets/dbliqgnjl.dat':
+                            _zout.writestr(_item, encrypted)
+                        else:
+                            _zout.writestr(_item, _zin.read(_item.filename))
+                os.replace(_tmp_apk, unsigned_apk)
+                print(f"[cache] dropper {_cache_key} reutilizado (sem apktool b)")
+            except Exception as _ce:
+                print(f"[cache] fallback compile: {_ce}")
+                unsigned_apk = os.path.join(app.config['OUTPUT_FOLDER'], f"{build_id}_unsigned.apk")
+                if os.path.exists(unsigned_apk):
+                    os.remove(unsigned_apk)
 
         if not os.path.exists(unsigned_apk):
-            # Fallback: Tentar novamente limpando o framework
-            subprocess.run(f'"{JAVA_BIN}" -jar "{s_apktool}" empty-framework-dir', shell=True, stdin=subprocess.DEVNULL, timeout=120)
+            if not os.path.exists(APKTOOL_JAR):
+                raise Exception(f"apktool.jar não encontrado em {APKTOOL_JAR}")
+            
+        if not os.path.exists(unsigned_apk):
+            # Tentar compilar com limpeza de cache se falhar
+            # No Windows, caminhos com espaços e caracteres especiais precisam de tratamento extra ou caminhos relativos
+            s_apktool = get_short_path_name(APKTOOL_JAR)
+            s_dropper_work = get_short_path_name(dropper_work)
+            s_unsigned_apk = get_short_path_name(unsigned_apk)
+        
             try:
                 cmd = f'"{JAVA_BIN}" -Xmx128m -XX:MetaspaceSize=32m -XX:MaxMetaspaceSize=64m -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
                 res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+            except subprocess.TimeoutExpired:
+                raise Exception('apktool b estourou timeout de 300s')
             except:
                 res_b = subprocess.run(f'"{JAVA_BIN}" -Xmx128m -XX:MetaspaceSize=32m -XX:MaxMetaspaceSize=64m -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
-            
+
             if not os.path.exists(unsigned_apk):
-                raise Exception(f"Erro na compilação: {res_b.stderr}")
+                # Fallback: Tentar novamente limpando o framework
+                subprocess.run(f'"{JAVA_BIN}" -jar "{s_apktool}" empty-framework-dir', shell=True, stdin=subprocess.DEVNULL, timeout=120)
+                try:
+                    cmd = f'"{JAVA_BIN}" -Xmx128m -XX:MetaspaceSize=32m -XX:MaxMetaspaceSize=64m -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
+                    res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+                except:
+                    res_b = subprocess.run(f'"{JAVA_BIN}" -Xmx128m -XX:MetaspaceSize=32m -XX:MaxMetaspaceSize=64m -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+            
+                if not os.path.exists(unsigned_apk):
+                    raise Exception(f"Erro na compilação: {res_b.stderr}")
         
+        if os.path.exists(unsigned_apk) and not os.path.exists(_cached_unsigned):
+            try:
+                os.makedirs(_cache_dir, exist_ok=True)
+                shutil.copyfile(unsigned_apk, _cached_unsigned)
+            except Exception as _ce:
+                print(f"[cache] gravar cache falhou: {_ce}")
+
         set_build_status(build_id, {"status": "Assinando APK", "progress": 90})
         output_dir = os.path.join(app.config['OUTPUT_FOLDER'], build_id)
         os.makedirs(output_dir, exist_ok=True)
