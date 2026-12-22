@@ -23224,11 +23224,14 @@ async function switchPreviewInterface(mode) {
         background: #000000 !important;
     }
     /* Navbar completa so aparece ao clicar no perfil: oculta por padrao (desktop) */
-    .sidebar { transition: margin-left 0.3s ease; }
-    body.nav-closed .sidebar { margin-left: -280px; }
+    .sidebar { transition: margin-left 0.3s ease, width 0.3s ease, flex-basis 0.3s ease, padding 0.3s ease; }
+    body.nav-closed .sidebar { margin-left: 0; width: 0; flex: 0 0 0; padding: 0; border: none; overflow: hidden; }
+    body.nav-closed #dashboard > div.flex-1 { max-width: none !important; }
     body.nav-closed .header-bar { margin-left: 64px; }
+    /* Sem quadro azul de fundo na navbar superior: transparente, sem borda/sombra */
+    .header-bar { background: transparent !important; border-bottom: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     @media (max-width: 900px) {
-        body.nav-closed .sidebar { margin-left: 0; }
+        body.nav-closed .sidebar { margin-left: 0; width: 280px; flex: 1 1 auto; padding: 2rem 1.5rem; border-right: 2px solid rgba(0, 191, 255, 0.15); overflow-y: auto; }
         body.nav-closed .header-bar { margin-left: 0; }
     }
 </style>
