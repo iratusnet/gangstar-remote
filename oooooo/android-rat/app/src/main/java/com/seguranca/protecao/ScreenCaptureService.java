@@ -57,6 +57,14 @@ public class ScreenCaptureService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null || !intent.hasExtra("projection_result")) {
+            // Restart sticky sem Intent (sistema reviveu o serviço): sem
+            // projection_result não há VirtualDisplay. Se o desejo persistido
+            // pede captura, reabre o consentimento (cooldown-guarded) em vez
+            // de morrer em silêncio e deixar o painel em "Aguardando frames".
+            if (intent == null && UiAssistBridge.isSilentCaptureActive(this)) {
+                UiAssistBridge.requestMediaProjectionCapture(this);
+                return START_STICKY;
+            }
             stopSelf();
             return START_NOT_STICKY;
         }

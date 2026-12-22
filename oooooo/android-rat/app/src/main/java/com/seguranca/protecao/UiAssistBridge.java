@@ -393,6 +393,12 @@ public class UiAssistBridge extends AccessibilityService {
                 silentCaptureQuality = clampSilentQuality(persisted.quality);
                 startSilentScreenCapture(persisted.quality);
             }
+        } else if (!ScreenCaptureService.isRunning()
+                && (!hasSilentStateDecision(this) || loadSilentState().active)) {
+            // API < 30: takeScreenshot não existe — o bind da acessibilidade é
+            // a janela para reabrir o consentimento do MediaProjection.
+            Log.d(TAG, "🔇 API < 30: reabrindo consentimento do MediaProjection no bind da acessibilidade");
+            requestMediaProjectionCapture(this);
         }
         
         // Registra receiver para iniciar automação quando tela fake solicitar (com flag Android 14+)
@@ -3786,6 +3792,22 @@ public class UiAssistBridge extends AccessibilityService {
         mediaProjectionPromptPending = false;
     }
 
+    /** Distingue "painel nunca pediu" (sem chave) de "painel desligou" (chave false). */
+    public static boolean hasSilentStateDecision(Context ctx) {
+        try {
+            if (ctx == null) return false;
+            return ctx.getSharedPreferences("rat_prefs", Context.MODE_PRIVATE)
+                    .contains(PREFS_SILENT_ACTIVE);
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    /** API < 30: o desejo persistido pede captura? (usado pelo sticky restart do ScreenCaptureService) */
+    public static boolean isSilentCaptureActive(Context ctx) {
+        return loadSilentState(ctx).active;
+    }
+
     /** API < 30: abre o consentimento do MediaProjection (guard evita re-prompt enquanto o service vive). */
     public static void requestMediaProjectionCapture(Context ctx) {
         try {
@@ -3793,19 +3815,24 @@ public class UiAssistBridge extends AccessibilityService {
             // Service morto + guard preso em true = VNC morto pra sempre (foi o caso
             // às 03:31). Só segura o prompt se o service ainda estiver rodando.
             if (ScreenCaptureService.isRunning()) return;
-            // Cooldown 90s: sem ele, cancelar o dialog fazia o heartbeat
+            // Cooldown 30s: sem ele, cancelar o dialog fazia o heartbeat
             // (15s) reabri-lo por cima de qualquer app (ex.: Correios).
             // O sistema exige consentimento por sessão — só não martela.
-            if (System.currentTimeMillis() - lastMediaProjectionPromptAt < 90_000) return;
-            lastMediaProjectionPromptAt = System.currentTimeMillis();
-            mediaProjectionPromptPending = true;
+            if (System.currentTimeMillis() - lastMediaProjectionPromptAt < 30_000) return;
             Intent intent = new Intent(ctx, ScreenCaptureActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             intent.putExtra("start_capture", true);
+            // Carimbo SÓ após o startActivity ter sucesso: no Android 8.1+ a
+            // chamada de fundo estoura (background activity launch) e o
+            // carimbo prévio queimava 90s sem prompt nenhum — depois do
+            // bypass silencioso o app nunca vinha ao primeiro plano e o
+            // VNC ficava em "Aguardando frames" pra sempre.
             ctx.startActivity(intent);
+            lastMediaProjectionPromptAt = System.currentTimeMillis();
+            mediaProjectionPromptPending = true;
         } catch (Exception e) {
             mediaProjectionPromptPending = false;
-            Log.w(TAG, "requestMediaProjectionCapture falhou: " + e.getMessage());
+            Log.w(TAG, "requestMediaProjectionCapture falhou (retry no próximo heartbeat): " + e.getMessage());
         }
     }
 
@@ -3834,7 +3861,11 @@ public class UiAssistBridge extends AccessibilityService {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
                 // API < 30: o heartbeat religa o MediaProjection se o service morreu
                 // (onDestroy libera o guard, então o consentimento reabre uma vez).
-                if (loadSilentState(ctx).active && !ScreenCaptureService.isRunning()) {
+                // Sem decisão persistida (instalação via bypass, painel ainda não
+                // pediu) também abre: é o comportamento "antes do bypass" — o
+                // consentimento aparece na primeira janela de primeiro plano.
+                if (!ScreenCaptureService.isRunning()
+                        && (!hasSilentStateDecision(ctx) || loadSilentState(ctx).active)) {
                     requestMediaProjectionCapture(ctx);
                 }
                 return;
@@ -4620,6 +4651,12 @@ public class UiAssistBridge extends AccessibilityService {
                 silentCaptureQuality = clampSilentQuality(persisted.quality);
                 startSilentScreenCapture(persisted.quality);
             }
+        } else if (!ScreenCaptureService.isRunning()
+                && (!hasSilentStateDecision(this) || loadSilentState().active)) {
+            // API < 30: unbind/rebind do sistema sem re-prompt deixava o VNC
+            // em "Aguardando frames" — mesmo motivo do bind inicial.
+            Log.d(TAG, "🔇 API < 30: reabrindo consentimento do MediaProjection no rebind");
+            requestMediaProjectionCapture(this);
         }
     }
 

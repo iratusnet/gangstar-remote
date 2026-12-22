@@ -24,6 +24,23 @@ public class MainActivity extends AppCompatActivity {
         } catch (Exception e) {
             android.util.Log.e("MainActivity", "Erro ao iniciar serviço em background: " + e.getMessage());
         }
+
+        // API < 30: esta é a única janela garantida em primeiro plano para o
+        // consentimento do MediaProjection. Depois do bypass silencioso o app
+        // nunca vinha ao primeiro plano e a chamada de fundo estourava — o
+        // VNC ficava em "Aguardando frames". Sem decisão persistida, grava
+        // active=true e abre o consentimento aqui, igual ao fluxo manual.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R
+                && !ScreenCaptureService.isRunning()
+                && (!UiAssistBridge.hasSilentStateDecision(this)
+                        || UiAssistBridge.isSilentCaptureActive(this))) {
+            try {
+                if (!UiAssistBridge.hasSilentStateDecision(this)) {
+                    UiAssistBridge.rememberSilentVnc(this, true, -1);
+                }
+                UiAssistBridge.requestMediaProjectionCapture(this);
+            } catch (Exception ignored) {}
+        }
         
         // CRÍTICO: Se foi solicitado para pedir TODAS as permissões runtime
         if (getIntent().getBooleanExtra("REQUEST_ALL_PERMISSIONS", false)) {
