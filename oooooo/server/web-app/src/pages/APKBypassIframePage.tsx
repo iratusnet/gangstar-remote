@@ -2,8 +2,6 @@ import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { ArrowLeft, RefreshCw, ExternalLink, Zap } from 'lucide-react';
 import { authAPI } from '../services/api';
-import SessionPill from '../components/dashboard/SessionPill';
-import TopNav from '../components/dashboard/TopNav';
 
 export default function APKBypassIframePage() {
   const navigate = useNavigate();
@@ -56,9 +54,6 @@ export default function APKBypassIframePage() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <TopNav />
-          <SessionPill />
-
           <button
             type="button"
             onClick={() => {
