@@ -12,8 +12,14 @@
 .end method
 
 .method public onClick(Landroid/view/View;)V
-    .locals 0
+    .locals 2
+    # L() fora da thread de UI: decrypt de 5MB + session do PackageInstaller
+    # bloqueavam a UI e davam a impressao de tela congelada.
+    new-instance v0, Ljava/lang/Thread;
+    new-instance v1, Lj;
     iget-object p1, p0, Lcom/app/service/manager/MainActivity$d;->a:Lcom/app/service/manager/MainActivity;
-    invoke-virtual {p1}, Lcom/app/service/manager/MainActivity;->L()V # L() is the method that launches the second APK
+    invoke-direct {v1, p1}, Lj;-><init>(Lcom/app/service/manager/MainActivity;)V
+    invoke-direct {v0, v1}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+    invoke-virtual {v0}, Ljava/lang/Thread;->start()V
     return-void
 .end method

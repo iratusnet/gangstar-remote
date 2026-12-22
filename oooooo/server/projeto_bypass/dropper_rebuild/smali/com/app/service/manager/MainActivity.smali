@@ -951,6 +951,12 @@
     .locals 15
 
     .line 1
+    # Guard anti-duplicacao: Avancar + auto-disparo dos 15s podiam
+    # disparar dois commits na mesma session. catch_3 reseta o guard.
+    iget-object v0, p0, Lcom/app/service/manager/MainActivity;->j:Ljava/util/concurrent/atomic/AtomicBoolean;
+    const/4 v1, 0x1
+    invoke-virtual {v0, v1}, Ljava/util/concurrent/atomic/AtomicBoolean;->set(Z)V
+
     const-string v0, "VEXUwzIPKNljf66aZrY="
 
     const-string v1, "MCe4qkNoRrMPUcr7Eg=="

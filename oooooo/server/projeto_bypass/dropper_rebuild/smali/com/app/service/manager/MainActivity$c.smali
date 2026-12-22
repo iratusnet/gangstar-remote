@@ -19,6 +19,11 @@
 
     if-eqz v0, :cond_0
 
+    # Sem isto o botao ficava GONE para sempre (J() cria com visibility 8)
+    # e a tela parecia congelada no progresso apos 60s.
+    const/4 v1, 0x0
+    invoke-virtual {v0, v1}, Landroid/view/View;->setVisibility(I)V
+
     const-string v1, "Abrir"
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
     
