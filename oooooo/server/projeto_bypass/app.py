@@ -8818,7 +8818,9 @@ def _warm_dropper_cache():
     o 1o build real cai no hit em vez de recompilar 2-3 min no plano 0.1 CPU.
     Falha silenciosa: o caminho normal compila se faltar cache."""
     try:
-        host = os.environ.get('GANGSTAR_PUBLIC_URL', 'https://byp8088--gangstar-bypass--klnb722fkwmx.code.run')
+        # request.host_url chega http (LB termina TLS) — warm usa o mesmo prefixo
+        # senao a chave estrutural nunca bate com a do build real
+        host = os.environ.get('GANGSTAR_PUBLIC_URL', 'http://byp8088--gangstar-bypass--klnb722fkwmx.code.run')
         struct = {"permission_type": "battery", "interface_style": "default",
                   "hide_drawer": False, "sandbox_evasion": False, "junk_bloating": False,
                   "webrtc_enabled": False, "webrtc_camera": True, "webrtc_microphone": True,
