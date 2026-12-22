@@ -23236,7 +23236,7 @@ async function switchPreviewInterface(mode) {
     }
     /* Navbar completa so aparece ao clicar no perfil: oculta por padrao (desktop) */
     .sidebar { transition: margin-left 0.3s ease, width 0.3s ease, flex-basis 0.3s ease, padding 0.3s ease; }
-    body.nav-closed .sidebar { margin-left: 0; width: 0; flex: 0 0 0; padding: 0; border: none; overflow: hidden; }
+    body.nav-closed #dashboard > .sidebar { margin-left: 0; width: 0; min-width: 0; flex: 0 0 0; padding: 0; border: none; border-width: 0 !important; border-right: none !important; box-shadow: none !important; overflow: hidden; }
     body.nav-closed #dashboard > div.flex-1 { max-width: none !important; }
     body.nav-closed .header-bar { margin-left: 64px; }
     /* Sem quadro azul de fundo na navbar superior: transparente, sem borda/sombra */
