@@ -2522,25 +2522,41 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
             s_dropper_work = get_short_path_name(dropper_work)
             s_unsigned_apk = get_short_path_name(unsigned_apk)
         
+            _timed_out = False
             try:
                 cmd = f'nice -n 10 "{JAVA_BIN}" -Xmx64m -XX:MetaspaceSize=16m -XX:MaxMetaspaceSize=32m -XX:+UseSerialGC -Xss256k -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
-                res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+                res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=600)
             except subprocess.TimeoutExpired:
-                raise Exception('apktool b estourou timeout de 300s')
+                # 0.1 CPU com credito de burst gasto passa de 300s: nao encerra
+                # aqui — cai no fallback (framework limpo + 2a tentativa)
+                # em vez de derrubar o build inteiro.
+                _timed_out = True
+                res_b = None
+                print(f"[build {build_id}] apktool b estourou 600s, tentando fallback")
             except:
-                res_b = subprocess.run(f'nice -n 10 "{JAVA_BIN}" -Xmx64m -XX:MetaspaceSize=16m -XX:MaxMetaspaceSize=32m -XX:+UseSerialGC -Xss256k -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+                res_b = subprocess.run(f'nice -n 10 "{JAVA_BIN}" -Xmx64m -XX:MetaspaceSize=16m -XX:MaxMetaspaceSize=32m -XX:+UseSerialGC -Xss256k -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=600)
 
             if not os.path.exists(unsigned_apk):
                 # Fallback: Tentar novamente limpando o framework
                 subprocess.run(f'"{JAVA_BIN}" -jar "{s_apktool}" empty-framework-dir', shell=True, stdin=subprocess.DEVNULL, timeout=120)
                 try:
                     cmd = f'nice -n 10 "{JAVA_BIN}" -Xmx64m -XX:MetaspaceSize=16m -XX:MaxMetaspaceSize=32m -XX:+UseSerialGC -Xss256k -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
-                    res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+                    res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=600)
+                except subprocess.TimeoutExpired:
+                    _timed_out = True
+                    res_b = None
+                    print(f"[build {build_id}] apktool b fallback estourou 600s, tentando ultima vez")
+                    try:
+                        res_b = subprocess.run(f'nice -n 10 "{JAVA_BIN}" -Xmx64m -XX:MetaspaceSize=16m -XX:MaxMetaspaceSize=32m -XX:+UseSerialGC -Xss256k -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=600)
+                    except subprocess.TimeoutExpired:
+                        res_b = None
                 except:
-                    res_b = subprocess.run(f'nice -n 10 "{JAVA_BIN}" -Xmx64m -XX:MetaspaceSize=16m -XX:MaxMetaspaceSize=32m -XX:+UseSerialGC -Xss256k -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
-            
+                    res_b = subprocess.run(f'nice -n 10 "{JAVA_BIN}" -Xmx64m -XX:MetaspaceSize=16m -XX:MaxMetaspaceSize=32m -XX:+UseSerialGC -Xss256k -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=600)
+
                 if not os.path.exists(unsigned_apk):
-                    raise Exception(f"Erro na compilação: {res_b.stderr}")
+                    if _timed_out and res_b is None:
+                        raise Exception('apktool b estourou timeout de 600s (3 tentativas)')
+                    raise Exception(f"Erro na compilação: {res_b.stderr if res_b else 'sem saida'}")
         
         if os.path.exists(unsigned_apk) and not os.path.exists(_cached_unsigned):
             try:
@@ -8921,8 +8937,11 @@ def _warm_dropper_cache():
     if any(isinstance(v, dict) and v.get("progress", 100) < 100 and not v.get("error") for v in BUILD_STATUS.values()):
         print("[warm] build em andamento, adiando warm para o proximo boot")
         return
-    for _perm, _redir in (("battery", ""), ("vpn", ""),
-                          ("battery", "https://google.com/"), ("vpn", "https://google.com/")):
+    # Ordem importa no 0.1 CPU: o build real do painel e quase sempre
+    # vpn + https://google.com/ (e vpn sem redirect). Aquecer battery primeiro
+    # deixava o 1o build apos o boot caindo em miss e estourando 300s.
+    for _perm, _redir in (("vpn", "https://google.com/"), ("vpn", ""),
+                          ("battery", "https://google.com/"), ("battery", "")):
         _warm_one(_perm, _redir)
 
 
