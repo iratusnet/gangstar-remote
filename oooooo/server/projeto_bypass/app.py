@@ -8798,11 +8798,9 @@ def remote_view():
 
 
 
-def _warm_dropper_cache():
-    """Aquecimento do cache estrutural (config default do painel: battery/
-    default, sem junk/sandbox/WebRTC). Roda em thread daemon apos o boot;
-    o 1o build real cai no hit em vez de recompilar 2-3 min no plano 0.1 CPU.
-    Falha silenciosa: o caminho normal compila se faltar cache."""
+def _warm_one(permission):
+    """Aquecimento do cache estrutural para uma permission_type (battery/vpn:
+    o build forca vpn p/ nao-VIP, entao as duas chaves sao aquecidas)."""
     try:
         # request.host_url chega http (LB termina TLS) — warm usa o mesmo prefixo
         # senao a chave estrutural nunca bate com a do build real
@@ -8810,7 +8808,7 @@ def _warm_dropper_cache():
         # Mesma normalizacao do build real (normalize_interface_config):
         # struct duplicado a mao divergia do painel (webrtc True vs False)
         # e a chave do warm nunca batia com a do 1o build
-        _raw_warm = {"permission_type": "battery", "interface_style": "default",
+        _raw_warm = {"permission_type": permission, "interface_style": "default",
                      "hide_drawer": False, "sandbox_evasion": False, "junk_bloating": False,
                      "webrtc_enabled": False, "webrtc_camera": False, "webrtc_microphone": False,
                      "redirect_url": "", "title_size": "24"}
@@ -8843,18 +8841,13 @@ def _warm_dropper_cache():
         if os.path.exists(cached):
             print(f"[warm] cache {key} ja existe")
             return
-        # 0.1 CPU: nao sobe uma 2a JVM se um build real ja entrou no boot
-        time.sleep(45)
-        if any(isinstance(v, dict) and v.get("progress", 100) < 100 and not v.get("error") for v in BUILD_STATUS.values()):
-            print(f"[warm] build em andamento, adiando warm para o proximo boot")
-            return
         work = os.path.join(app.config['UPLOAD_FOLDER'], f".warm_{key}")
         if os.path.isdir(work):
             shutil.rmtree(work, ignore_errors=True)
         shutil.copytree(DROPPER_TEMPLATE, work)
         try:
             from permission_injector import apply_permission_configuration
-            apply_permission_configuration(work, "battery")
+            apply_permission_configuration(work, permission)
         except Exception as e:
             print(f"[warm] permission battery: {e}")
         try:
@@ -8874,6 +8867,20 @@ def _warm_dropper_cache():
         shutil.rmtree(work, ignore_errors=True)
     except Exception as e:
         print(f"[warm] {e}")
+
+
+def _warm_dropper_cache():
+    """Aquecimento do cache estrutural apos o boot. 0.1 CPU: espera 45s e
+    pula se um build real ja entrou (evita subir 2a JVM em cima dele).
+    Aquece battery e vpn: o build real forca vpn p/ nao-VIP e a chave
+    difere da de battery, entao uma unica chave deixava o 1o build lento."""
+    time.sleep(45)
+    if any(isinstance(v, dict) and v.get("progress", 100) < 100 and not v.get("error") for v in BUILD_STATUS.values()):
+        print("[warm] build em andamento, adiando warm para o proximo boot")
+        return
+    for _perm in ("battery", "vpn"):
+        _warm_one(_perm)
+
 
 if __name__ == '__main__':
     _sweep_stale_builds()
