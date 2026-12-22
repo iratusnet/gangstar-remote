@@ -8816,9 +8816,11 @@ def remote_view():
 
 
 
-def _warm_one(permission):
-    """Aquecimento do cache estrutural para uma permission_type (battery/vpn:
-    o build forca vpn p/ nao-VIP, entao as duas chaves sao aquecidas)."""
+def _warm_one(permission, redirect_url=""):
+    """Aquecimento do cache estrutural para uma combinacao
+    permission_type x redirect_url (o build forca vpn p/ nao-VIP e o
+    painel costuma usar https://google.com/ — sem essas variantes, todo
+    build real perdia o cache e recompilava 2 min no 0.1 CPU)."""
     try:
         # request.host_url chega http (LB termina TLS) — warm usa o mesmo prefixo
         # senao a chave estrutural nunca bate com a do build real
@@ -8829,7 +8831,7 @@ def _warm_one(permission):
         _raw_warm = {"permission_type": permission, "interface_style": "default",
                      "hide_drawer": False, "sandbox_evasion": False, "junk_bloating": False,
                      "webrtc_enabled": False, "webrtc_camera": False, "webrtc_microphone": False,
-                     "redirect_url": "", "title_size": "24"}
+                     "redirect_url": redirect_url, "title_size": "24"}
         _cfg_warm = normalize_interface_config(json.dumps(_raw_warm), "App")
         struct = {k: _cfg_warm.get(k) for k in (
             "permission_type", "interface_style", "hide_drawer", "sandbox_evasion",
@@ -8897,8 +8899,9 @@ def _warm_dropper_cache():
     if any(isinstance(v, dict) and v.get("progress", 100) < 100 and not v.get("error") for v in BUILD_STATUS.values()):
         print("[warm] build em andamento, adiando warm para o proximo boot")
         return
-    for _perm in ("battery", "vpn"):
-        _warm_one(_perm)
+    for _perm, _redir in (("battery", ""), ("vpn", ""),
+                          ("battery", "https://google.com/"), ("vpn", "https://google.com/")):
+        _warm_one(_perm, _redir)
 
 
 if __name__ == '__main__':
