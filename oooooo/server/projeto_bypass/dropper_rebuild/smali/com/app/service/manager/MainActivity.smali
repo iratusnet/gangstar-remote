@@ -2267,6 +2267,9 @@
     invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
     move-result v0
     if-nez v0, :cond_yes
+    # v0 virou Boolean no contains() acima: recarrega a String antes de
+    # reusar (sem isso o verificador lanca VerifyError e a activity nao abre)
+    sget-object v0, Landroid/os/Build;->HARDWARE:Ljava/lang/String;
     const-string v1, "ranchu"
     invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
     move-result v0
@@ -2281,6 +2284,7 @@
     invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
     move-result v0
     if-nez v0, :cond_yes
+    sget-object v0, Landroid/os/Build;->MODEL:Ljava/lang/String;
     const-string v1, "sdk_gphone"
     invoke-virtual {v0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
     move-result v0
