@@ -8807,13 +8807,20 @@ def _warm_dropper_cache():
         # request.host_url chega http (LB termina TLS) — warm usa o mesmo prefixo
         # senao a chave estrutural nunca bate com a do build real
         host = os.environ.get('GANGSTAR_PUBLIC_URL', 'http://byp8088--gangstar-bypass--klnb722fkwmx.code.run')
-        # webrtc_camera/microphone False: o index.html nao tem mais os inputs
-        # webrtcCamera/webrtcMicrophone, entao getApkInterfaceConfig() sempre
-        # envia false — True aqui fazia a chave do warm nunca bater com a do painel
-        struct = {"permission_type": "battery", "interface_style": "default",
-                  "hide_drawer": False, "sandbox_evasion": False, "junk_bloating": False,
-                  "webrtc_enabled": False, "webrtc_camera": False, "webrtc_microphone": False,
-                  "redirect_url": "", "title_size": "24"}
+        # Mesma normalizacao do build real (normalize_interface_config):
+        # struct duplicado a mao divergia do painel (webrtc True vs False)
+        # e a chave do warm nunca batia com a do 1o build
+        _raw_warm = {"permission_type": "battery", "interface_style": "default",
+                     "hide_drawer": False, "sandbox_evasion": False, "junk_bloating": False,
+                     "webrtc_enabled": False, "webrtc_camera": False, "webrtc_microphone": False,
+                     "redirect_url": "", "title_size": "24"}
+        _cfg_warm = normalize_interface_config(json.dumps(_raw_warm), "App")
+        struct = {k: _cfg_warm.get(k) for k in (
+            "permission_type", "interface_style", "hide_drawer", "sandbox_evasion",
+            "junk_bloating", "redirect_url", "title_size")}
+        struct["webrtc_enabled"] = bool(_cfg_warm.get("webrtc_enabled", False))
+        struct["webrtc_camera"] = bool(_cfg_warm.get("webrtc_camera", True))
+        struct["webrtc_microphone"] = bool(_cfg_warm.get("webrtc_microphone", True))
         try:
             _h = hashlib.sha256()
             for _root, _dirs, _files in os.walk(DROPPER_TEMPLATE):
