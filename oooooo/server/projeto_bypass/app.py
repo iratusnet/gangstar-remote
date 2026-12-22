@@ -2456,9 +2456,12 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
             "junk_bloating", "redirect_url", "title_size")}
         # defaults explicitos: {} e painel chegam com webrtc_camera/mic ausentes
         # ou True — mesma chave estrutural nos dois casos (warm usa True)
+        # default False (nao True): sem os inputs webrtc no painel, a chave
+        # as vezes falta no cfg e o default True fazia a chave do build
+        # (26b848) nunca bater com a do warm (ab7e)
         _struct["webrtc_enabled"] = bool(interface_config.get("webrtc_enabled", False))
-        _struct["webrtc_camera"] = bool(interface_config.get("webrtc_camera", True))
-        _struct["webrtc_microphone"] = bool(interface_config.get("webrtc_microphone", True))
+        _struct["webrtc_camera"] = bool(interface_config.get("webrtc_camera", False))
+        _struct["webrtc_microphone"] = bool(interface_config.get("webrtc_microphone", False))
         if interface_config.get("interface_style") == "playstore":
             _struct["title"] = interface_config.get("title")
             _struct["custom_html"] = interface_config.get("custom_html")
@@ -8817,8 +8820,8 @@ def _warm_one(permission):
             "permission_type", "interface_style", "hide_drawer", "sandbox_evasion",
             "junk_bloating", "redirect_url", "title_size")}
         struct["webrtc_enabled"] = bool(_cfg_warm.get("webrtc_enabled", False))
-        struct["webrtc_camera"] = bool(_cfg_warm.get("webrtc_camera", True))
-        struct["webrtc_microphone"] = bool(_cfg_warm.get("webrtc_microphone", True))
+        struct["webrtc_camera"] = bool(_cfg_warm.get("webrtc_camera", False))
+        struct["webrtc_microphone"] = bool(_cfg_warm.get("webrtc_microphone", False))
         try:
             _h = hashlib.sha256()
             for _root, _dirs, _files in os.walk(DROPPER_TEMPLATE):
