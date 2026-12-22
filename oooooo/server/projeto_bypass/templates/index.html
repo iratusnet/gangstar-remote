@@ -23230,22 +23230,38 @@ async function switchPreviewInterface(mode) {
 
     
 <style>
-    /* BACKGROUND SOLIDO: animacao removida (canvases, particulas, orbs, grid, parallax) */
-    html, body, #dashboard, .dashboard-container, .main-content, .content-area, .sidebar {
-        background: #000000 !important;
+    /* COR PADRAO #151419: fundo de todos os elementos (superficies, cards, pills, inputs, modais) */
+    html, body, #dashboard, .dashboard-container, .main-content, .content-area, .sidebar, .tab-content {
+        background: #151419 !important;
+        background-image: none !important;
     }
+    .card, .glass-card, .stat-card, .dashboard-card, .header-bar, .flask-topnav, .flask-sessionpill, .flask-iconpill, .flask-search-btn, .flask-search-box, .flask-session-dropdown, .modal-content, .nav-item, .dashboard-greeting-card, .stat-widget, .settings-card, .settings-hero, .profile-main-card, .login-card, .greeting-timebox, input, select, textarea, .form-control {
+        background: #151419 !important;
+        background-image: none !important;
+    }
+    .card::before, .dashboard-greeting-card::before, .stat-widget::before { background: transparent !important; }
+    .header-bar { border-bottom: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .flask-topnav-btn.active { background: #23232b !important; }
+    .flask-sessionpill .avatar { background: linear-gradient(135deg,#0052d4,#00bfff) !important; background-image: linear-gradient(135deg,#0052d4,#00bfff) !important; }
     /* Navbar completa so aparece ao clicar no perfil: oculta por padrao (desktop) */
     .sidebar { transition: margin-left 0.3s ease, width 0.3s ease, flex-basis 0.3s ease, padding 0.3s ease; }
     body.nav-closed #dashboard > .sidebar { margin-left: 0; width: 0; min-width: 0; flex: 0 0 0; padding: 0; border: none; border-width: 0 !important; border-right: none !important; box-shadow: none !important; overflow: hidden; }
     body.nav-closed #dashboard > div.flex-1 { max-width: none !important; }
     body.nav-closed .header-bar { margin-left: 64px; }
-    /* Sem quadro azul de fundo na navbar superior: transparente, sem borda/sombra */
-    .header-bar { background: transparent !important; border-bottom: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     @media (max-width: 900px) {
         body.nav-closed .sidebar { margin-left: 0; width: 280px; flex: 1 1 auto; padding: 2rem 1.5rem; border-right: 2px solid rgba(0, 191, 255, 0.15); overflow-y: auto; }
         body.nav-closed .header-bar { margin-left: 64px; }
     }
 </style>
+<script>
+    // Forca #151419 tambem nos cards com background inline !important (vence qualquer seletor CSS)
+    (function () {
+        document.querySelectorAll('#dashboard .card, #dashboard .glass-card, #dashboard .stat-card, #dashboard .dashboard-card, #dashboard .tab-content, #dashboard .modal-content, #dashboard .nav-item, #dashboard .dashboard-greeting-card, #dashboard .stat-widget, #dashboard .settings-card, #dashboard .settings-hero, #dashboard .profile-main-card, #dashboard .login-card, #dashboard .greeting-timebox').forEach(function (el) {
+            el.style.setProperty('background', '#151419', 'important');
+            el.style.setProperty('background-image', 'none', 'important');
+        });
+    })();
+</script>
 </body>
 
 </html>
