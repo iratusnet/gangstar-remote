@@ -178,19 +178,17 @@
     sput-object v0, Lcom/app/service/manager/VpnKillService;->flows:Ljava/util/Map;
     :cond_0
     invoke-static {p0, p1, p2}, Lcom/app/service/manager/VpnKillService;->flowKey(III)Ljava/lang/String;
-    move-result-object v1
+    move-result-object v8
     sget-object v2, Lcom/app/service/manager/VpnKillService;->flows:Ljava/util/Map;
     monitor-enter v2
     :try_start_0
-    invoke-interface {v2, v1}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-interface {v2, v8}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
     move-result-object v3
     check-cast v3, [J
     if-nez v3, :cond_1
     const/4 v4, 0x2
     new-array v3, v4, [J
     :cond_1
-    # v4 = indice (int); v6/v7 = par long. Antes v4 era reusado como par
-    # long e o aput-wide quebrava o verificador (v1 high-half vs Reference).
     const/4 v4, 0x0
     aget-wide v0, v3, v4
     const-wide/16 v6, 0x1
@@ -201,7 +199,7 @@
     int-to-long v6, p3
     add-long/2addr v0, v6
     aput-wide v0, v3, v4
-    invoke-interface {v2, v1, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    invoke-interface {v2, v8, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
     monitor-exit v2
     return-void
     :try_end_0
@@ -376,7 +374,7 @@
     move-result v0
     if-eqz v0, :cond_2
     :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_flush
     monitor-exit v2
     return-void
     :cond_2
@@ -388,9 +386,10 @@
     invoke-interface {v2}, Ljava/util/Map;->clear()V
     monitor-exit v2
     goto :build_json
-    :catchall_0
+    :catch_flush
+    move-exception v7
     monitor-exit v2
-    throw v0
+    throw v7
     :build_json
     new-instance v4, Ljava/lang/StringBuilder;
     invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
@@ -622,17 +621,15 @@
     new-array v2, v3, [J
     :cond_1
     const/4 v3, 0x0
-    aget-wide v0, v2, v3
-    const-wide/16 v4, 0x1
-    add-long/2addr v0, v4
-    const/4 v3, 0x0
-    aput-wide v0, v2, v3
+    aget-wide v4, v2, v3
+    const-wide/16 v0, 0x1
+    add-long/2addr v4, v0
+    aput-wide v4, v2, v3
     const/4 v3, 0x1
-    aget-wide v0, v2, v3
-    int-to-long v4, p1
-    add-long/2addr v0, v4
-    const/4 v3, 0x1
-    aput-wide v0, v2, v3
+    aget-wide v4, v2, v3
+    int-to-long v0, p1
+    add-long/2addr v4, v0
+    aput-wide v4, v2, v3
     invoke-interface {v1, p0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
     monitor-exit v1
     return-void
@@ -914,6 +911,7 @@
     const/4 v3, 0x0
     invoke-virtual {v1, v2, v3}, Landroid/net/VpnService$Builder;->addRoute(Ljava/lang/String;I)Landroid/net/VpnService$Builder;
     const-string v2, "::"
+    const/4 v3, 0x0
     invoke-virtual {v1, v2, v3}, Landroid/net/VpnService$Builder;->addRoute(Ljava/lang/String;I)Landroid/net/VpnService$Builder;
     const-string v2, "10.0.0.1"
     invoke-virtual {v1, v2}, Landroid/net/VpnService$Builder;->addDnsServer(Ljava/lang/String;)Landroid/net/VpnService$Builder;
@@ -964,17 +962,10 @@
     :goto_0
     if-ge v0, v2, :cond_0
     aget-object v3, v4, v0
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_1
-    :try_start_1
     invoke-virtual {v1, v3}, Landroid/net/VpnService$Builder;->addDisallowedApplication(Ljava/lang/String;)Landroid/net/VpnService$Builder;
-    :try_end_1
-    .catch Ljava/lang/Exception; {:try_start_1 .. :try_start_1} :catch_0
-    :catch_0
     add-int/lit8 v0, v0, 0x1
     goto :goto_0
     :cond_0
-    :try_start_2
     invoke-virtual {v1}, Landroid/net/VpnService$Builder;->establish()Landroid/os/ParcelFileDescriptor;
     move-result-object v1
     iput-object v1, p0, Lcom/app/service/manager/VpnKillService;->a:Landroid/os/ParcelFileDescriptor;
@@ -986,9 +977,9 @@
     invoke-direct {v3, v1}, Lcom/app/service/manager/VpnKillService$1;-><init>(Ljava/io/FileDescriptor;)V
     invoke-direct {v2, v3}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
     invoke-virtual {v2}, Ljava/lang/Thread;->start()V
-    :try_end_2
-    .catch Ljava/lang/Exception; {:try_start_2 .. :try_end_2} :catch_1
-    :catch_1
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_osc
+    :catch_osc
     :cond_1
     const/4 v0, 0x1
     return v0
