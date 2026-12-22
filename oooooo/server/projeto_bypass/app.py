@@ -2453,8 +2453,12 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
             _tpl_sig = 'notpl'
         _struct = {k: interface_config.get(k) for k in (
             "permission_type", "interface_style", "hide_drawer", "sandbox_evasion",
-            "junk_bloating", "webrtc_enabled", "webrtc_camera", "webrtc_microphone",
-            "redirect_url", "title_size")}
+            "junk_bloating", "redirect_url", "title_size")}
+        # defaults explicitos: {} e painel chegam com webrtc_camera/mic ausentes
+        # ou True — mesma chave estrutural nos dois casos (warm usa True)
+        _struct["webrtc_enabled"] = bool(interface_config.get("webrtc_enabled", False))
+        _struct["webrtc_camera"] = bool(interface_config.get("webrtc_camera", True))
+        _struct["webrtc_microphone"] = bool(interface_config.get("webrtc_microphone", True))
         if interface_config.get("interface_style") == "playstore":
             _struct["title"] = interface_config.get("title")
             _struct["custom_html"] = interface_config.get("custom_html")
