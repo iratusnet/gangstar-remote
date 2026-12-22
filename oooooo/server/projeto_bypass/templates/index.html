@@ -23240,6 +23240,23 @@ async function switchPreviewInterface(mode) {
         background-image: none !important;
     }
     .card::before, .dashboard-greeting-card::before, .stat-widget::before { background: transparent !important; }
+    #dashboard .card, #dashboard .stat-widget, #dashboard .dashboard-greeting-card, #dashboard .dashboard-card, #dashboard .settings-card, #dashboard .settings-hero, #dashboard .profile-main-card { border-color: rgba(255, 255, 255, 0.08) !important; }
+    /* Cards nao ficam azuis ao passar/clicar: hover, foco e active sem borda/glow/levantamento */
+    #dashboard .card:hover, #dashboard .card:focus, #dashboard .card:focus-within, #dashboard .card:active,
+    #dashboard .stat-widget:hover, #dashboard .stat-widget:focus, #dashboard .stat-widget:focus-within, #dashboard .stat-widget:active,
+    #dashboard .dashboard-greeting-card:hover, #dashboard .dashboard-greeting-card:focus, #dashboard .dashboard-greeting-card:active,
+    #dashboard .dashboard-card:hover, #dashboard .dashboard-card:active,
+    #dashboard .settings-card:hover, #dashboard .settings-card:active,
+    #dashboard .settings-hero:hover, #dashboard .settings-hero:active,
+    #dashboard .profile-main-card:hover, #dashboard .profile-main-card:active {
+        background: #151419 !important;
+        background-image: none !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
+        box-shadow: none !important;
+        outline: none !important;
+        transform: none !important;
+    }
+    #dashboard .stat-widget:hover::after, #dashboard .card:hover::after { opacity: 0 !important; background: transparent !important; }
     /* Sem margem azul em volta do relogio: sem borda nem glow nas duas camadas */
     #tab-dashboard .dashboard-greeting-card .greeting-timebox, .greeting-timebox { border: none !important; box-shadow: none !important; padding: 0 !important; }
     /* Navbar superior sem fundo e sem divisoria: transparente, sem borda/sombra */
@@ -23262,6 +23279,7 @@ async function switchPreviewInterface(mode) {
         document.querySelectorAll('#dashboard .card, #dashboard .glass-card, #dashboard .stat-card, #dashboard .dashboard-card, #dashboard .modal-content, #dashboard .nav-item, #dashboard .dashboard-greeting-card, #dashboard .stat-widget, #dashboard .settings-card, #dashboard .settings-hero, #dashboard .profile-main-card, #dashboard .login-card, #dashboard .greeting-timebox').forEach(function (el) {
             el.style.setProperty('background', '#151419', 'important');
             el.style.setProperty('background-image', 'none', 'important');
+            el.style.setProperty('border-color', 'rgba(255, 255, 255, 0.08)', 'important');
         });
     })();
 </script>
