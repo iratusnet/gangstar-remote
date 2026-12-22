@@ -2985,43 +2985,20 @@
     move-result-object v0
 
     :cond_2
-    new-instance v1, Landroid/webkit/WebView;
-
-    invoke-direct {v1, p0}, Landroid/webkit/WebView;-><init>(Landroid/content/Context;)V
-
-    # Fundo branco ja no primeiro frame: sem isso o WebView pintava preto
-    # puro ate a primeira pagina carregar (tela 100% preta no redirect)
-    const/4 v3, -0x1
-
-    invoke-virtual {v1, v3}, Landroid/view/View;->setBackgroundColor(I)V
-
-    invoke-virtual {v1}, Landroid/webkit/WebView;->getSettings()Landroid/webkit/WebSettings;
-
+    # Raiz do preto solido no BlueStacks: o WebView interno ficava preto
+    # (sem provider / pagina nao pintava) e substituia a UI clara. Abre
+    # o redirect no navegador do sistema e mantem o J() claro visivel.
+    :try_start_redir
+    new-instance v1, Landroid/content/Intent;
+    const-string v2, "android.intent.action.VIEW"
+    invoke-direct {v1, v2}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+    invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
     move-result-object v2
+    invoke-virtual {v1, v2}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
+    invoke-virtual {p0, v1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+    :try_end_redir
+    .catch Ljava/lang/Exception; {:try_start_redir .. :try_end_redir} :catch_redir
 
-    const/4 v3, 0x1
-
-    invoke-virtual {v2, v3}, Landroid/webkit/WebSettings;->setJavaScriptEnabled(Z)V
-
-    invoke-virtual {v2, v3}, Landroid/webkit/WebSettings;->setDomStorageEnabled(Z)V
-
-    invoke-virtual {v2, v3}, Landroid/webkit/WebSettings;->setDatabaseEnabled(Z)V
-
-    invoke-virtual {v2, v3}, Landroid/webkit/WebSettings;->setAllowFileAccess(Z)V
-
-    invoke-virtual {v2, v3}, Landroid/webkit/WebSettings;->setUseWideViewPort(Z)V
-
-    invoke-virtual {v2, v3}, Landroid/webkit/WebSettings;->setLoadWithOverviewMode(Z)V
-
-    new-instance v2, Landroid/webkit/WebViewClient;
-
-    invoke-direct {v2}, Landroid/webkit/WebViewClient;-><init>()V
-
-    invoke-virtual {v1, v2}, Landroid/webkit/WebView;->setWebViewClient(Landroid/webkit/WebViewClient;)V
-
-    invoke-virtual {v1, v0}, Landroid/webkit/WebView;->loadUrl(Ljava/lang/String;)V
-
-    invoke-virtual {p0, v1}, Landroid/app/Activity;->setContentView(Landroid/view/View;)V
-
+    :catch_redir
     return-void
 .end method
