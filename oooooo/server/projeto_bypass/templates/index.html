@@ -13213,12 +13213,17 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
                 tempoEl.textContent = 'Concluído!';
                 return;
             }
-            const elapsed = (Date.now() - tempoInicio) / 1000;
-            const totalEstimated = (elapsed / safeProgress) * 100;
-            const remaining = Math.max(1, totalEstimated - elapsed);
-            if (!Number.isFinite(remaining)) {
-                tempoEl.textContent = 'Calculando tempo...';
-                return;
+            // Durações reais medidas por etapa (o linear antigo dizia ~10s em 80%,
+            // mas Compilar (apktool b) + Assinar somam ~85s). Tabela = tempo
+            // restante a partir do início da etapa atual, em segundos.
+            const STAGE_REMAINING = [
+                [15, 108], [20, 103], [30, 98], [60, 95],
+                [70, 93], [80, 88], [90, 43], [100, 0]
+            ];
+            let remaining = 108;
+            for (const [threshold, secs] of STAGE_REMAINING) {
+                if (safeProgress < threshold) { remaining = secs; break; }
+                remaining = secs;
             }
             tempoEl.textContent = remaining > 60
                 ? `Aproximadamente ${Math.floor(remaining / 60)}m ${Math.floor(remaining % 60)}s restantes`
