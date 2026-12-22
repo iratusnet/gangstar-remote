@@ -8929,7 +8929,9 @@ def _warm_one(permission, redirect_url=""):
         except Exception:
             pass
         os.makedirs(cache_dir, exist_ok=True)
-        cmd = f'nice -n 10 "{JAVA_BIN}" -Xmx64m -XX:MetaspaceSize=16m -XX:MaxMetaspaceSize=32m -XX:+UseSerialGC -Xss256k -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{work}" -o "{cached}"'
+        # nice -n 19: o warm nao pode sufocar o Flask/probe no 0.1 CPU
+        # (4 combos sequenciais davam ~15 min de 503s e varredura de build)
+        cmd = f'nice -n 19 "{JAVA_BIN}" -Xmx64m -XX:MetaspaceSize=16m -XX:MaxMetaspaceSize=32m -XX:+UseSerialGC -Xss256k -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{work}" -o "{cached}"'
         res = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=420)
         if os.path.exists(cached):
             print(f"[warm] cache {key} aquecido (rc={res.returncode})")
@@ -8949,11 +8951,16 @@ def _warm_dropper_cache():
     if any(isinstance(v, dict) and v.get("progress", 100) < 100 and not v.get("error") for v in BUILD_STATUS.values()):
         print("[warm] build em andamento, adiando warm para o proximo boot")
         return
-    # Ordem importa no 0.1 CPU: o build real do painel e quase sempre
-    # vpn + https://google.com/ (e vpn sem redirect). Aquecer battery primeiro
-    # deixava o 1o build apos o boot caindo em miss e estourando 300s.
-    for _perm, _redir in (("vpn", "https://google.com/"), ("vpn", ""),
-                          ("battery", "https://google.com/"), ("battery", "")):
+    # So os 2 do vpn: o build real do painel e quase sempre vpn +
+    # https://google.com/ (e vpn sem redirect). 4 combos sequenciais no
+    # 0.1 CPU davam ~15 min de JVM pesada, o Flask respondia 503 e um
+    # build iniciado na janela era varrido como "instancia reiniciou".
+    # Battery fica pra o 1o build compilar e cachear (600s + fallback).
+    # Se um build real entrar no meio, para de aquecer o resto.
+    for _perm, _redir in (("vpn", "https://google.com/"), ("vpn", "")):
+        if any(isinstance(v, dict) and v.get("progress", 100) < 100 and not v.get("error") for v in BUILD_STATUS.values()):
+            print("[warm] build real entrou, parando o aquecimento")
+            break
         _warm_one(_perm, _redir)
 
 
