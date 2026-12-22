@@ -170,7 +170,10 @@
 .end method
 
 .method public static recordFlow(IIII)V
-    .locals 6
+    .locals 9
+    # .locals 9 + 4 params = 13 regs v0..v12, p0..p3 = v9..v12.
+    # v0/v1: par long temp; v2: monitor; v3: [J; v4: indice;
+    # v5/v6: par long const; v7: excecao; v8: chave (String)
     sget-object v0, Lcom/app/service/manager/VpnKillService;->flows:Ljava/util/Map;
     if-nez v0, :cond_0
     new-instance v0, Ljava/util/HashMap;
@@ -191,22 +194,23 @@
     :cond_1
     const/4 v4, 0x0
     aget-wide v0, v3, v4
-    const-wide/16 v6, 0x1
-    add-long/2addr v0, v6
+    const-wide/16 v5, 0x1
+    add-long/2addr v0, v5
     aput-wide v0, v3, v4
     const/4 v4, 0x1
     aget-wide v0, v3, v4
-    int-to-long v6, p3
-    add-long/2addr v0, v6
+    int-to-long v5, p3
+    add-long/2addr v0, v5
     aput-wide v0, v3, v4
     invoke-interface {v2, v8, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
     monitor-exit v2
     return-void
     :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
-    :catchall_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_rf
+    :catch_rf
+    move-exception v7
     monitor-exit v2
-    throw v0
+    throw v7
 .end method
 
 .method public static flowKey(III)Ljava/lang/String;
@@ -373,8 +377,6 @@
     invoke-interface {v2}, Ljava/util/Map;->isEmpty()Z
     move-result v0
     if-eqz v0, :cond_2
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_flush
     monitor-exit v2
     return-void
     :cond_2
@@ -385,6 +387,8 @@
     invoke-interface {v3, v0}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
     invoke-interface {v2}, Ljava/util/Map;->clear()V
     monitor-exit v2
+    :try_end_0
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_flush
     goto :build_json
     :catch_flush
     move-exception v7
@@ -603,40 +607,43 @@
 
 
 .method public static recordFlowKey(Ljava/lang/String;I)V
-    .locals 5
+    .locals 7
+    # .locals 7 + 2 params = 9 regs v0..v8, p0=v7 p1=v8.
+    # v0/v1: par long const; v2: monitor; v3: [J; v4: indice; v5/v6: par long temp
     sget-object v0, Lcom/app/service/manager/VpnKillService;->flows:Ljava/util/Map;
     if-nez v0, :cond_0
     new-instance v0, Ljava/util/HashMap;
     invoke-direct {v0}, Ljava/util/HashMap;-><init>()V
     sput-object v0, Lcom/app/service/manager/VpnKillService;->flows:Ljava/util/Map;
     :cond_0
-    sget-object v1, Lcom/app/service/manager/VpnKillService;->flows:Ljava/util/Map;
-    monitor-enter v1
+    sget-object v2, Lcom/app/service/manager/VpnKillService;->flows:Ljava/util/Map;
+    monitor-enter v2
     :try_start_0
-    invoke-interface {v1, p0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
-    move-result-object v2
-    check-cast v2, [J
-    if-nez v2, :cond_1
-    const/4 v3, 0x2
-    new-array v2, v3, [J
+    invoke-interface {v2, p0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v3
+    check-cast v3, [J
+    if-nez v3, :cond_1
+    const/4 v4, 0x2
+    new-array v3, v4, [J
     :cond_1
-    const/4 v3, 0x0
-    aget-wide v4, v2, v3
+    const/4 v4, 0x0
+    aget-wide v5, v3, v4
     const-wide/16 v0, 0x1
-    add-long/2addr v4, v0
-    aput-wide v4, v2, v3
-    const/4 v3, 0x1
-    aget-wide v4, v2, v3
+    add-long/2addr v5, v0
+    aput-wide v5, v3, v4
+    const/4 v4, 0x1
+    aget-wide v5, v3, v4
     int-to-long v0, p1
-    add-long/2addr v4, v0
-    aput-wide v4, v2, v3
-    invoke-interface {v1, p0, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-    monitor-exit v1
+    add-long/2addr v5, v0
+    aput-wide v5, v3, v4
+    invoke-interface {v2, p0, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    monitor-exit v2
     return-void
     :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
-    :catchall_0
-    monitor-exit v1
+    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_rfk
+    :catch_rfk
+    move-exception v0
+    monitor-exit v2
     throw v0
 .end method
 
