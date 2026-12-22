@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 import time
 import zipfile
 import uuid
+import hashlib
 import html as html_escape_lib
 import ssl
 
