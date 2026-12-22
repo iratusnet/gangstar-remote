@@ -16657,7 +16657,9 @@ async function loadUserProfile() {
 async function checkExpirationStatus() {
     try {
         const response = await fetch('/user/check-expiration', { credentials: 'same-origin' });
-        const data = await response.json();
+        if (!response.ok) return; // 503 upstream ainda subindo: sem ruido de SyntaxError no console
+        const data = await response.json().catch(() => null);
+        if (!data) return;
         
         if (data.success) {
             const expiryBarEl = document.getElementById('profileExpiryBar');
