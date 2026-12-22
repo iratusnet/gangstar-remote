@@ -18076,8 +18076,10 @@ function getOrCreateDeviceId() {
         const selectEl = document.getElementById('globalServerStatusSelect');
         if (selectEl) {
             const statusRes = await fetch('/api/server-status');
-            const statusData = await statusRes.json();
-            selectEl.value = statusData.status || 'operational';
+            if (statusRes.ok) {
+                const statusData = await statusRes.json();
+                selectEl.value = statusData.status || 'operational';
+            }
         }
         
         // Carrega configurações do Telegram se for admin
@@ -18085,6 +18087,7 @@ function getOrCreateDeviceId() {
         if (checkTrial) {
             try {
                 const tgRes = await fetch('/admin/telegram-notifications');
+                if (!tgRes.ok) return;
                 const tgData = await tgRes.json();
                 if (tgData.success && tgData.settings) {
                     document.getElementById('notifyTrialRequest').checked = tgData.settings.notify_trial_request !== false;
