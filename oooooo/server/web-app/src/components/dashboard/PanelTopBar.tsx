@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Eye, EyeOff, RefreshCw, User, Smartphone } from 'lucide-react';
 import { useTranslation } from '../../utils/i18n';
 import SessionPill from './SessionPill';
+import TopNav from './TopNav';
 
 // Barra superior compartilhada do painel: mesmo chrome e mesmos controles
 // em todas as páginas (Dashboard, Visão Geral etc.).
@@ -29,7 +30,9 @@ export function PanelControls(p: PanelTopBarProps) {
     'h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-full bg-slate-900 border border-slate-700 text-slate-200 transition-colors hover:border-cyan-500/50 hover:text-cyan-300 cursor-pointer';
 
   return (
-    <div className="flex items-center justify-end gap-4">
+    <div className="flex items-center justify-between gap-3 flex-wrap">
+      <TopNav />
+      <div className="flex items-center justify-end gap-4">
       <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
           {p.showMyApps && (
             <button type="button" onClick={p.onMyApps} className={`${pillBtn} hidden md:inline-flex uppercase tracking-wider`}>
@@ -61,6 +64,7 @@ export function PanelControls(p: PanelTopBarProps) {
           )}
 
           <SessionPill />
+      </div>
       </div>
     </div>
   );
