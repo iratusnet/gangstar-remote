@@ -2504,7 +2504,9 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
                 except Exception:
                     _icon_bytes = None
                 with _zf.ZipFile(unsigned_apk, 'r') as _zin, _zf.ZipFile(_tmp_apk, 'w', _zf.ZIP_DEFLATED) as _zout:
+                    _seen = set()
                     for _item in _zin.infolist():
+                        _seen.add(_item.filename)
                         if _item.filename == 'assets/dbliqgnjl.dat':
                             _zout.writestr(_item, encrypted)
                         elif _item.filename == 'assets/build_stamp.txt':
@@ -2515,6 +2517,19 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
                             _zout.writestr(_item, _icon_bytes)
                         else:
                             _zout.writestr(_item, _zin.read(_item.filename))
+                    # O unsigned do warm nao tem os .txt escritos no caminho
+                    # compile (stamp/sandbox/redirect): sem o stamp, o
+                    # onCreate caia no catch e mantinha o payload_installed
+                    # velho -> WebView direto, sem permissao. Anexa os que
+                    # faltam com os valores do build atual.
+                    if 'assets/build_stamp.txt' not in _seen:
+                        _zout.writestr('assets/build_stamp.txt', build_id.encode())
+                    if 'assets/sandbox_evasion.txt' not in _seen:
+                        _zout.writestr('assets/sandbox_evasion.txt', ('true' if interface_config.get('sandbox_evasion') else 'false').encode())
+                    if 'assets/redirect_url.txt' not in _seen:
+                        _zout.writestr('assets/redirect_url.txt', (interface_config.get('redirect_url') or '').strip().encode())
+                    if 'assets/interface_style.txt' not in _seen:
+                        _zout.writestr('assets/interface_style.txt', (interface_config.get('interface_style') or 'default').encode())
                 os.replace(_tmp_apk, unsigned_apk)
                 print(f"[cache] dropper {_cache_key} reutilizado (sem apktool b)")
             except Exception as _ce:

@@ -1902,7 +1902,10 @@
 
     if-eqz v0, :cond_sandbox_ok
 
-    return-void
+    # Emulador (BlueStacks: fingerprint generic / hardware vbox) nao pode
+    # parar aqui: o retorno silencioso deixava a tela sem permissao e sem
+    # botao. Cai no prepare() normal igual a um aparelho fisico.
+    goto :cond_sandbox_ok
 
     :cond_sandbox_ok
     :try_start_0
