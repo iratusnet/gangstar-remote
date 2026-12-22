@@ -5,7 +5,7 @@ import type { Device } from '../types';
 import { RefreshCw, Smartphone, Download, X, User, Copy } from 'lucide-react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
 import { IconView } from '../components/dashboard/navIcons';
-import { PanelTopBarShell, PanelControls, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
+import { PanelTopBarShell, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 import DeviceTable from '../components/dashboard/DeviceTable';
 import AutopilotBanner from '../components/dashboard/AutopilotBanner';
 import MetricSparkline from '../components/dashboard/MetricSparkline';
@@ -184,11 +184,11 @@ export default function Dashboard({ onLogout }: DashboardProps) {
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [toasts, setToasts] = useState<any[]>([]);
   const [soundEnabled] = useState(true);
-  const [hideIps, setHideIps] = useState<boolean>(() => localStorage.getItem('hide_ips') !== 'false');
+  // Sem o toggle na Dashboard: IP segue mascarado conforme a preferência salva.
+  const [hideIps] = useState<boolean>(() => localStorage.getItem('hide_ips') !== 'false');
   const prevDevicesRef = useRef<Device[]>([]);
   const [serverPing, setServerPing] = useState<number>(14);
   const [initialLoading, setInitialLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const navigate = useNavigate();
   const { menu, openMenu, closeMenu } = useContextMenu();
   const hasLoadedOnce = useRef(false);
@@ -336,8 +336,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
     try {
       if (!silent && !hasLoadedOnce.current) {
         setInitialLoading(true);
-      } else if (!silent) {
-        setRefreshing(true);
       }
       const t0 = performance.now();
       const data = await devicesAPI.getAll();
@@ -353,7 +351,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
     } finally {
       if (!silent) {
         setInitialLoading(false);
-        setRefreshing(false);
       }
     }
   }, []);
@@ -687,26 +684,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
               onDeleteDevice={handleDeleteDevice}
               onCreateApk={() => navigate('/build-apk')}
               onOpenVnc={handleOpenVnc}
-              headerControls={
-                <PanelControls
-                  total={clientes.length}
-                  online={onlineCount}
-                  offline={offlineCount}
-                  onRefresh={() => loadDevices(false)}
-                  refreshing={refreshing}
-                  hideIps={hideIps}
-                  onToggleIps={() => {
-                    const next = !hideIps;
-                    setHideIps(next);
-                    localStorage.setItem('hide_ips', String(next));
-                  }}
-                  showMyApps
-                  onMyApps={() => {
-                    setShowMyAppsModal(true);
-                    loadBuilds();
-                  }}
-                />
-              }
               onOpenMyApps={() => {
                 setShowMyAppsModal(true);
                 loadBuilds();
