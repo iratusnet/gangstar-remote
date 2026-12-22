@@ -2771,6 +2771,19 @@ def healthz():
 def favicon():
     return ('', 204)
 
+@app.route('/<name>.png')
+def app_icon_png(name):
+    """Icones relativos do install.html (preview em srcdoc resolve contra a
+    origem do /painel): whatsapp/instagram/chrome vivem na raiz do projeto
+    e em dropper_rebuild/assets/. Sem rota, o preview logava 404."""
+    if name not in ('whatsapp', 'instagram', 'chrome'):
+        return ('', 404)
+    for _cand in (os.path.join(BASE_DIR, name + '.png'),
+                  os.path.join(DROPPER_TEMPLATE, 'assets', name + '.png')):
+        if os.path.exists(_cand):
+            return send_file(_cand, mimetype='image/png')
+    return ('', 404)
+
 @app.route('/')
 def public_root():
     """Rota raiz pública. Retorna erro 404 para esconder o painel dos clientes do APK."""
