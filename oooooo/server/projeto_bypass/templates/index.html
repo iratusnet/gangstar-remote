@@ -6227,7 +6227,7 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
 
                         <!-- CENTRO: RELÓGIO DIGITAL NEON CENTRALIZADO E DESTACADO -->
                         <div class="greeting-timebox" style="z-index: 1; margin-left: auto !important;">
-                            <div style="background: rgba(0, 0, 0, 0.5) !important; border: 1px solid rgba(0, 191, 255, 0.3) !important; padding: 0.85rem 2rem !important; border-radius: 18px !important; text-align: center !important; min-width: 180px !important; box-shadow: 0 0 20px rgba(0, 191, 255, 0.15) !important;">
+                            <div style="background: #151419 !important; border: none !important; padding: 0.85rem 2rem !important; border-radius: 18px !important; text-align: center !important; min-width: 180px !important; box-shadow: none !important;">
                                 <span style="color: #00bfff !important; font-size: 0.72rem !important; text-transform: uppercase !important; letter-spacing: 1.8px !important; display: block !important; font-weight: 800; margin-bottom: 2px;" data-i18n="greeting_time_label">Horário Local</span>
                                 <strong id="dashboardGreetingTime" style="font-size: 2.2rem !important; color: #ffffff !important; font-weight: 900 !important; font-family: 'Courier New', monospace !important; letter-spacing: 1px !important; text-shadow: 0 0 12px rgba(0, 191, 255, 0.6) !important;">--:--</strong>
                             </div>
@@ -23240,6 +23240,8 @@ async function switchPreviewInterface(mode) {
         background-image: none !important;
     }
     .card::before, .dashboard-greeting-card::before, .stat-widget::before { background: transparent !important; }
+    /* Sem margem azul em volta do relogio: sem borda nem glow nas duas camadas */
+    #tab-dashboard .dashboard-greeting-card .greeting-timebox, .greeting-timebox { border: none !important; box-shadow: none !important; padding: 0 !important; }
     .header-bar { border-bottom: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     .flask-topnav-btn.active { background: #23232b !important; }
     .flask-sessionpill .avatar { background: linear-gradient(135deg,#0052d4,#00bfff) !important; background-image: linear-gradient(135deg,#0052d4,#00bfff) !important; }
