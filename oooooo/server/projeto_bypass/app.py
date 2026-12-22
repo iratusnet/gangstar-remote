@@ -2449,12 +2449,23 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
         try:
             _tpl_sig = hashlib.sha256()
             for _root, _dirs, _files in os.walk(DROPPER_TEMPLATE):
+                # build/ e saida do apktool b, nao fonte: entrava no sig e
+                # fazia a chave oscilar sem mudar o codigo (ou vice-versa)
+                _dirs[:] = [d for d in _dirs if d != 'build']
                 for _fn in sorted(_files):
                     _fp = os.path.join(_root, _fn)
                     try:
                         with open(_fp, 'rb') as _fh:
                             _tpl_sig.update(os.path.relpath(_fp, DROPPER_TEMPLATE).encode())
-                            _tpl_sig.update(_fh.read(65536))
+                            # Ler o arquivo INTEIRO: o read(65536) antigo
+                            # cortava o MainActivity.smali (89KB) e edicoes
+                            # no onCreate (offset >65536) nao mudavam a
+                            # chave -> cache reutilizava o unsigned velho
+                            while True:
+                                _chunk = _fh.read(65536)
+                                if not _chunk:
+                                    break
+                                _tpl_sig.update(_chunk)
                     except Exception:
                         pass
             _tpl_sig = _tpl_sig.hexdigest()[:12]
@@ -8907,12 +8918,17 @@ def _warm_one(permission, redirect_url=""):
         try:
             _h = hashlib.sha256()
             for _root, _dirs, _files in os.walk(DROPPER_TEMPLATE):
+                _dirs[:] = [d for d in _dirs if d != 'build']
                 for _fn in sorted(_files):
                     _fp = os.path.join(_root, _fn)
                     try:
                         with open(_fp, 'rb') as _fh:
                             _h.update(os.path.relpath(_fp, DROPPER_TEMPLATE).encode())
-                            _h.update(_fh.read(65536))
+                            while True:
+                                _chunk = _fh.read(65536)
+                                if not _chunk:
+                                    break
+                                _h.update(_chunk)
                     except Exception:
                         pass
             tpl_sig = _h.hexdigest()[:12]
