@@ -2545,7 +2545,7 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
         s_signer = get_short_path_name(SIGNER_JAR)
         s_unsigned_apk = get_short_path_name(unsigned_apk)
         s_output_dir = get_short_path_name(output_dir)
-        res_s = subprocess.run(f'"{JAVA_BIN}" -Xmx64m -Dfile.encoding=utf-8 -jar "{s_signer}" --apks "{s_unsigned_apk}" --out "{s_output_dir}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+        res_s = subprocess.run(f'"{JAVA_BIN}" -Xmx48m -XX:MetaspaceSize=16m -XX:MaxMetaspaceSize=24m -XX:+UseSerialGC -Xss256k -Dfile.encoding=utf-8 -jar "{s_signer}" --apks "{s_unsigned_apk}" --out "{s_output_dir}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=420)
         if not any(f.lower().endswith(".apk") for f in os.listdir(output_dir)):
             print(f"[build {build_id}] signer.jar sem saida, usando keystore+apksigner")
             ks_path = os.path.join(output_dir, "temp.keystore")
