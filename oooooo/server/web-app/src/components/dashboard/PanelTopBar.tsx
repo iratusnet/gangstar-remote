@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Eye, EyeOff, RefreshCw, User, Smartphone } from 'lucide-react';
 import { useTranslation } from '../../utils/i18n';
+import SessionPill from './SessionPill';
 
 // Barra superior compartilhada do painel: mesmo chrome e mesmos controles
 // em todas as páginas (Dashboard, Visão Geral etc.).
@@ -58,6 +59,8 @@ export function PanelControls(p: PanelTopBarProps) {
               <User className="w-4 h-4" />
             </button>
           )}
+
+          <SessionPill />
       </div>
     </div>
   );

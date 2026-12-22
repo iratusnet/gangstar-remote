@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { ArrowLeft, RefreshCw, ExternalLink, Zap } from 'lucide-react';
 import { authAPI } from '../services/api';
+import SessionPill from '../components/dashboard/SessionPill';
 
 export default function APKBypassIframePage() {
   const navigate = useNavigate();
@@ -54,10 +55,7 @@ export default function APKBypassIframePage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-2 text-[14px] leading-5 text-[#616161]">
-            <span className="size-2 rounded-full bg-[#008060]" />
-            Sincronizado: <span className="font-medium text-[#202223]">{effectiveUser}</span>
-          </span>
+          <SessionPill />
 
           <button
             type="button"
