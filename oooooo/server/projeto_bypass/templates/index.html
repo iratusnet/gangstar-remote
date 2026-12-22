@@ -10611,18 +10611,23 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
             const card = e.target.closest ? e.target.closest('.card, .stat-widget') : null;
             if (!card) {
                 if (lastHoverCard) {
-                    lastHoverCard.style.background = '';
+                    lastHoverCard.style.setProperty('background', '#151419', 'important');
+                    lastHoverCard.style.setProperty('background-image', 'none', 'important');
                     lastHoverCard = null;
                 }
                 return;
             }
             if (hoverRaf) return;
             hoverRaf = requestAnimationFrame(() => {
-                if (lastHoverCard && lastHoverCard !== card) lastHoverCard.style.background = '';
+                if (lastHoverCard && lastHoverCard !== card) {
+                    lastHoverCard.style.setProperty('background', '#151419', 'important');
+                    lastHoverCard.style.setProperty('background-image', 'none', 'important');
+                }
                 const rect = card.getBoundingClientRect();
                 const x = e.clientX - rect.left;
                 const y = e.clientY - rect.top;
-                card.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(0, 191, 255, 0.1), rgba(255, 255, 255, 0.03))`;
+                // Hover neutro: sem azul — brilho branco suave sobre o #151419
+                card.style.setProperty('background', `radial-gradient(circle at ${x}px ${y}px, rgba(255, 255, 255, 0.05), #151419 70%)`, 'important');
                 lastHoverCard = card;
                 hoverRaf = null;
             });
@@ -23270,6 +23275,13 @@ async function switchPreviewInterface(mode) {
     body.nav-closed #dashboard > .sidebar { margin-left: 0; width: 0; min-width: 0; flex: 0 0 0; padding: 0; border: none; border-width: 0 !important; border-right: none !important; box-shadow: none !important; overflow: hidden; }
     body.nav-closed #dashboard > div.flex-1 { max-width: none !important; }
     body.nav-closed .header-bar { margin-left: 64px; }
+    /* Avatar (nav fechada): MESMA altura (44px) e MESMA linha da .flask-topnav, colado ao lado dela.
+       top = padding-top da .header-bar (0.85rem); left = 80 (x da topnav) - 12 (gap) - 44 = 24px. */
+    body.nav-closed .sidebar-header { width: 80px !important; min-width: 80px !important; align-items: flex-start !important; justify-content: flex-start !important; padding: 0.85rem 0 0 24px !important; margin-bottom: 0 !important; border-bottom: none !important; }
+    body.nav-closed .sidebar-header > div:first-child { flex: 0 0 auto !important; }
+    body.nav-closed .sidebar-header > div:last-child { display: none !important; }
+    body.nav-closed #sidebarAvatar { width: 44px !important; height: 44px !important; border-radius: 14px !important; transform: none !important; }
+    body.nav-closed .sidebar:hover #sidebarAvatar { transform: none !important; }
     @media (max-width: 900px) {
         body.nav-closed .sidebar { margin-left: 0; width: 280px; flex: 1 1 auto; padding: 2rem 1.5rem; border-right: 2px solid rgba(209, 213, 219, 0.15); overflow-y: auto; }
         body.nav-closed .header-bar { margin-left: 64px; }
