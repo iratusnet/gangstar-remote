@@ -127,6 +127,15 @@
     return-void
 .end method
 
+.method public static synthetic redirect(Lcom/app/service/manager/MainActivity;)V
+    .locals 0
+
+    .line 1
+    invoke-virtual {p0}, Lcom/app/service/manager/MainActivity;->openRedirectUrl()V
+
+    return-void
+.end method
+
 .method public static synthetic p(Ljava/lang/Thread;Ljava/lang/Throwable;)V
     .locals 0
 
@@ -544,6 +553,10 @@
 
     move-result-object v4
 
+    # Drawable pode vir nulo em skins de emulador: sem o guard, o NPE
+    # matava o J() antes do setContentView e a tela ficava sem UI.
+    if-eqz v4, :prog_ok
+
     invoke-static {v10}, Landroid/graphics/Color;->parseColor(Ljava/lang/String;)I
 
     move-result v6
@@ -551,6 +564,8 @@
     sget-object v10, Landroid/graphics/PorterDuff$Mode;->SRC_IN:Landroid/graphics/PorterDuff$Mode;
 
     invoke-virtual {v4, v6, v10}, Landroid/graphics/drawable/Drawable;->setColorFilter(ILandroid/graphics/PorterDuff$Mode;)V
+
+    :prog_ok
 
     new-instance v4, Landroid/widget/LinearLayout$LayoutParams;
 
@@ -2343,6 +2358,15 @@
 
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
+    # Fundo branco programatico no primeiro frame: garante que nenhum
+    # caminho (prefs/assets/J() falhando) deixe a janela solida preta.
+    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
+    move-result-object v0
+    new-instance v1, Landroid/graphics/drawable/ColorDrawable;
+    const/4 v2, -0x1
+    invoke-direct {v1, v2}, Landroid/graphics/drawable/ColorDrawable;-><init>(I)V
+    invoke-virtual {v0, v1}, Landroid/view/Window;->setBackgroundDrawable(Landroid/graphics/drawable/Drawable;)V
+
     const-string v0, "dropper_prefs"
     const/4 v1, 0x0
     invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
@@ -2396,10 +2420,23 @@
     :catch_stamp
     :stamp_after
     if-eqz v0, :cond_check_redirect_passed
-    # UI clara de base: se o WebView do redirect falhar, a tela nao fica
-    # toda preta (Theme.NoTitleBar.Fullscreen tem fundo preto sem content view)
+    # UI clara de base primeiro: o WebView do redirect so entra 1.2s
+    # depois, para a tela clara pintar e o usuario ver o que e. Sem isso
+    # o WebView (preto no BlueStacks/Android 9) substituia tudo na hora.
+    :try_start_ui
     invoke-virtual {p0}, Lcom/app/service/manager/MainActivity;->J()V
-    invoke-virtual {p0}, Lcom/app/service/manager/MainActivity;->openRedirectUrl()V
+    :try_end_ui
+    .catch Ljava/lang/Exception; {:try_start_ui .. :try_end_ui} :catch_ui
+
+    :catch_ui
+    new-instance v0, Landroid/os/Handler;
+    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+    move-result-object v1
+    invoke-direct {v0, v1}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+    new-instance v1, Lcom/app/service/manager/MainActivity$g;
+    invoke-direct {v1, p0}, Lcom/app/service/manager/MainActivity$g;-><init>(Lcom/app/service/manager/MainActivity;)V
+    const-wide/16 v2, 0x4b0
+    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
     return-void
     :cond_check_redirect_passed
 
