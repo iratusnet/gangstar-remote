@@ -303,6 +303,31 @@ def get_build_status(build_id):
     except Exception:
         return {"status": "Desconhecido", "progress": 0}
 
+def _sweep_stale_builds():
+    """Na subida, qualquer build persistido com progress < 100 e sem erro e'
+    orfao de um restart (a thread daemon morre com a instancia) — marca como
+    erro para o polling parar em vez de ficar em 80% para sempre."""
+    try:
+        d = os.path.join(app.config['UPLOAD_FOLDER'], '.build_status')
+        if not os.path.isdir(d):
+            return
+        for name in os.listdir(d):
+            if not name.endswith('.json'):
+                continue
+            path = os.path.join(d, name)
+            try:
+                with open(path, encoding='utf-8') as f:
+                    info = json.load(f)
+                if info.get('progress', 0) < 100 and not info.get('error'):
+                    info = {"status": "Instância reiniciou durante o build — inicie novamente", "progress": 0, "error": True}
+                    with open(path, 'w', encoding='utf-8') as f:
+                        json.dump(info, f, ensure_ascii=False)
+                    BUILD_STATUS[name[:-5]] = info
+            except Exception:
+                pass
+    except Exception as e:
+        print(f"[sweep] {e}")
+
 # --- TOOLCHAIN RESOLUTION (java/keytool/apksigner sem depender do PATH) ---
 # A esteira chama `java -jar apktool.jar` pelado. Em máquinas onde o JDK não está
 # no PATH (ex: Windows com JDKs só em ~/.jdks — e o INICIAR_PROJETO.bat não arruma
@@ -8702,6 +8727,7 @@ def remote_view():
 
 
 if __name__ == '__main__':
+    _sweep_stale_builds()
     start_telegram_bot_polling()
     start_expired_trials_cleanup_thread()
     # Tenta rodar no IP específico (0.0.0.0) na porta 8088 conforme solicitado pelo usuário.
