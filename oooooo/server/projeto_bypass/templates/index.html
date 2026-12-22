@@ -6267,6 +6267,34 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                         </div>
                     </div>
 
+                    <!-- METRICAS DE SEGURANCA (identicas a referencia: label + delta, valor + grafico, subtexto) -->
+                    <div class="sec-metrics-grid">
+                        <div class="sec-card">
+                            <div class="sec-top"><span class="sec-label">Open vulnerabilities</span><span class="sec-delta" id="secVulnDelta">—</span></div>
+                            <div class="sec-mid"><div class="sec-value" id="secVulnValue">0</div><div class="sec-bars" id="secVulnBars"></div></div>
+                            <div class="sec-sub" id="secVulnSub">0 last week</div>
+                        </div>
+                        <div class="sec-card">
+                            <div class="sec-top"><span class="sec-label">Active incidents</span><span class="sec-delta" id="secIncDelta">—</span></div>
+                            <div class="sec-mid"><div class="sec-value" id="secIncValue">0</div>
+                                <div class="sec-ring-wrap"><svg class="sec-ring" viewBox="0 0 64 64"><circle class="sec-ring-bg" cx="32" cy="32" r="26"></circle><circle class="sec-ring-fg sec-ring-orange" id="secIncRing" cx="32" cy="32" r="26"></circle></svg><span class="sec-ring-text" id="secIncRingText">0%</span></div>
+                            </div>
+                            <div class="sec-sub" id="secIncSub">0 last week</div>
+                        </div>
+                        <div class="sec-card">
+                            <div class="sec-top"><span class="sec-label">Compliance score</span><span class="sec-delta" id="secCompDelta">—</span></div>
+                            <div class="sec-mid"><div class="sec-value" id="secCompValue">0%</div>
+                                <div class="sec-ring-wrap"><svg class="sec-ring" viewBox="0 0 64 64"><circle class="sec-ring-bg" cx="32" cy="32" r="26"></circle><circle class="sec-ring-fg sec-ring-green" id="secCompRing" cx="32" cy="32" r="26"></circle></svg><span class="sec-ring-text" id="secCompRingText">0%</span></div>
+                            </div>
+                            <div class="sec-sub" id="secCompSub">0% last week</div>
+                        </div>
+                        <div class="sec-card">
+                            <div class="sec-top"><span class="sec-label">Time to remediate</span><span class="sec-delta" id="secTimeDelta">—</span></div>
+                            <div class="sec-mid"><div class="sec-value" id="secTimeValue">0d:0h</div><div class="sec-bars" id="secTimeBars"></div></div>
+                            <div class="sec-sub" id="secTimeSub">0 open last week</div>
+                        </div>
+                    </div>
+
                     <!-- Grid de Atividades e Globo de Origem -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 dashboard-activity-grid" style="margin-bottom: 2rem;">
                         <div class="card dashboard-user-activities-card" style="display: flex; flex-direction: column; background: rgba(10, 16, 35, 0.75) !important; backdrop-filter: blur(16px) !important; border: 1px solid rgba(209, 213, 219, 0.18) !important; border-radius: 20px !important; padding: 1.75rem !important; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important;">
@@ -6405,8 +6433,10 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                         </div>
                     </div>
 
+                    <!-- Histórico + Atividade Recente lado a lado (2 colunas; empilha <= 1100px) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 dashboard-activity-grid" style="margin-top: 2rem;">
                     <!-- Histórico de Atividades (Owner Only) -->
-                    <div class="card owner-only" style="margin-top: 2rem; background: linear-gradient(145deg, rgba(8, 18, 48, 0.95), rgba(4, 9, 28, 0.98)) !important; border: 1px solid rgba(255,255,255,0.08) !important; border-radius: 26px !important; padding: 2rem !important; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 212, 255, 0.2) !important;">
+                    <div class="card owner-only" style="background: linear-gradient(145deg, rgba(8, 18, 48, 0.95), rgba(4, 9, 28, 0.98)) !important; border: 1px solid rgba(255,255,255,0.08) !important; border-radius: 26px !important; padding: 2rem !important; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 212, 255, 0.2) !important;">
                         <div class="card-title" style="border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 1rem;">
                             <div class="card-icon" style="background: linear-gradient(135deg, #00d4ff, #0052d4); width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #000; box-shadow: 0 0 20px rgba(0, 212, 255, 0.6);"><i class="fas fa-clock" style="font-size: 1.2rem;"></i></div>
                             <span style="font-size: 1.3rem; font-weight: 900; color: #fff; letter-spacing: -0.3px;">Histórico de Atividades</span>
@@ -6416,6 +6446,24 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                                 <div class="log-time" style="color: #cbd5e1; font-size: 0.85rem; font-weight: 600;">Carregando...</div>
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Atividade Recente (mesmo layout da lista ao lado do Histórico) -->
+                    <div class="card owner-only" style="background: linear-gradient(145deg, rgba(8, 18, 48, 0.95), rgba(4, 9, 28, 0.98)) !important; border: 1px solid rgba(255,255,255,0.08) !important; border-radius: 26px !important; padding: 2rem !important; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 212, 255, 0.2) !important;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem;">
+                            <span style="font-size: 1.05rem; font-weight: 600; color: #fff; letter-spacing: -0.2px;">Atividade Recente</span>
+                            <label style="display: flex; align-items: center; gap: 0.4rem; color: #94a3b8; font-size: 0.82rem; font-weight: 500;">
+                                Ordenar por
+                                <select id="recentActivitySort" onchange="renderRecentActivity()" style="background: rgba(255,255,255,0.04); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 0.3rem 0.5rem; font-size: 0.82rem; font-weight: 600; cursor: pointer; outline: none;">
+                                    <option value="recent">Mais recentes</option>
+                                    <option value="oldest">Mais antigas</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div id="recentActivityList" style="display: flex; flex-direction: column; gap: 0.55rem; max-height: 560px; overflow-y: auto; padding-right: 4px;">
+                            <div style="color: #94a3b8; font-size: 0.88rem; padding: 0.6rem;">Carregando...</div>
+                        </div>
+                    </div>
                     </div>
                 </div>
 
@@ -13498,6 +13546,80 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
 
             loadUserActivities();
             loadHistory();
+            try { renderSecurityMetrics(builds); } catch (e) { /* metricas de seguranca opcionais */ }
+        }
+
+        // Fileira de seguranca identica a referencia: dados reais de /user/builds
+        function renderSecurityMetrics(builds) {
+            const list = Array.isArray(builds) ? builds : [];
+            const now = Date.now();
+            const DAY = 86400000;
+            const parseTs = (b) => { const t = Date.parse(b.timestamp || b.created_at || ''); return Number.isNaN(t) ? 0 : t; };
+            const inWindow = (b, from, to) => { const t = parseTs(b); return t >= from && t < to; };
+            const countStatus = (status, from, to) => list.filter(b => b.status === status && inWindow(b, from, to)).length;
+            const last7 = [now - 7 * DAY, now + DAY];
+            const prev7 = [now - 14 * DAY, now - 7 * DAY];
+            const total = list.length || 1;
+            const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            const setDelta = (id, delta, upIsGood) => {
+                const el = document.getElementById(id); if (!el) return;
+                if (delta === null || !Number.isFinite(delta)) { el.textContent = '—'; el.classList.remove('down-bad'); return; }
+                const good = upIsGood ? delta >= 0 : delta <= 0;
+                el.textContent = (delta >= 0 ? '↑' : '↓') + ' ' + Math.abs(Math.round(delta)) + '%';
+                el.classList.toggle('down-bad', !good);
+            };
+            const pctChange = (cur, prev) => prev > 0 ? ((cur - prev) / prev) * 100 : (cur > 0 ? 100 : null);
+            const renderBars = (id, predicate) => {
+                const wrap = document.getElementById(id); if (!wrap) return;
+                const days = [];
+                for (let i = 6; i >= 0; i--) {
+                    const from = now - (i + 1) * DAY, to = now - i * DAY;
+                    days.push(list.filter(b => predicate(b) && inWindow(b, from, to)).length);
+                }
+                const max = Math.max(1, ...days);
+                wrap.innerHTML = days.map(n => `<div class="sec-bar" style="height:${Math.max(4, Math.round((n / max) * 44))}px" title="${n}"></div>`).join('');
+            };
+            const setRing = (ringId, textId, pct) => {
+                const ring = document.getElementById(ringId); const txt = document.getElementById(textId);
+                const p = Math.max(0, Math.min(100, Math.round(pct)));
+                if (ring) ring.style.strokeDashoffset = String(163.36 * (1 - p / 100));
+                if (txt) txt.textContent = p + '%';
+            };
+            // 1) Open vulnerabilities = builds com erro
+            const vulnNow = countStatus('erro', last7[0], last7[1]);
+            const vulnPrev = countStatus('erro', prev7[0], prev7[1]);
+            setText('secVulnValue', list.filter(b => b.status === 'erro').length);
+            setDelta('secVulnDelta', pctChange(vulnNow, vulnPrev), true);
+            setText('secVulnSub', vulnPrev + ' last week');
+            renderBars('secVulnBars', b => b.status === 'erro');
+            // 2) Active incidents = builds processando
+            const incNow = countStatus('processando', last7[0], last7[1]);
+            const incPrev = countStatus('processando', prev7[0], prev7[1]);
+            const incTotal = list.filter(b => b.status === 'processando').length;
+            setText('secIncValue', incTotal);
+            setDelta('secIncDelta', pctChange(incNow, incPrev), true);
+            setText('secIncSub', incPrev + ' last week');
+            setRing('secIncRing', 'secIncRingText', (incTotal / total) * 100);
+            // 3) Compliance score = % concluido
+            const scoreOf = (from, to) => {
+                const inWin = list.filter(b => inWindow(b, from, to));
+                return inWin.length ? (inWin.filter(b => b.status === 'concluido').length / inWin.length) * 100 : null;
+            };
+            const compNow = scoreOf(last7[0], last7[1]) ?? (list.filter(b => b.status === 'concluido').length / total) * 100;
+            const compPrev = scoreOf(prev7[0], prev7[1]) ?? compNow;
+            setText('secCompValue', Math.round(compNow) + '%');
+            setDelta('secCompDelta', compNow - compPrev, true);
+            setText('secCompSub', Math.round(compPrev) + '% last week');
+            setRing('secCompRing', 'secCompRingText', compNow);
+            // 4) Time to remediate = idade do build aberto mais antigo
+            const open = list.filter(b => b.status !== 'concluido' && parseTs(b) > 0).sort((a, b) => parseTs(a) - parseTs(b));
+            const fmtDur = (ms) => { const d = Math.floor(ms / DAY); const h = Math.floor((ms % DAY) / 3600000); return d + 'd:' + h + 'h'; };
+            const openPrev = list.filter(b => b.status !== 'concluido' && inWindow(b, prev7[0], prev7[1])).length;
+            const openNow = list.filter(b => b.status !== 'concluido' && inWindow(b, last7[0], last7[1])).length;
+            setText('secTimeValue', open.length ? fmtDur(now - parseTs(open[0])) : '0d:0h');
+            setDelta('secTimeDelta', pctChange(openNow, openPrev), false);
+            setText('secTimeSub', openPrev + ' open last week');
+            renderBars('secTimeBars', b => b.status !== 'concluido');
         }
 
         function escapeHtml(value) {
@@ -15526,6 +15648,45 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
                     </div>
                 `).join('');
             }
+
+            window.__recentHistory = history;
+            renderRecentActivity();
+        }
+
+        function recentActivityIcon(action) {
+            const a = String(action || '').toLowerCase();
+            if (a.includes('build') || a.includes('apk')) return 'fas fa-hammer';
+            if (a.includes('login') || a.includes('acesso')) return 'fas fa-sign-in-alt';
+            if (a.includes('usu') || a.includes('user')) return 'fas fa-user';
+            if (a.includes('pix') || a.includes('pag') || a.includes('fatur')) return 'fas fa-money-bill-wave';
+            if (a.includes('expir') || a.includes('renov')) return 'fas fa-clock';
+            if (a.includes('sess')) return 'fas fa-users';
+            if (a.includes('revend')) return 'fas fa-crown';
+            if (a.includes('seguran') || a.includes('senha')) return 'fas fa-shield-alt';
+            return 'fas fa-history';
+        }
+
+        function renderRecentActivity() {
+            const list = document.getElementById('recentActivityList');
+            if (!list) return;
+            const history = window.__recentHistory || [];
+            if (!history.length) {
+                list.innerHTML = '<div style="color: #94a3b8; font-size: 0.88rem; padding: 0.6rem;">Sem atividades recentes.</div>';
+                return;
+            }
+            const sort = (document.getElementById('recentActivitySort') || {}).value || 'recent';
+            const rows = sort === 'oldest' ? [...history].reverse() : history;
+            const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            list.innerHTML = rows.slice(0, 8).map(h => `
+                <div onclick="showTab('history')" title="Abrir Histórico de Atividades" style="display: flex; align-items: center; gap: 0.75rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 0.7rem 0.85rem; cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease;" onmouseover="this.style.background='rgba(255,255,255,0.07)'; this.style.borderColor='rgba(255,255,255,0.14)'" onmouseout="this.style.background='rgba(255,255,255,0.04)'; this.style.borderColor='rgba(255,255,255,0.06)'">
+                    <span style="width: 32px; height: 32px; flex: 0 0 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,0.05); color: #cbd5e1; font-size: 0.8rem;"><i class="${recentActivityIcon(h.action)}"></i></span>
+                    <span style="flex: 1; min-width: 0;">
+                        <span style="display: block; color: #fff; font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(h.action)}</span>
+                        <span style="display: block; color: #94a3b8; font-size: 0.76rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(h.details ? h.details + ' • ' + h.timestamp : h.user + ' • ' + h.timestamp)}</span>
+                    </span>
+                    <i class="fas fa-arrow-up-right-from-square" style="flex: 0 0 auto; color: #64748b; font-size: 0.75rem;"></i>
+                </div>
+            `).join('');
         }
 
         // ===== TOGGLE SESSION LIMIT FIELD =====
@@ -23286,6 +23447,27 @@ async function switchPreviewInterface(mode) {
         body.nav-closed .sidebar { margin-left: 0; width: 280px; flex: 1 1 auto; padding: 2rem 1.5rem; border-right: 2px solid rgba(209, 213, 219, 0.15); overflow-y: auto; }
         body.nav-closed .header-bar { margin-left: 64px; }
     }
+    /* Fileira de seguranca identica a referencia: cards quentes, delta, valor grande, grafico a direita */
+    .sec-metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    @media (max-width: 1100px) { .sec-metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .sec-metrics-grid { grid-template-columns: 1fr; } }
+    .sec-card { background: linear-gradient(155deg, rgba(133, 77, 26, 0.55) 0%, rgba(43, 30, 13, 0.92) 55%, rgba(26, 20, 12, 0.95) 100%) !important; background-image: linear-gradient(155deg, rgba(133, 77, 26, 0.55) 0%, rgba(43, 30, 13, 0.92) 55%, rgba(26, 20, 12, 0.95) 100%) !important; border: 1px solid rgba(255, 180, 80, 0.18) !important; border-radius: 14px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .sec-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .sec-label { color: #b8b0a4; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.01em; }
+    .sec-delta { font-size: 0.78rem; font-weight: 700; color: #22c55e; white-space: nowrap; }
+    .sec-delta.down-bad { color: #ef4444; }
+    .sec-mid { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .sec-value { color: #ffffff; font-size: 1.9rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+    .sec-sub { color: #9b9284; font-size: 0.78rem; }
+    .sec-bars { display: flex; align-items: flex-end; gap: 3px; height: 44px; flex: 0 0 auto; }
+    .sec-bar { width: 6px; min-height: 4px; border-radius: 3px; background: #22c55e; opacity: 0.9; }
+    .sec-ring-wrap { position: relative; width: 64px; height: 64px; flex: 0 0 auto; }
+    .sec-ring { width: 64px; height: 64px; transform: rotate(-90deg); }
+    .sec-ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 6; }
+    .sec-ring-fg { fill: none; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 163.36; stroke-dashoffset: 163.36; transition: stroke-dashoffset 0.6s ease; }
+    .sec-ring-green { stroke: #22c55e; }
+    .sec-ring-orange { stroke: #f59e0b; }
+    .sec-ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 0.82rem; font-weight: 700; }
 </style>
 <script>
     // Forca #151419 tambem nos cards com background inline !important (vence qualquer seletor CSS)
