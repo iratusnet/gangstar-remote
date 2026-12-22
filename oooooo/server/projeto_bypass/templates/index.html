@@ -23235,14 +23235,15 @@ async function switchPreviewInterface(mode) {
         background: #000000 !important;
         background-image: none !important;
     }
-    .card, .glass-card, .stat-card, .dashboard-card, .header-bar, .flask-topnav, .flask-sessionpill, .flask-iconpill, .flask-search-btn, .flask-search-box, .flask-session-dropdown, .modal-content, .nav-item, .dashboard-greeting-card, .stat-widget, .settings-card, .settings-hero, .profile-main-card, .login-card, .greeting-timebox, input, select, textarea, .form-control {
+    .card, .glass-card, .stat-card, .dashboard-card, .flask-topnav, .flask-sessionpill, .flask-iconpill, .flask-search-btn, .flask-search-box, .flask-session-dropdown, .modal-content, .nav-item, .dashboard-greeting-card, .stat-widget, .settings-card, .settings-hero, .profile-main-card, .login-card, .greeting-timebox, input, select, textarea, .form-control {
         background: #151419 !important;
         background-image: none !important;
     }
     .card::before, .dashboard-greeting-card::before, .stat-widget::before { background: transparent !important; }
     /* Sem margem azul em volta do relogio: sem borda nem glow nas duas camadas */
     #tab-dashboard .dashboard-greeting-card .greeting-timebox, .greeting-timebox { border: none !important; box-shadow: none !important; padding: 0 !important; }
-    .header-bar { border-bottom: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    /* Navbar superior sem fundo e sem divisoria: transparente, sem borda/sombra */
+    .header-bar { background: transparent !important; background-image: none !important; border: none !important; border-bottom: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     .flask-topnav-btn.active { background: #23232b !important; }
     .flask-sessionpill .avatar { background: linear-gradient(135deg,#0052d4,#00bfff) !important; background-image: linear-gradient(135deg,#0052d4,#00bfff) !important; }
     /* Navbar completa so aparece ao clicar no perfil: oculta por padrao (desktop) */
