@@ -2437,21 +2437,21 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
         s_unsigned_apk = get_short_path_name(unsigned_apk)
         
         try:
-            cmd = f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
+            cmd = f'"{JAVA_BIN}" -Xmx512m -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
             res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
         except subprocess.TimeoutExpired:
             raise Exception('apktool b estourou timeout de 300s')
         except:
-            res_b = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+            res_b = subprocess.run(f'"{JAVA_BIN}" -Xmx512m -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
 
         if not os.path.exists(unsigned_apk):
             # Fallback: Tentar novamente limpando o framework
             subprocess.run(f'"{JAVA_BIN}" -jar "{s_apktool}" empty-framework-dir', shell=True, stdin=subprocess.DEVNULL, timeout=120)
             try:
-                cmd = f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
+                cmd = f'"{JAVA_BIN}" -Xmx512m -Dfile.encoding=utf-8 -jar "{s_apktool}" b "{s_dropper_work}" -o "{s_unsigned_apk}"'
                 res_b = subprocess.run(cmd, shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
             except:
-                res_b = subprocess.run(f'"{JAVA_BIN}" -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
+                res_b = subprocess.run(f'"{JAVA_BIN}" -Xmx512m -Dfile.encoding=utf-8 -jar "{APKTOOL_JAR}" b "{dropper_work}" -o "{unsigned_apk}"', shell=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=300)
             
             if not os.path.exists(unsigned_apk):
                 raise Exception(f"Erro na compilação: {res_b.stderr}")
@@ -2653,6 +2653,14 @@ def check_session():
 
         active_sessions = user.get("active_sessions", [])
         existing_s = next((s for s in active_sessions if s.get("token") == session_token), None)
+        # Throttle: probe/intervalo chamam check-session sem parar; so grava
+        # data.json se o last_seen tiver mais de 60s (evita save a cada 20s)
+        try:
+            _age = (datetime.now() - datetime.fromisoformat(existing_s.get("last_seen", ""))).total_seconds() if existing_s else 999
+        except Exception:
+            _age = 999
+        if existing_s and _age < 60:
+            return jsonify({"logged_in": True, "username": username, "role": user.get('role', 'operator'), "is_vip": is_user_vip(user)})
         if existing_s:
             existing_s["last_seen"] = datetime.now().isoformat()
         else:
