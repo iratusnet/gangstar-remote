@@ -2766,6 +2766,10 @@ def check_session():
 def healthz():
     return jsonify({"ok": True}), 200
 
+@app.route('/favicon.ico')
+def favicon():
+    return ('', 204)
+
 @app.route('/')
 def public_root():
     """Rota raiz pública. Retorna erro 404 para esconder o painel dos clientes do APK."""

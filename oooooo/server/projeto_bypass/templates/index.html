@@ -15922,7 +15922,7 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
 // ===== NOTIFICAÇÃO + SOM =====
 function notificarConclusao() {
     const audio = new Audio("https://www.soundjay.com/buttons/sounds/button-3.mp3");
-    audio.play();
+    audio.play().catch(() => {});
 
     if ("Notification" in window && Notification.permission === "granted") {
         new Notification("APK PRONTO 🚀", {
