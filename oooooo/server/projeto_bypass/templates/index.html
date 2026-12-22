@@ -4974,25 +4974,10 @@
 
         <!-- MAIN CONTENT -->
         <div class="flex-1 flex flex-col">
-            <div class="header-bar">
-                <div style="display: flex; align-items: center; gap: 0.75rem;">
-                    <button type="button" onclick="toggleSidebar()" class="mobile-sidebar-toggle" style="display: none; background: rgba(0, 191, 255, 0.15); border: 1px solid rgba(0, 191, 255, 0.3); color: var(--main-color); width: 42px; height: 42px; border-radius: 16px !important; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease;">
-                        <i class="fas fa-bars"></i>
-                    </button>
-                    <div class="header-title">
-                        <div class="header-icon"><i class="fas fa-server"></i></div>
-                        <span id="tabTitle">Dashboard</span>
-                    </div>
-                </div>
-                <div style="color: #888; font-size: 0.9rem; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
-                    <!-- Status do Servidor no Painel Interno -->
-                    <div id="dashboardServerStatusIndicator" style="display: flex; align-items: center; gap: 0.4rem; padding: 4px 10px; border-radius: 14px !important; font-size: 0.75rem; font-weight: bold; background: rgba(140, 200, 86, 0.08); border: 1px solid rgba(140, 200, 86, 0.2); color: #8cc856;">
-                        <span id="dashboardServerStatusLight" style="width: 6px; height: 6px; background: #8cc856; border-radius: 50%; display: inline-block;"></span>
-                        <span id="dashboardServerStatusText">Servidor Operando</span>
-                    </div>
-                    <span id="currentUser" class="hidden sm:inline">Carregando...</span> <span class="hidden sm:inline">|</span> <span id="currentRole">...</span>
-                </div>
-            </div>
+            <!-- Toggle mobile da sidebar (sem barra superior) -->
+            <button type="button" onclick="toggleSidebar()" class="mobile-sidebar-toggle" style="display: none; margin: 0.75rem 0.5rem 0; align-self: flex-start; background: rgba(0, 191, 255, 0.15); border: 1px solid rgba(0, 191, 255, 0.3); color: var(--main-color); width: 42px; height: 42px; border-radius: 16px !important; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease;">
+                <i class="fas fa-bars"></i>
+            </button>
 
             <div class="content-area">
                 <!-- RESELLER TAB -->
@@ -11967,7 +11952,7 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                 tutorials: 'Tutoriais',
                 reseller: 'Seja Revendedor'
             };
-            document.getElementById('tabTitle').textContent = titles[tab] || 'Painel';
+            const _tt = document.getElementById('tabTitle'); if (_tt) _tt.textContent = titles[tab] || 'Painel';
             
             if (tab === 'users') loadUsers();
             if (tab === 'history') loadHistory();
@@ -15732,7 +15717,7 @@ async function loadChatMessages() {
         // Notificação sonora para novas mensagens globais
         if (messages.length > lastMessageCount && lastMessageCount > 0) {
             const lastMsg = messages[messages.length - 1];
-            if (lastMsg.username !== document.getElementById('currentUser').textContent) {
+            if (lastMsg.username !== (document.getElementById('currentUser')?.textContent || '')) {
                 playNotificationSound();
             }
         }
@@ -16364,7 +16349,7 @@ async function loadGroupMessages(groupId) {
         if (!lastGroupMessageCount[groupId]) lastGroupMessageCount[groupId] = 0;
         if (messages.length > lastGroupMessageCount[groupId] && lastGroupMessageCount[groupId] > 0) {
             const lastMsg = messages[messages.length - 1];
-            if (lastMsg.username !== document.getElementById('currentUser').textContent) {
+            if (lastMsg.username !== (document.getElementById('currentUser')?.textContent || '')) {
                 playNotificationSound();
             }
         }
@@ -17533,7 +17518,7 @@ function applySiteLanguage(language) {
     if (activeTab) {
         const tabName = activeTab.id.replace('tab-', '');
         const titleKey = 'tab_' + tabName;
-        if (dict[titleKey]) document.getElementById('tabTitle').textContent = dict[titleKey];
+        if (dict[titleKey]) { const _tt = document.getElementById('tabTitle'); if (_tt) _tt.textContent = dict[titleKey]; }
     }
 }
 
