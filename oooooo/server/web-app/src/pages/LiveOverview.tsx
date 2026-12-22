@@ -5,7 +5,7 @@ import type { Device } from '../types';
 import DeviceScreen from '../components/DeviceScreen';
 import QuickVNCModal from '../components/dashboard/QuickVNCModal';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
-import { PanelTopBarShell, PanelControls, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
+import { PanelTopBarShell, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 import { mapDeviceToCliente, maskIp } from '../utils/mapDeviceToCliente';
 import { 
   Camera, 
@@ -266,7 +266,8 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
   const [modalTextContent, setModalTextContent] = useState('');
   const [modalStatus, setModalStatus] = useState<string | null>(null);
   
-  const [hideIps, setHideIps] = useState<boolean>(() => localStorage.getItem('hide_ips') !== 'false');
+  // Sem o toggle na Visão Geral: IP segue mascarado conforme a preferência salva.
+  const [hideIps] = useState<boolean>(() => localStorage.getItem('hide_ips') !== 'false');
   const navigate = useNavigate();
 
   const fetchDevices = useCallback(async () => {
@@ -451,22 +452,10 @@ export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
           </div>
 
           <div className="p-6 w-full max-w-[982px] mx-auto">
-          {/* Título da seção e controles na mesma linha: título à esquerda, ações à direita */}
-          <div className="flex items-center justify-between gap-4 mt-[72px] mb-4">
+          <div className="mt-[72px] mb-4">
             <h2 className="text-[16px] leading-6 font-semibold text-[#1f1f1f]">
               Dispositivos em tempo real
             </h2>
-            <PanelControls
-              online={onlineCount}
-              offline={offlineCount}
-              onRefresh={fetchDevices}
-              hideIps={hideIps}
-              onToggleIps={() => {
-                const next = !hideIps;
-                setHideIps(next);
-                localStorage.setItem('hide_ips', String(next));
-              }}
-            />
           </div>
           {loading ? (
             <div className="h-64 flex flex-col items-center justify-center gap-3 text-slate-400">
