@@ -2467,6 +2467,7 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
         _cache_key = hashlib.sha256(_cache_key_src.encode()).hexdigest()[:16]
         _cache_dir = os.path.join(app.config['UPLOAD_FOLDER'], '.dropper_cache')
         _cached_unsigned = os.path.join(_cache_dir, f"{_cache_key}_unsigned.apk")
+        print(f"[cache] build {build_id} chave={_cache_key} existe={os.path.exists(_cached_unsigned)} dir={_cache_dir} host={host_url} user={username}")
         if os.path.exists(_cached_unsigned):
             try:
                 shutil.copyfile(_cached_unsigned, unsigned_apk)
