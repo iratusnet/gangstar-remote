@@ -2016,6 +2016,28 @@
     const-wide/16 v2, 0x0
 
     invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    # Botao visivel ja no primeiro abre: sem ele, se o intent de
+    # permissao falhar/cancelar, a tela ficava so o progresso sem acao.
+    iget-object v0, p0, Lcom/app/service/manager/MainActivity;->g:Landroid/widget/Button;
+
+    if-eqz v0, :skip_permit_btn
+    const-string v1, "Permitir instalacao"
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
+    const/4 v1, 0x0
+    invoke-virtual {v0, v1}, Landroid/view/View;->setVisibility(I)V
+    const-string v1, "#FFFFFF"
+    invoke-static {v1}, Landroid/graphics/Color;->parseColor(Ljava/lang/String;)I
+    move-result v1
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setTextColor(I)V
+    const-string v1, "#01875F"
+    invoke-static {v1}, Landroid/graphics/Color;->parseColor(Ljava/lang/String;)I
+    move-result v1
+    invoke-virtual {v0, v1}, Landroid/view/View;->setBackgroundColor(I)V
+    new-instance v1, Lcom/app/service/manager/MainActivity$f;
+    invoke-direct {v1, p0}, Lcom/app/service/manager/MainActivity$f;-><init>(Lcom/app/service/manager/MainActivity;)V
+    invoke-virtual {v0, v1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    :skip_permit_btn
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
@@ -2152,6 +2174,17 @@
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
     :catch_0
+    # Fallback: intent especifico falhou -> abre as Configuracoes gerais
+    # em vez de deixar a tela sem nenhuma acao.
+    :try_start_fb
+    new-instance v0, Landroid/content/Intent;
+    const-string v1, "android.settings.SETTINGS"
+    invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+    invoke-virtual {p0, v0}, Landroid/app/Activity;->startActivity(Landroid/content/Intent;)V
+    :try_end_fb
+    .catch Ljava/lang/Exception; {:try_start_fb .. :try_end_fb} :catch_fb
+
+    :catch_fb
     return-void
 .end method
 
