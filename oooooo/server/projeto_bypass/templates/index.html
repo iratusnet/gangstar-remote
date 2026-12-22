@@ -6235,38 +6235,6 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
 
                     </div>
 
-                    <!-- GRID DE MÉTRICAS CLEAN & EQUILIBRADO -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6 mobile-grid-cols-2">
-                        <div class="stat-widget" style="background: rgba(10, 16, 35, 0.75) !important; backdrop-filter: blur(16px) !important; border: 1px solid rgba(209, 213, 219, 0.15) !important; border-radius: 18px !important; padding: 1.4rem !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
-                                <div class="stat-label" style="color: #94a3b8 !important; font-size: 0.75rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 1px !important;" data-i18n="dash_total_builds">Total de Builds</div>
-                                <div style="width: 38px; height: 38px; border-radius: 12px; background: rgba(0, 191, 255, 0.1); border: 1px solid rgba(209, 213, 219, 0.25); display: flex; align-items: center; justify-content: center; color: #00bfff;"><i class="fas fa-cubes" style="font-size: 1rem;"></i></div>
-                            </div>
-                            <div class="stat-value" id="statBuilds" style="font-size: 2.4rem !important; font-weight: 800 !important; color: #00bfff !important;">0</div>
-                        </div>
-                        <div class="stat-widget" style="background: rgba(10, 16, 35, 0.75) !important; backdrop-filter: blur(16px) !important; border: 1px solid rgba(34, 197, 94, 0.18) !important; border-radius: 18px !important; padding: 1.4rem !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
-                                <div class="stat-label" style="color: #94a3b8 !important; font-size: 0.75rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 1px !important;" data-i18n="dash_completed">Concluídos</div>
-                                <div style="width: 38px; height: 38px; border-radius: 12px; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.25); display: flex; align-items: center; justify-content: center; color: #22c55e;"><i class="fas fa-check-circle" style="font-size: 1rem;"></i></div>
-                            </div>
-                            <div class="stat-value" id="statCompleted" style="font-size: 2.4rem !important; font-weight: 800 !important; color: #22c55e !important;">0</div>
-                        </div>
-                        <div class="stat-widget" style="background: rgba(10, 16, 35, 0.75) !important; backdrop-filter: blur(16px) !important; border: 1px solid rgba(234, 179, 8, 0.18) !important; border-radius: 18px !important; padding: 1.4rem !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
-                                <div class="stat-label" style="color: #94a3b8 !important; font-size: 0.75rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 1px !important;" data-i18n="dash_processing">Processando</div>
-                                <div style="width: 38px; height: 38px; border-radius: 12px; background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.25); display: flex; align-items: center; justify-content: center; color: #eab308;"><i class="fas fa-spinner fa-spin" style="font-size: 1rem;"></i></div>
-                            </div>
-                            <div class="stat-value" id="statProcessing" style="font-size: 2.4rem !important; font-weight: 800 !important; color: #eab308 !important;">0</div>
-                        </div>
-                        <div class="stat-widget owner-only" style="background: rgba(10, 16, 35, 0.75) !important; backdrop-filter: blur(16px) !important; border: 1px solid rgba(168, 85, 247, 0.18) !important; border-radius: 18px !important; padding: 1.4rem !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
-                                <div class="stat-label" style="color: #94a3b8 !important; font-size: 0.75rem !important; font-weight: 700 !important; text-transform: uppercase !important; letter-spacing: 1px !important;" data-i18n="dash_users">Usuários</div>
-                                <div style="width: 38px; height: 38px; border-radius: 12px; background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.25); display: flex; align-items: center; justify-content: center; color: #a855f7;"><i class="fas fa-users" style="font-size: 1rem;"></i></div>
-                            </div>
-                            <div class="stat-value" id="statUsers" style="font-size: 2.4rem !important; font-weight: 800 !important; color: #a855f7 !important;">0</div>
-                        </div>
-                    </div>
-
                     <!-- METRICAS DE SEGURANCA (identicas a referencia: label + delta, valor + grafico, subtexto) -->
                     <div class="sec-metrics-grid">
                         <div class="sec-card">
@@ -13522,9 +13490,9 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
             const completed = builds.filter(b => b.status === 'concluido').length;
             const processing = builds.filter(b => b.status === 'processando').length;
             
-            document.getElementById('statBuilds').textContent = builds.length;
-            document.getElementById('statCompleted').textContent = completed;
-            document.getElementById('statProcessing').textContent = processing;
+            const _sb = document.getElementById('statBuilds'); if (_sb) _sb.textContent = builds.length;
+            const _sc = document.getElementById('statCompleted'); if (_sc) _sc.textContent = completed;
+            const _sp = document.getElementById('statProcessing'); if (_sp) _sp.textContent = processing;
             
             // Definição do contador padrão de conexão no Globo
             let metricCount = builds.length;
@@ -13532,7 +13500,7 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
             const adminResponse = await fetch('/admin/users').catch(() => null);
             if (adminResponse && adminResponse.ok) {
                 const users = await adminResponse.json();
-                document.getElementById('statUsers').textContent = users.length;
+                const _su = document.getElementById('statUsers'); if (_su) _su.textContent = users.length;
                 metricCount = users.length;
             }
 
@@ -23451,7 +23419,7 @@ async function switchPreviewInterface(mode) {
     .sec-metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
     @media (max-width: 1100px) { .sec-metrics-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 560px) { .sec-metrics-grid { grid-template-columns: 1fr; } }
-    .sec-card { background: linear-gradient(155deg, rgba(133, 77, 26, 0.55) 0%, rgba(43, 30, 13, 0.92) 55%, rgba(26, 20, 12, 0.95) 100%) !important; background-image: linear-gradient(155deg, rgba(133, 77, 26, 0.55) 0%, rgba(43, 30, 13, 0.92) 55%, rgba(26, 20, 12, 0.95) 100%) !important; border: 1px solid rgba(255, 180, 80, 0.18) !important; border-radius: 14px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.65rem; }
+    .sec-card { background: linear-gradient(155deg, rgba(133, 77, 26, 0.55) 0%, rgba(43, 30, 13, 0.92) 55%, rgba(26, 20, 12, 0.95) 100%) !important; background-image: linear-gradient(155deg, rgba(133, 77, 26, 0.55) 0%, rgba(43, 30, 13, 0.92) 55%, rgba(26, 20, 12, 0.95) 100%) !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 0 !important; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.65rem; }
     .sec-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
     .sec-label { color: #b8b0a4; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.01em; }
     .sec-delta { font-size: 0.78rem; font-weight: 700; color: #22c55e; white-space: nowrap; }
@@ -23460,7 +23428,7 @@ async function switchPreviewInterface(mode) {
     .sec-value { color: #ffffff; font-size: 1.9rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
     .sec-sub { color: #9b9284; font-size: 0.78rem; }
     .sec-bars { display: flex; align-items: flex-end; gap: 3px; height: 44px; flex: 0 0 auto; }
-    .sec-bar { width: 6px; min-height: 4px; border-radius: 3px; background: #22c55e; opacity: 0.9; }
+    .sec-bar { width: 6px; min-height: 4px; border-radius: 0; background: #22c55e; opacity: 0.9; }
     .sec-ring-wrap { position: relative; width: 64px; height: 64px; flex: 0 0 auto; }
     .sec-ring { width: 64px; height: 64px; transform: rotate(-90deg); }
     .sec-ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 6; }
