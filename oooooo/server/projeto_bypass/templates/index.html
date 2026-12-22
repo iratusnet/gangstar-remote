@@ -4974,10 +4974,83 @@
 
         <!-- MAIN CONTENT -->
         <div class="flex-1 flex flex-col">
-            <!-- Toggle mobile da sidebar (sem barra superior) -->
-            <button type="button" onclick="toggleSidebar()" class="mobile-sidebar-toggle" style="display: none; margin: 0.75rem 0.5rem 0; align-self: flex-start; background: rgba(0, 191, 255, 0.15); border: 1px solid rgba(0, 191, 255, 0.3); color: var(--main-color); width: 42px; height: 42px; border-radius: 16px !important; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease;">
-                <i class="fas fa-bars"></i>
-            </button>
+            <style>
+                /* TopNav + SessionPill ao lado do DASHBOARD (padrão da navbar universal React) */
+                .flask-topnav { display: flex; align-items: center; height: 44px; padding: 0 4px 0 6px; border-radius: 9999px; background: #1c1c1e; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 2px 10px rgba(0,0,0,.35); flex-shrink: 0; }
+                .flask-topnav-btn { height: 36px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 9999px; font-size: 13px; font-weight: 500; color: #a1a1aa; background: transparent; border: none; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+                .flask-topnav-btn:hover { color: #fff; background: rgba(255,255,255,.05); }
+                .flask-topnav-btn.active { background: #3a3a3e; color: #fff; }
+                .flask-topnav .icon-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; color: #a1a1aa; background: transparent; border: none; cursor: pointer; }
+                .flask-topnav .icon-btn:hover { color: #fff; background: rgba(255,255,255,.1); }
+                .flask-topnav-input { height: 36px; width: 180px; background: transparent; outline: none; border: none; color: #fff; font-size: 13px; }
+                .flask-sessionpill-wrap { position: relative; flex-shrink: 0; }
+                .flask-sessionpill { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 10px 0 8px; border-radius: 9999px; background: #232326; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+                .flask-sessionpill .icon-btn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; color: #d4d4d8; background: transparent; border: none; cursor: pointer; }
+                .flask-sessionpill .icon-btn:hover { color: #fff; background: rgba(255,255,255,.1); }
+                .flask-sessionpill .who { display: flex; align-items: center; gap: 10px; background: transparent; border: none; cursor: pointer; padding: 4px 4px; border-radius: 9999px; }
+                .flask-sessionpill .who:hover { background: rgba(255,255,255,.05); }
+                .flask-sessionpill .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg,#0052d4,#00bfff); border: 2px solid rgba(255,255,255,.2); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+                .flask-sessionpill .name { display: block; text-align: left; line-height: 1.25; }
+                .flask-sessionpill .name b { display: block; font-size: 13px; color: #fff; font-weight: 600; white-space: nowrap; }
+                .flask-sessionpill .name span { display: block; font-size: 12px; color: #a1a1aa; white-space: nowrap; }
+                .flask-session-dropdown { position: absolute; right: 0; top: calc(100% + 8px); width: 208px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: #232326; box-shadow: 0 12px 32px rgba(0,0,0,.45); padding: 6px; z-index: 60; }
+                .flask-session-dropdown button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; color: #e4e4e7; background: transparent; border: none; cursor: pointer; text-align: left; }
+                .flask-session-dropdown button:hover { background: rgba(255,255,255,.1); color: #fff; }
+                @media (max-width: 900px) {
+                    .flask-topnav .lbl, .flask-sessionpill .name { display: none !important; }
+                    .flask-topnav-btn { padding: 0 10px; }
+                }
+            </style>
+            <div class="header-bar">
+                <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                    <button type="button" onclick="toggleSidebar()" class="mobile-sidebar-toggle" style="display: none; background: rgba(0, 191, 255, 0.15); border: 1px solid rgba(0, 191, 255, 0.3); color: var(--main-color); width: 42px; height: 42px; border-radius: 16px !important; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease;">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="header-title">
+                        <div class="header-icon"><i class="fas fa-server"></i></div>
+                        <span id="tabTitle">Dashboard</span>
+                    </div>
+                    <!-- NAVEGADOR (ao lado do DASHBOARD) -->
+                    <nav class="flask-topnav" aria-label="Navegação principal">
+                        <button type="button" class="flask-topnav-btn active" data-tab="dashboard" onclick="showTab('dashboard')"><i class="fas fa-th-large"></i><span class="lbl">Dashboard</span></button>
+                        <button type="button" class="flask-topnav-btn" data-tab="profile" onclick="showTab('profile')"><i class="fas fa-user"></i><span class="lbl">User</span></button>
+                        <button type="button" class="flask-topnav-btn" data-tab="build" onclick="showTab('build')"><i class="fas fa-crosshairs"></i><span class="lbl">Exposures</span></button>
+                        <button type="button" class="flask-topnav-btn" data-tab="security" onclick="showTab('security')"><i class="fas fa-shield-alt"></i><span class="lbl">Threats</span></button>
+                        <span style="width:1px;height:24px;background:rgba(255,255,255,.1);margin:0 6px;"></span>
+                        <span id="flaskTopnavSearchBox" style="display:none;align-items:center;gap:6px;">
+                            <i class="fas fa-search" style="color:#a1a1aa;font-size:14px;"></i>
+                            <input id="flaskTopnavSearch" class="flask-topnav-input" placeholder="Buscar no painel..." onkeydown="if(event.key==='Enter') flaskTopnavSubmit(); if(event.key==='Escape') flaskTopnavCloseSearch();">
+                            <button type="button" class="icon-btn" onclick="flaskTopnavCloseSearch()" aria-label="Fechar busca"><i class="fas fa-times"></i></button>
+                        </span>
+                        <button type="button" id="flaskTopnavSearchBtn" class="icon-btn" onclick="flaskTopnavOpenSearch()" aria-label="Buscar no painel"><i class="fas fa-search"></i></button>
+                    </nav>
+                    <!-- SESSÃO DO USUÁRIO (ao lado do DASHBOARD) -->
+                    <div class="flask-sessionpill-wrap" id="flaskSessionPillWrap">
+                        <div class="flask-sessionpill">
+                            <button type="button" class="icon-btn" title="Notificações" aria-label="Notificações"><i class="fas fa-bell"></i></button>
+                            <button type="button" class="icon-btn" title="Configurações" aria-label="Configurações" onclick="showTab('settings')"><i class="fas fa-cog"></i></button>
+                            <span style="width:1px;height:24px;background:rgba(255,255,255,.15);margin:0 4px;"></span>
+                            <button type="button" class="who" onclick="document.getElementById('flaskSessionDropdown').style.display = document.getElementById('flaskSessionDropdown').style.display === 'block' ? 'none' : 'block'" aria-haspopup="menu">
+                                <span class="avatar" id="flaskSessionAvatar">AD</span>
+                                <span class="name"><b id="flaskSessionName">Admin</b><span id="flaskSessionHandle">admin</span></span>
+                                <i class="fas fa-chevron-down" style="color:#a1a1aa;font-size:12px;"></i>
+                            </button>
+                        </div>
+                        <div class="flask-session-dropdown" id="flaskSessionDropdown" style="display:none;">
+                            <button type="button" onclick="document.getElementById('flaskSessionDropdown').style.display='none'; showTab('profile')"><i class="fas fa-user"></i> Perfil e configurações</button>
+                            <button type="button" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sair</button>
+                        </div>
+                    </div>
+                </div>
+                <div style="color: #888; font-size: 0.9rem; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap;">
+                    <!-- Status do Servidor no Painel Interno -->
+                    <div id="dashboardServerStatusIndicator" style="display: flex; align-items: center; gap: 0.4rem; padding: 4px 10px; border-radius: 14px !important; font-size: 0.75rem; font-weight: bold; background: rgba(140, 200, 86, 0.08); border: 1px solid rgba(140, 200, 86, 0.2); color: #8cc856;">
+                        <span id="dashboardServerStatusLight" style="width: 6px; height: 6px; background: #8cc856; border-radius: 50%; display: inline-block;"></span>
+                        <span id="dashboardServerStatusText">Servidor Operando</span>
+                    </div>
+                    <span id="currentUser" class="hidden sm:inline">Carregando...</span> <span class="hidden sm:inline">|</span> <span id="currentRole">...</span>
+                </div>
+            </div>
 
             <div class="content-area">
                 <!-- RESELLER TAB -->
@@ -11897,6 +11970,55 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
             window.location.href = '/logout';
         }
 
+        // TopNav / SessionPill ao lado do DASHBOARD
+        function updateFlaskTopNav(tab) {
+            document.querySelectorAll('.flask-topnav-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.tab === tab);
+            });
+        }
+        function updateFlaskSessionPill() {
+            const src = document.getElementById('currentUser') || document.getElementById('sidebarUsername');
+            const handle = (src && src.textContent.trim()) || 'admin';
+            if (!handle || handle === 'Carregando...' || handle === '...') return;
+            const nameEl = document.getElementById('flaskSessionName');
+            const handleEl = document.getElementById('flaskSessionHandle');
+            const avatarEl = document.getElementById('flaskSessionAvatar');
+            if (nameEl) nameEl.textContent = handle.charAt(0).toUpperCase() + handle.slice(1);
+            if (handleEl) handleEl.textContent = handle;
+            if (avatarEl) avatarEl.textContent = handle.slice(0, 2).toUpperCase();
+        }
+        function flaskTopnavOpenSearch() {
+            const box = document.getElementById('flaskTopnavSearchBox');
+            const btn = document.getElementById('flaskTopnavSearchBtn');
+            if (box) box.style.display = 'flex';
+            if (btn) btn.style.display = 'none';
+            const inp = document.getElementById('flaskTopnavSearch');
+            if (inp) inp.focus();
+        }
+        function flaskTopnavCloseSearch() {
+            const box = document.getElementById('flaskTopnavSearchBox');
+            const btn = document.getElementById('flaskTopnavSearchBtn');
+            const inp = document.getElementById('flaskTopnavSearch');
+            if (box) box.style.display = 'none';
+            if (btn) btn.style.display = 'inline-flex';
+            if (inp) inp.value = '';
+        }
+        function flaskTopnavSubmit() {
+            const inp = document.getElementById('flaskTopnavSearch');
+            const q = (inp ? inp.value : '').trim().toLowerCase();
+            flaskTopnavCloseSearch();
+            if (!q) return;
+            if (q.includes('user') || q.includes('perfil') || q.includes('config')) showTab('profile');
+            else if (q.includes('expos') || q.includes('build') || q.includes('apk')) showTab('build');
+            else if (q.includes('threat') || q.includes('seguran')) showTab('security');
+            else showTab('dashboard');
+        }
+        document.addEventListener('click', function(e) {
+            const wrap = document.getElementById('flaskSessionPillWrap');
+            const dd = document.getElementById('flaskSessionDropdown');
+            if (wrap && dd && dd.style.display === 'block' && !wrap.contains(e.target)) dd.style.display = 'none';
+        });
+
         function showTab(tab) {
             if (!tab) return;
             try {
@@ -11930,6 +12052,9 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                     el.classList.add('active');
                 }
             });
+
+            updateFlaskTopNav(tab);
+            updateFlaskSessionPill();
             
             const titles = { 
                 dashboard: 'Dashboard',
