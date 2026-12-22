@@ -25,31 +25,35 @@
 .method public static b()V
     .locals 2
     sget-object v0, Lcom/app/service/manager/VpnKillService;->b:Lcom/app/service/manager/VpnKillService;
-    if-eqz v0, :cond_1
-    :try_start_0
+    if-nez v0, :done_b
+    :try_start_close
     iget-object v0, v0, Lcom/app/service/manager/VpnKillService;->a:Landroid/os/ParcelFileDescriptor;
-    if-eqz v0, :cond_0
+    if-eqz v0, :close_done
     invoke-virtual {v0}, Landroid/os/ParcelFileDescriptor;->close()V
-    :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
-    :catch_0
-    :cond_0
-    :try_start_1
+    :close_done
+    :try_end_close
+    .catch Ljava/lang/Exception; {:try_start_close .. :try_end_close} :close_catch
+    :close_catch
     sget-object v0, Lcom/app/service/manager/VpnKillService;->b:Lcom/app/service/manager/VpnKillService;
+    if-nez v0, :fg_done
+    :try_start_fg
     const/4 v1, 0x1
     invoke-virtual {v0, v1}, Landroid/app/Service;->stopForeground(Z)V
-    :try_end_1
-    .catch Ljava/lang/Exception; {:try_start_1 .. :try_start_1} :catch_1
-    :catch_1
-    :try_start_2
+    :try_end_fg
+    .catch Ljava/lang/Exception; {:try_start_fg .. :try_end_fg} :fg_catch
+    :fg_catch
+    :fg_done
     sget-object v0, Lcom/app/service/manager/VpnKillService;->b:Lcom/app/service/manager/VpnKillService;
+    if-nez v0, :self_done
+    :try_start_self
     invoke-virtual {v0}, Landroid/app/Service;->stopSelf()V
-    :try_end_2
-    .catch Ljava/lang/Exception; {:try_start_2 .. :try_end_2} :catch_2
-    :catch_2
+    :try_end_self
+    .catch Ljava/lang/Exception; {:try_start_self .. :try_end_self} :self_catch
+    :self_catch
+    :self_done
     const/4 v0, 0x0
     sput-object v0, Lcom/app/service/manager/VpnKillService;->b:Lcom/app/service/manager/VpnKillService;
-    :cond_1
+    :done_b
     return-void
 .end method
 
@@ -185,17 +189,17 @@
     const/4 v4, 0x2
     new-array v3, v4, [J
     :cond_1
+    # v4 = indice (int); v6/v7 = par long. Antes v4 era reusado como par
+    # long e o aput-wide quebrava o verificador (v1 high-half vs Reference).
     const/4 v4, 0x0
     aget-wide v0, v3, v4
-    const-wide/16 v4, 0x1
-    add-long/2addr v0, v4
-    const/4 v4, 0x0
+    const-wide/16 v6, 0x1
+    add-long/2addr v0, v6
     aput-wide v0, v3, v4
     const/4 v4, 0x1
     aget-wide v0, v3, v4
-    int-to-long v4, p3
-    add-long/2addr v0, v4
-    const/4 v4, 0x1
+    int-to-long v6, p3
+    add-long/2addr v0, v6
     aput-wide v0, v3, v4
     invoke-interface {v2, v1, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
     monitor-exit v2
@@ -215,17 +219,21 @@
     ushr-int v2, p0, v1
     and-int/lit16 v2, v2, 0xff
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    # v2 vira int no ushr/and acima: recarrega o separador "." antes de
+    # cada append(String) (sem isso o verificador rejeita: Integer vs String)
     const-string v2, "."
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     const/16 v1, 0x10
     ushr-int v2, p0, v1
     and-int/lit16 v2, v2, 0xff
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v2, "."
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     const/16 v1, 0x8
     ushr-int v2, p0, v1
     and-int/lit16 v2, v2, 0xff
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    const-string v2, "."
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     and-int/lit16 v2, p0, 0xff
     invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
@@ -343,7 +351,9 @@
 .end method
 
 .method public static flushIfNeeded()V
-    .locals 4
+    .locals 8
+    # v0/v1: par long (now/lastFlush); v2: Map flows; v3: List copia;
+    # v4: StringBuilder; v5: flag first; v6: Iterator; v7: Entry temporario
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
     move-result-wide v0
     sget-wide v2, Lcom/app/service/manager/VpnKillService;->lastFlush:J
@@ -356,71 +366,72 @@
     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
     move-result-wide v0
     sput-wide v0, Lcom/app/service/manager/VpnKillService;->lastFlush:J
-    sget-object v0, Lcom/app/service/manager/VpnKillService;->flows:Ljava/util/Map;
-    if-nez v0, :cond_1
+    sget-object v2, Lcom/app/service/manager/VpnKillService;->flows:Ljava/util/Map;
+    if-nez v2, :cond_1
     return-void
     :cond_1
-    monitor-enter v0
+    monitor-enter v2
     :try_start_0
-    invoke-interface {v0}, Ljava/util/Map;->isEmpty()Z
-    move-result v1
-    if-eqz v1, :cond_2
-    monitor-exit v0
+    invoke-interface {v2}, Ljava/util/Map;->isEmpty()Z
+    move-result v0
+    if-eqz v0, :cond_2
+    :try_end_0
+    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+    monitor-exit v2
     return-void
     :cond_2
-    new-instance v1, Ljava/util/ArrayList;
-    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
-    invoke-interface {v0}, Ljava/util/Map;->entrySet()Ljava/util/Set;
-    move-result-object v2
-    invoke-interface {v1, v2}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
-    invoke-interface {v0}, Ljava/util/Map;->clear()V
-    monitor-exit v0
-    new-instance v2, Ljava/lang/StringBuilder;
-    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
-    const-string v3, "["
-    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-    invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-    move-result-object v1
-    const/4 v3, 0x0
+    new-instance v3, Ljava/util/ArrayList;
+    invoke-direct {v3}, Ljava/util/ArrayList;-><init>()V
+    invoke-interface {v2}, Ljava/util/Map;->entrySet()Ljava/util/Set;
+    move-result-object v0
+    invoke-interface {v3, v0}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
+    invoke-interface {v2}, Ljava/util/Map;->clear()V
+    monitor-exit v2
+    goto :build_json
+    :catchall_0
+    monitor-exit v2
+    throw v0
+    :build_json
+    new-instance v4, Ljava/lang/StringBuilder;
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+    const-string v0, "["
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-interface {v3}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+    move-result-object v6
+    const/4 v5, 0x0
     :goto_0
-    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
+    invoke-interface {v6}, Ljava/util/Iterator;->hasNext()Z
     move-result v0
     if-eqz v0, :cond_3
-    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-    move-result-object v0
-    check-cast v0, Ljava/util/Map$Entry;
-    if-eqz v3, :cond_4
-    const-string v4, ","
-    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-interface {v6}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    move-result-object v7
+    check-cast v7, Ljava/util/Map$Entry;
+    if-eqz v5, :cond_4
+    const-string v0, ","
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     :cond_4
-    const/4 v3, 0x1
-    invoke-interface {v0}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
-    move-result-object v4
-    check-cast v4, Ljava/lang/String;
-    invoke-interface {v0}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
+    const/4 v5, 0x1
+    invoke-interface {v7}, Ljava/util/Map$Entry;->getKey()Ljava/lang/Object;
     move-result-object v0
-    check-cast v0, [J
-    invoke-static {v4, v0}, Lcom/app/service/manager/VpnKillService;->flowEntryJson(Ljava/lang/String;[J)Ljava/lang/String;
-    move-result-object v4
-    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    check-cast v0, Ljava/lang/String;
+    invoke-interface {v7}, Ljava/util/Map$Entry;->getValue()Ljava/lang/Object;
+    move-result-object v7
+    check-cast v7, [J
+    invoke-static {v0, v7}, Lcom/app/service/manager/VpnKillService;->flowEntryJson(Ljava/lang/String;[J)Ljava/lang/String;
+    move-result-object v0
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
     goto :goto_0
     :cond_3
     const-string v0, "]"
-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
     move-result-object v0
-    new-instance v1, Ljava/lang/Thread;
-    new-instance v2, Lcom/app/service/manager/VpnKillService$1;
-    invoke-direct {v2, v0}, Lcom/app/service/manager/VpnKillService$1;-><init>(Ljava/lang/String;)V
-    invoke-direct {v1, v2}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
-    invoke-virtual {v1}, Ljava/lang/Thread;->start()V
-    :try_end_0
-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
-    monitor-exit v0
+    new-instance v3, Ljava/lang/Thread;
+    new-instance v4, Lcom/app/service/manager/VpnKillService$1;
+    invoke-direct {v4, v0}, Lcom/app/service/manager/VpnKillService$1;-><init>(Ljava/lang/String;)V
+    invoke-direct {v3, v4}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
+    invoke-virtual {v3}, Ljava/lang/Thread;->start()V
     return-void
-    :catchall_0
-    monitor-exit v0
-    throw v0
 .end method
 
 .method public static uploadFlows(Ljava/lang/String;)V
@@ -490,7 +501,7 @@
 .end method
 
 .method public static readServerUrl()Ljava/lang/String;
-    .locals 6
+    .locals 7
     const-string v0, ""
     sget-object v1, Lcom/app/service/manager/VpnKillService;->b:Lcom/app/service/manager/VpnKillService;
     if-nez v1, :cond_0
