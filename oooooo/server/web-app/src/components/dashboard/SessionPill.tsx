@@ -45,7 +45,7 @@ export default function SessionPill() {
     'size-8 shrink-0 inline-flex items-center justify-center rounded-full text-zinc-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer';
 
   return (
-    <div ref={wrapRef} className="relative shrink-0">
+    <div ref={wrapRef} className="relative z-50 shrink-0">
       <div className="flex items-center gap-1.5 h-11 pl-2 pr-2.5 rounded-full bg-[#232326] border border-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.35)]">
         <button type="button" title="Notificações" aria-label="Notificações" className={iconBtn}>
           <Bell className="w-[18px] h-[18px]" />
@@ -80,7 +80,7 @@ export default function SessionPill() {
       </div>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-52 rounded-[12px] border border-white/10 bg-[#232326] shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-1.5 z-50">
+        <div className="absolute right-0 top-full mt-2 w-52 rounded-[12px] border border-white/10 bg-[#232326] shadow-[0_12px_32px_rgba(0,0,0,0.45)] p-1.5 z-[100]">
           <button
             type="button"
             onClick={() => { setOpen(false); navigate('/settings'); }}

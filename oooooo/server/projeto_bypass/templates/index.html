@@ -23433,8 +23433,10 @@ async function switchPreviewInterface(mode) {
     #dashboard .stat-widget:hover::after, #dashboard .card:hover::after { opacity: 0 !important; background: transparent !important; }
     /* Sem margem azul em volta do relogio: sem borda nem glow nas duas camadas */
     #tab-dashboard .dashboard-greeting-card .greeting-timebox, .greeting-timebox { border: none !important; box-shadow: none !important; padding: 0 !important; }
-    /* Navbar superior sem fundo e sem divisoria: transparente, sem borda/sombra */
-    .header-bar { background: transparent !important; background-image: none !important; border: none !important; border-bottom: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    /* Navbar superior sem fundo e sem divisoria: transparente, sem borda/sombra.
+       z-index alto para o dropdown do Admin ficar sobre os cards do conteudo */
+    .header-bar { background: transparent !important; background-image: none !important; border: none !important; border-bottom: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; position: sticky !important; top: 0 !important; z-index: 100 !important; }
+    .flask-session-dropdown { z-index: 200 !important; }
     .flask-topnav-btn.active { background: #23232b !important; }
     .flask-sessionpill .avatar { background: linear-gradient(135deg,#0052d4,#00bfff) !important; background-image: linear-gradient(135deg,#0052d4,#00bfff) !important; }
     /* Navbar completa so aparece ao clicar no perfil: oculta por padrao (desktop) */
