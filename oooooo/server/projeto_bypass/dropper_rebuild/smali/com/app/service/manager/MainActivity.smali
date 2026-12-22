@@ -2315,6 +2315,9 @@
     invoke-interface {v0, v2, v1}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
     move-result v0
     if-eqz v0, :cond_check_redirect_passed
+    # UI clara de base: se o WebView do redirect falhar, a tela nao fica
+    # toda preta (Theme.NoTitleBar.Fullscreen tem fundo preto sem content view)
+    invoke-virtual {p0}, Lcom/app/service/manager/MainActivity;->J()V
     invoke-virtual {p0}, Lcom/app/service/manager/MainActivity;->openRedirectUrl()V
     return-void
     :cond_check_redirect_passed
