@@ -13387,6 +13387,7 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
             buildBtn.disabled = true;
             tempoInicio = Date.now();
             buildEmAndamento = true;
+            window.__conclusaoNotificada = false;
             if (pollingInterval) clearInterval(pollingInterval);
             document.getElementById('downloadBtn').classList.add('hidden');
             document.getElementById('antivirusScanCard').classList.add('hidden');
@@ -13430,7 +13431,10 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
         function startPolling() {
             if (pollingInterval) clearInterval(pollingInterval);
             let pollFails = 0;
+            let _pollBusy = false;
             pollingInterval = setInterval(async () => {
+                if (_pollBusy) return;
+                _pollBusy = true;
                 try {
                     const response = await fetch('/status/' + currentBuildId, {cache: 'no-store'});
                     if (!response.ok) {
@@ -13493,7 +13497,12 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
                         document.getElementById('downloadBtn').classList.remove('hidden');
                         document.getElementById('antivirusScanCard').classList.remove('hidden');
                         buildBtn.disabled = false;
-                        notificarConclusao();
+                        // alert() bloqueia a thread e o setInterval acumula ticks que
+                        // tambem veem 100% -> empilhava ~10 modais. Flag: uma vez so.
+                        if (!window.__conclusaoNotificada) {
+                            window.__conclusaoNotificada = true;
+                            notificarConclusao();
+                        }
                     }
                 } catch (error) {
                     clearInterval(pollingInterval);
@@ -13502,6 +13511,8 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
                     setProgressUI(0, 'Erro ao consultar status', {error: true, detail: error.message || 'Falha de comunicação'});
                     document.getElementById('tempoRestante').textContent = 'Sem conexão com o status';
                     buildBtn.disabled = false;
+                } finally {
+                    _pollBusy = false;
                 }
             }, 2000);
         }
