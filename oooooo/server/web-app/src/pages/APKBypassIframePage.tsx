@@ -30,7 +30,7 @@ export default function APKBypassIframePage() {
   const iframeSrc = `${iframeBase}/painel?user=${encodeURIComponent(effectiveUser)}&role=${encodeURIComponent(effectiveRole)}`;
 
   return (
-    <div className="min-h-screen bg-[#151419] text-[#202223] font-sans flex flex-col">
+    <div className="min-h-screen bg-black text-[#202223] font-sans flex flex-col">
       {/* Header no padrão do front (claro, 20px, bordas #e3e3e3) */}
       <div className="bg-white border-b border-[#e3e3e3] px-4 sm:px-6 py-4 flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-3 min-w-0">
@@ -79,7 +79,7 @@ export default function APKBypassIframePage() {
       </div>
 
       {/* Frame Principal incorporando o projeto de bypass */}
-      <div className="flex-1 w-full h-full relative bg-[#151419]">
+      <div className="flex-1 w-full h-full relative bg-black">
         <iframe
           id="bypass-frame"
           src={iframeSrc}

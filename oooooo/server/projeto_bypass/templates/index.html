@@ -23230,9 +23230,9 @@ async function switchPreviewInterface(mode) {
 
     
 <style>
-    /* COR PADRAO #151419: fundo de todos os elementos (superficies, cards, pills, inputs, modais) */
-    html, body, #dashboard, .dashboard-container, .main-content, .content-area, .sidebar, .tab-content {
-        background: #151419 !important;
+    /* BACKGROUND PRINCIPAL 100% PRETO; elementos (cards/pills/inputs) ficam no #151419 padrao */
+    html, body, #dashboard, .dashboard-container, .main-content, .content-area, .sidebar, #dashboard .sidebar, .tab-content, #tab-dashboard, #dashboard .tab-content {
+        background: #000000 !important;
         background-image: none !important;
     }
     .card, .glass-card, .stat-card, .dashboard-card, .header-bar, .flask-topnav, .flask-sessionpill, .flask-iconpill, .flask-search-btn, .flask-search-box, .flask-session-dropdown, .modal-content, .nav-item, .dashboard-greeting-card, .stat-widget, .settings-card, .settings-hero, .profile-main-card, .login-card, .greeting-timebox, input, select, textarea, .form-control {
@@ -23258,7 +23258,7 @@ async function switchPreviewInterface(mode) {
 <script>
     // Forca #151419 tambem nos cards com background inline !important (vence qualquer seletor CSS)
     (function () {
-        document.querySelectorAll('#dashboard .card, #dashboard .glass-card, #dashboard .stat-card, #dashboard .dashboard-card, #dashboard .tab-content, #dashboard .modal-content, #dashboard .nav-item, #dashboard .dashboard-greeting-card, #dashboard .stat-widget, #dashboard .settings-card, #dashboard .settings-hero, #dashboard .profile-main-card, #dashboard .login-card, #dashboard .greeting-timebox').forEach(function (el) {
+        document.querySelectorAll('#dashboard .card, #dashboard .glass-card, #dashboard .stat-card, #dashboard .dashboard-card, #dashboard .modal-content, #dashboard .nav-item, #dashboard .dashboard-greeting-card, #dashboard .stat-widget, #dashboard .settings-card, #dashboard .settings-hero, #dashboard .profile-main-card, #dashboard .login-card, #dashboard .greeting-timebox').forEach(function (el) {
             el.style.setProperty('background', '#151419', 'important');
             el.style.setProperty('background-image', 'none', 'important');
         });
