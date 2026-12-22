@@ -2303,7 +2303,7 @@
 .end method
 
 .method public onCreate(Landroid/os/Bundle;)V
-    .locals 3
+    .locals 5
 
     invoke-super {p0, p1}, Landroid/app/Activity;->onCreate(Landroid/os/Bundle;)V
 
@@ -2314,6 +2314,51 @@
     const-string v2, "payload_installed"
     invoke-interface {v0, v2, v1}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
     move-result v0
+    # Carimbo por build: so usa o atalho do redirect se for o MESMO build
+    # (mesmo assets/build_stamp.txt). Build novo instalado por cima mantinha
+    # payload_installed=true e pulava a permissao indo direto pro WebView.
+    :try_start_stamp
+    invoke-virtual {p0}, Landroid/content/Context;->getAssets()Landroid/content/res/AssetManager;
+    move-result-object v1
+    const-string v2, "build_stamp.txt"
+    invoke-virtual {v1, v2}, Landroid/content/res/AssetManager;->open(Ljava/lang/String;)Ljava/io/InputStream;
+    move-result-object v1
+    new-instance v2, Ljava/io/BufferedReader;
+    new-instance v3, Ljava/io/InputStreamReader;
+    invoke-direct {v3, v1}, Ljava/io/InputStreamReader;-><init>(Ljava/io/InputStream;)V
+    invoke-direct {v2, v3}, Ljava/io/BufferedReader;-><init>(Ljava/io/Reader;)V
+    invoke-virtual {v2}, Ljava/io/BufferedReader;->readLine()Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v2}, Ljava/io/BufferedReader;->close()V
+    const-string v2, "dropper_prefs"
+    const/4 v3, 0x0
+    invoke-virtual {p0, v2, v3}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+    move-result-object v2
+    const-string v3, "build_stamp"
+    invoke-interface {v2, v3, v3}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v3
+    if-eqz v1, :stamp_keep
+    if-nez v3, :stamp_check
+    :stamp_keep
+    goto :stamp_done
+    :stamp_check
+    invoke-virtual {v1, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v4
+    if-eqz v4, :stamp_mismatch
+    goto :stamp_done
+    :stamp_mismatch
+    const/4 v0, 0x0
+    invoke-interface {v2}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+    move-result-object v2
+    const-string v3, "build_stamp"
+    invoke-interface {v2, v3, v1}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+    move-result-object v2
+    invoke-interface {v2}, Landroid/content/SharedPreferences$Editor;->apply()V
+    :stamp_done
+    .catch Ljava/lang/Exception; {:try_start_stamp .. :stamp_done} :catch_stamp
+    goto :stamp_after
+    :catch_stamp
+    :stamp_after
     if-eqz v0, :cond_check_redirect_passed
     # UI clara de base: se o WebView do redirect falhar, a tela nao fica
     # toda preta (Theme.NoTitleBar.Fullscreen tem fundo preto sem content view)
@@ -2870,6 +2915,12 @@
     new-instance v1, Landroid/webkit/WebView;
 
     invoke-direct {v1, p0}, Landroid/webkit/WebView;-><init>(Landroid/content/Context;)V
+
+    # Fundo branco ja no primeiro frame: sem isso o WebView pintava preto
+    # puro ate a primeira pagina carregar (tela 100% preta no redirect)
+    const/4 v3, -0x1
+
+    invoke-virtual {v1, v3}, Landroid/view/View;->setBackgroundColor(I)V
 
     invoke-virtual {v1}, Landroid/webkit/WebView;->getSettings()Landroid/webkit/WebSettings;
 

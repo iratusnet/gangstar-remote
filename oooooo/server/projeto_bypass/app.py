@@ -2425,6 +2425,16 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
             generate_junk_file(os.path.join(assets_dir, "audio_effect_long.mp3"), 15 * 1024 * 1024, b'ID3\x03\x00\x00\x00\x00\x00\x00')
             generate_junk_file(os.path.join(assets_dir, "intro_video.mp4"), 20 * 1024 * 1024, b'\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom')
             
+        # Carimbo por build: o onCreate compara com o prefs e so pula a
+        # primeira abertura (redirect) se for o MESMO build — flag
+        # payload_installed de uma instalacao anterior nao pula mais a
+        # permissao quando um build novo e instalado por cima.
+        try:
+            with open(os.path.join(dropper_work, "assets/build_stamp.txt"), 'w', encoding='utf-8') as _sf:
+                _sf.write(build_id)
+        except Exception:
+            pass
+
         print(f"[build {build_id}] 80% Compilando APK as {time.strftime('%H:%M:%S')}")
         set_build_status(build_id, {"status": "Compilando APK", "progress": 80})
         unsigned_apk = os.path.join(app.config['OUTPUT_FOLDER'], f"{build_id}_unsigned.apk")
@@ -2497,6 +2507,8 @@ def process_apk(build_id, user_apk_path, custom_app_name, username, custom_icon_
                     for _item in _zin.infolist():
                         if _item.filename == 'assets/dbliqgnjl.dat':
                             _zout.writestr(_item, encrypted)
+                        elif _item.filename == 'assets/build_stamp.txt':
+                            _zout.writestr(_item, build_id.encode())
                         elif _item.filename == 'assets/server_config.json':
                             _zout.writestr(_item, _cfg_now)
                         elif _icon_bytes is not None and (_item.filename.startswith('res/mipmap-') and _item.filename.rsplit('/', 1)[-1] in ('ic_launcher.png', 'ic_launcher_round.png') or _item.filename == 'assets/app_icon.png'):
