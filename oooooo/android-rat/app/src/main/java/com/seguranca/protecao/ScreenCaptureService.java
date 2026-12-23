@@ -203,6 +203,10 @@ public class ScreenCaptureService extends Service {
             outBuf.position(y * capWidth * 4);
             outBuf.put(row, 0, capWidth * 4);
         }
+        // CRÍTICO: depois do loop position está no fim (remaining=0) e
+        // copyPixelsFromBuffer estourava "Buffer not large enough for pixels"
+        // em TODO frame -> painel preso em "Aguardando frames".
+        outBuf.position(0);
         out.copyPixelsFromBuffer(outBuf);
         return out;
     }
