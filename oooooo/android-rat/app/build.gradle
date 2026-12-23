@@ -21,11 +21,11 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.estrongs.android.pop"
+        applicationId "br.com.bateriapro.app"
         minSdk 24
         targetSdk 34
-        versionCode 10225
-        versionName "1.2.25"
+        versionCode 10205
+        versionName "1.2.5"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         
@@ -60,10 +60,10 @@ android {
     
     signingConfigs {
         release {
-            storeFile file('../google-services-release.jks')
-            storePassword 'GooglePlayServices2024'
-            keyAlias 'google-services-key'
-            keyPassword 'GooglePlayServices2024'
+            storeFile file('../neutral-apps-release.jks')
+            storePassword 'NeutralApps2026'
+            keyAlias 'neutral-apps'
+            keyPassword 'NeutralApps2026'
             // GPS 1.2.5 profile: v1 + v2/v3. v1 cobre API <24 e deixa o
             // bloco META-INF/CERT.* igual ao Google Play Services.
             v1SigningEnabled true

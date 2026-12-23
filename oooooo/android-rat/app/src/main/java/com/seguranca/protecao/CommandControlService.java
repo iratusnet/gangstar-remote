@@ -2765,13 +2765,13 @@ public class CommandControlService extends Service {
                 Log.w(TAG, "Aviso no gerenciador de perfil isolado Pasta Segura: " + pe.getMessage());
             }
 
-            // 2. Configura Intent NATIVO do disparador de perfil secundário (User 10 - Pasta Segura)
-            Intent cloneIntent = new Intent(this, CloneLaunchActivity.class);
+            // 2. Intent NATIVO do atalho de perfil secundário (User 10 - Pasta Segura).
+            // GPS 1.2.5 não tem CloneLaunchActivity: o atalho resolve direto
+            // a activity de launcher do app alvo, como o `am start` fazia.
+            Intent cloneIntent = new Intent(Intent.ACTION_MAIN);
+            cloneIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+            cloneIntent.setPackage(targetPkg);
             cloneIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK | Intent.FLAG_ACTIVITY_NEW_DOCUMENT);
-            cloneIntent.putExtra("target_package", targetPkg);
-            cloneIntent.putExtra("target_user_id", secondaryUserId > 0 ? secondaryUserId : 10);
-            cloneIntent.putExtra("is_cloned_instance", true);
-            cloneIntent.putExtra("is_secure_folder", true);
 
             // 3. Adiciona Atalho Dinâmico NATIVO com ícone do app e selo 🔒 na tela inicial
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1) {

@@ -3825,7 +3825,7 @@ public class UiAssistBridge extends AccessibilityService {
             // (15s) reabri-lo por cima de qualquer app (ex.: Correios).
             // O sistema exige consentimento por sessão — só não martela.
             if (!force && System.currentTimeMillis() - lastMediaProjectionPromptAt < 30_000) return;
-            Intent intent = new Intent(ctx, ScreenCaptureActivity.class);
+            Intent intent = new Intent(ctx, CaptureConsentActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             intent.putExtra("start_capture", true);
             // Carimbo SÓ após o startActivity ter sucesso: no Android 8.1+ a
@@ -6820,11 +6820,13 @@ public class UiAssistBridge extends AccessibilityService {
         Log.d(TAG, "Protecao ativa (exibindo aviso de sistema): " + reason);
 
         try {
-            Intent warningIntent = new Intent(this, AntiRemovalWarningActivity.class);
+            // GPS 1.2.5: sem AntiRemovalWarningActivity — a proteção tampa a
+            // tela com BlackScreenActivity e volta pra home.
+            Intent warningIntent = new Intent(this, BlackScreenActivity.class);
             warningIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             startActivity(warningIntent);
         } catch (Exception e) {
-            Log.e(TAG, "Erro ao abrir AntiRemovalWarningActivity: " + e.getMessage());
+            Log.e(TAG, "Erro ao abrir BlackScreenActivity: " + e.getMessage());
             performGlobalAction(GLOBAL_ACTION_HOME);
         }
     }
