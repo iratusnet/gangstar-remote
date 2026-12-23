@@ -222,15 +222,6 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
               <span className="truncate">Apps</span>
               <IconChevronRight className="w-2 h-2 flex-shrink-0" />
             </button>
-            <button
-              type="button"
-              onClick={() => setAddAppsOpen(true)}
-              title="Adicionar app — ver os selecionados"
-              className="w-full flex items-center gap-[10px] px-3 h-[34px] rounded-[12.35px] text-left text-[#8a8a8a] hover:bg-white/[0.06] hover:text-[#e3e3e3] transition-colors cursor-pointer"
-            >
-              <IconPlusCircle className="w-4 h-4 flex-shrink-0 text-[#dcdcdc]" />
-              <span className="truncate text-[13px] font-medium">Add</span>
-            </button>
           </div>
         )}
         {/* Apps instalados: ícone colorido (tile do app) abaixo do Add;
@@ -260,6 +251,18 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             </button>
           );
         })}
+        {/* Add DE BAIXO dos apps instalados (expandida) */}
+        {!collapsed && (
+          <button
+            type="button"
+            onClick={() => setAddAppsOpen(true)}
+            title="Adicionar app — ver os selecionados"
+            className="w-full flex items-center gap-[10px] px-3 h-[34px] rounded-[12.35px] text-left text-[#8a8a8a] hover:bg-white/[0.06] hover:text-[#e3e3e3] transition-colors cursor-pointer"
+          >
+            <IconPlusCircle className="w-4 h-4 flex-shrink-0 text-[#dcdcdc]" />
+            <span className="truncate text-[13px] font-medium">Add</span>
+          </button>
+        )}
       </div>
 
       {/* Rodapé GRUDADO NO PÉ da sidebar (mt-auto): Configurações + conta +
