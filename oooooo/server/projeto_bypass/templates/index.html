@@ -6210,6 +6210,13 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                 
                 <!-- DASHBOARD TAB -->
                 <div id="tab-dashboard" class="tab-content">
+
+                    <!-- WATCHLIST: barra de acoes igual a referencia (logo, ticker, preco, variacao, sparkline) -->
+                    <div class="watchlist-bar" id="watchlistBar">
+                        <span class="watchlist-label">Watchlist</span>
+                        <div class="watchlist-items" id="watchlistItems"></div>
+                        <button type="button" class="watchlist-next" id="watchlistNext" title="Proxima pagina" aria-label="Proxima pagina">&#8250;</button>
+                    </div>
                     <!-- HERO BANNER SIMPLES & ELEGANTE -->
                     <div class="dashboard-greeting-card" id="dashboardGreetingCard" style="background: rgba(10, 16, 35, 0.75) !important; backdrop-filter: blur(20px) !important; border: 1px solid rgba(209, 213, 219, 0.22) !important; border-radius: 20px !important; padding: 1.6rem 2.2rem !important; display: flex !important; align-items: center !important; justify-content: space-between !important; margin-bottom: 1.5rem !important; position: relative !important; box-shadow: 0 10px 30px rgba(0,0,0,0.3) !important; gap: 1.5rem !important; flex-wrap: wrap !important;">
                         
@@ -13627,6 +13634,70 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
             setText('secTimeSub', openPrev + ' open last week');
             renderBars('secTimeBars', b => b.status !== 'concluido');
         }
+
+        // Watchlist: acoes com sparkline desenhada do historico de cada ticker.
+        // Precos oscilam levemente a cada 4s (simulacao visual); a seta alterna as paginas.
+        const WATCHLIST_PAGES = [
+            [
+                { ticker: 'AAPL', price: 148.32, change: -0.92, logo: '<svg viewBox="165 30 185 205" fill="#ffffff"><path d="M318.7 37.2c-3.2-3.5-8.2-4.6-12.3-2.6-4.6 2.3-9.6 4.4-14.8 5.3-4.5.8-8.8 1.2-13.2 1.2-4.4 0-8.7-.4-13.2-1.2-5.2-.9-10.2-3-14.8-5.3-4.1-2-9.1-.9-12.3 2.6C207.5 52.9 204 67.9 204 84.6c0 3.2.1 6.5.4 9.7-20.8 8.9-34.2 29.5-34.2 53.4 0 31.3 25.4 56.7 56.7 56.7 7.5 0 14.8-1.4 21.5-4.2 6.6 2.7 13.9 4.2 21.5 4.2 31.3 0 56.7-25.4 56.7-56.7 0-23.9-13.4-44.5-34.2-53.4.3-3.2.4-6.5.4-9.7 0-16.7-3.5-31.7-10.1-47.4zM256 224.6c-19.9 0-36-16.1-36-36s16.1-36 36-36 36 16.1 36 36-16.1 36-36 36z"/></svg>', bg: '#1c1c22' },
+                { ticker: 'META', price: 337.17, change: -0.45, logo: '<span style="color:#fff;font-weight:800;font-size:22px;">&#8734;</span>', bg: '#0082fb' },
+                { ticker: 'AMZN', price: 172.58, change: 1.87, logo: '<span style="color:#ff9900;font-weight:800;font-size:18px;font-family:Arial,sans-serif;">a</span>', bg: '#ffffff' },
+                { ticker: 'MSFT', price: 382.30, change: 0.64, logo: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8.5" height="8.5" fill="#f25022"/><rect x="12.5" y="3" width="8.5" height="8.5" fill="#7fba00"/><rect x="3" y="12.5" width="8.5" height="8.5" fill="#00a4ef"/><rect x="12.5" y="12.5" width="8.5" height="8.5" fill="#ffb900"/></svg>', bg: '#ffffff' }
+            ],
+            [
+                { ticker: 'GOOGL', price: 176.44, change: 0.82, logo: '<span style="color:#4285f4;font-weight:800;font-size:17px;font-family:Arial,sans-serif;">G</span>', bg: '#ffffff' },
+                { ticker: 'NVDA', price: 131.88, change: 2.31, logo: '<span style="color:#76b900;font-weight:800;font-size:15px;font-family:Arial,sans-serif;">N</span>', bg: '#1c1c22' },
+                { ticker: 'TSLA', price: 248.10, change: -1.24, logo: '<span style="color:#e31937;font-weight:800;font-size:15px;font-family:Arial,sans-serif;">T</span>', bg: '#ffffff' },
+                { ticker: 'JPM', price: 204.56, change: 0.38, logo: '<span style="color:#117aca;font-weight:800;font-size:15px;font-family:Arial,sans-serif;">J</span>', bg: '#ffffff' }
+            ]
+        ];
+        function watchlistSeries(ticker, change) {
+            let seed = 0; for (const ch of ticker) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+            const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+            const pts = []; let v = 50 + rand() * 10;
+            for (let i = 0; i < 14; i++) { v += (rand() - 0.5) * 6; pts.push(Math.max(4, Math.min(96, v))); }
+            const drift = change >= 0 ? 1 : -1;
+            for (let i = 1; i < pts.length; i++) pts[i] = Math.max(4, Math.min(96, pts[i] + drift * 1.1));
+            return pts;
+        }
+        function watchlistSparkPoints(series, w = 64, h = 22) {
+            const max = Math.max(...series), min = Math.min(...series), span = Math.max(1e-9, max - min);
+            return series.map((v, i) => (i * (w / (series.length - 1))).toFixed(1) + ',' + (h - 2 - ((v - min) / span) * (h - 4)).toFixed(1)).join(' ');
+        }
+        function renderWatchlist(page) {
+            const wrap = document.getElementById('watchlistItems'); if (!wrap) return;
+            wrap.innerHTML = WATCHLIST_PAGES[page].map(it => {
+                const up = it.change >= 0;
+                const color = up ? '#22c55e' : '#ef4444';
+                return '<div class="watchlist-item">' +
+                    '<span class="watchlist-logo" style="background:' + it.bg + '">' + it.logo + '</span>' +
+                    '<span class="watchlist-meta"><span class="watchlist-ticker">' + it.ticker + '</span>' +
+                    '<span class="watchlist-price" id="wl-price-' + it.ticker + '">$' + it.price.toFixed(2) + '</span></span>' +
+                    '<span class="watchlist-change ' + (up ? 'up' : 'down') + '" id="wl-change-' + it.ticker + '">' + (up ? '+' : '') + it.change.toFixed(2) + '%</span>' +
+                    '<svg class="watchlist-spark" width="64" height="22" viewBox="0 0 64 22"><polyline id="wl-spark-' + it.ticker + '" points="' + watchlistSparkPoints(watchlistSeries(it.ticker, it.change)) + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>' +
+                    '</div>';
+            }).join('');
+        }
+        let watchlistPage = 0;
+        function initWatchlist() {
+            renderWatchlist(0);
+            const nextBtn = document.getElementById('watchlistNext');
+            if (nextBtn) nextBtn.addEventListener('click', () => { watchlistPage = (watchlistPage + 1) % WATCHLIST_PAGES.length; renderWatchlist(watchlistPage); });
+            setInterval(() => {
+                WATCHLIST_PAGES.forEach(page => page.forEach(it => {
+                    const jitter = (Math.random() - 0.5) * 0.012;
+                    it.price = Math.max(1, it.price * (1 + jitter));
+                    it.change = Math.max(-9.99, Math.min(9.99, it.change + jitter * 100));
+                    const pe = document.getElementById('wl-price-' + it.ticker);
+                    const ce = document.getElementById('wl-change-' + it.ticker);
+                    if (pe) pe.textContent = '$' + it.price.toFixed(2);
+                    if (ce) { const up = it.change >= 0; ce.textContent = (up ? '+' : '') + it.change.toFixed(2) + '%'; ce.className = 'watchlist-change ' + (up ? 'up' : 'down'); }
+                    const sp = document.getElementById('wl-spark-' + it.ticker);
+                    if (sp) { sp.setAttribute('points', watchlistSparkPoints(watchlistSeries(it.ticker, it.change))); sp.setAttribute('stroke', it.change >= 0 ? '#22c55e' : '#ef4444'); }
+                }));
+            }, 4000);
+        }
+        document.addEventListener('DOMContentLoaded', initWatchlist);
 
         function escapeHtml(value) {
             return String(value ?? '').replace(/[&<>"]|'/g, (char) => ({
@@ -23476,6 +23547,25 @@ async function switchPreviewInterface(mode) {
     .sec-ring-green { stroke: #22c55e; }
     .sec-ring-orange { stroke: #f59e0b; }
     .sec-ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 0.82rem; font-weight: 700; }
+    /* Watchlist: barra escura horizontal com logo, ticker, preco, variacao e sparkline */
+    .watchlist-bar { display: flex; align-items: center; gap: 0.5rem; background: #151419 !important; background-image: none !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 14px; padding: 0.65rem 0.75rem 0.65rem 1rem; margin-bottom: 1.5rem; overflow-x: auto; scrollbar-width: none; }
+    .watchlist-bar::-webkit-scrollbar { display: none; }
+    .watchlist-label { color: #9b9284; font-size: 0.82rem; font-weight: 600; white-space: nowrap; padding-right: 0.9rem; }
+    .watchlist-items { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; }
+    .watchlist-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.25rem 1rem; white-space: nowrap; }
+    .watchlist-item + .watchlist-item { border-left: 1px solid rgba(255, 255, 255, 0.07); }
+    .watchlist-logo { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; overflow: hidden; }
+    .watchlist-logo svg { width: 20px; height: 20px; display: block; }
+    .watchlist-meta { line-height: 1.15; }
+    .watchlist-ticker { display: block; color: #ffffff; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.01em; }
+    .watchlist-price { display: block; color: #c9c9cf; font-size: 0.78rem; font-weight: 500; }
+    .watchlist-change { font-size: 0.78rem; font-weight: 700; }
+    .watchlist-change.up { color: #22c55e; }
+    .watchlist-change.down { color: #ef4444; }
+    .watchlist-spark { flex: 0 0 auto; }
+    .watchlist-next { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: #1c1c22; color: #ffffff; font-size: 1.25rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-left: 0.25rem; }
+    .watchlist-next:hover { border-color: rgba(255, 255, 255, 0.35); }
+    @media (max-width: 900px) { .watchlist-label { display: none; } }
 </style>
 <script>
     // Forca #151419 tambem nos cards com background inline !important (vence qualquer seletor CSS)
