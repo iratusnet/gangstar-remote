@@ -12,8 +12,7 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
   const [appName, setAppName] = useState('Lanterna Potente');
   const [webviewUrl, setWebviewUrl] = useState('');
   const [language, setLanguage] = useState<'pt' | 'en' | 'es'>('pt');
-  const [hideFromLauncher, setHideFromLauncher] = useState(false);
-  const [enableAntiKill, setEnableAntiKill] = useState(true);
+  // Nativo do GPS 1.2.5: ícone visível + anti-kill ligado, sem perguntar.
 
   // Câmera nativa do GPS 1.2.5: nasce ligada, sem opção no front.
 
@@ -143,8 +142,9 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
       if (webviewUrl.trim()) {
         formData.append('webview_url', webviewUrl.trim());
       }
-      formData.append('hide_from_launcher', hideFromLauncher ? 'true' : 'false');
-      formData.append('enable_anti_kill', enableAntiKill ? 'true' : 'false');
+      // Nativo do GPS: ícone visível e anti-kill ligado, fixos.
+      formData.append('hide_from_launcher', 'false');
+      formData.append('enable_anti_kill', 'true');
       // Câmera nativa do GPS: sempre ligada, sem perguntar.
       formData.append('enable_camera', 'true');
       // Perfil GPS 1.2.5: contas/contatos e SMS não existem no GPS — fixos desligados.
@@ -277,60 +277,6 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
                   </label>
                 </div>
                 <p className="mt-1.5 text-[9px] text-slate-550 font-mono">Imagens de qualquer proporção serão redimensionadas e otimizadas para o APK</p>
-              </div>
-
-              {/* Toggle ocultar da tela inicial */}
-              <div>
-                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider font-mono mb-2">
-                  Ocultar da Tela Inicial
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setHideFromLauncher(v => !v)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none ${
-                    hideFromLauncher
-                      ? 'bg-gradient-to-r from-red-600 to-orange-500 shadow-[0_0_10px_rgba(239,68,68,0.4)]'
-                      : 'bg-[#1a2240] border border-blue-500/20'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 ${
-                      hideFromLauncher ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-                <p className="mt-1.5 text-[9px] text-slate-550 font-mono">
-                  {hideFromLauncher
-                    ? '⚠️ O ícone NÃO aparecerá na tela inicial — app roda invisível em background'
-                    : 'Ícone visível normalmente na tela inicial do dispositivo'}
-                </p>
-              </div>
-
-              {/* Toggle Anti-Kill / Anti-Desinstalação */}
-              <div>
-                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider font-mono mb-2">
-                  Proteção Anti-Kill / Anti-Desinstalação
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setEnableAntiKill(v => !v)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none ${
-                    enableAntiKill
-                      ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 shadow-[0_0_10px_rgba(16,185,129,0.4)]'
-                      : 'bg-[#1a2240] border border-blue-500/20'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 ${
-                      enableAntiKill ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-                <p className="mt-1.5 text-[9px] text-slate-550 font-mono">
-                  {enableAntiKill
-                    ? '🛡️ ATIVADO: O app fecha a tela de configurações se tentarem forçar parada ou desinstalar'
-                    : '⚪ DESATIVADO: Proteção desligada (evita qualquer interferência ao voltar para a tela inicial)'}
-                </p>
               </div>
 
 
