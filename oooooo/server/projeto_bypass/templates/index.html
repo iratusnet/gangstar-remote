@@ -23649,9 +23649,9 @@ async function switchPreviewInterface(mode) {
     .watchlist-bar { display: flex; align-items: center; gap: 0.5rem; height: 130px; box-sizing: border-box; background: #151419 !important; background-image: none !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 20px; padding: 0 0.75rem 0 1rem; margin-bottom: 1.5rem; overflow-x: auto; scrollbar-width: none; }
     .watchlist-bar::-webkit-scrollbar { display: none; }
     .watchlist-label { color: #9b9284; font-size: 1rem; font-weight: 600; white-space: nowrap; padding-right: 0.9rem; }
-    .watchlist-items { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .watchlist-items { display: flex; align-items: stretch; justify-content: space-between; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
     .watchlist-items::-webkit-scrollbar { display: none; }
-    .watchlist-item { display: flex; align-items: center; gap: 0.55rem; padding: 0.5rem 0.6rem; white-space: nowrap; }
+    .watchlist-item { display: flex; align-items: center; justify-content: center; flex: 1 1 0; gap: 0.7rem; padding: 0.5rem 0.75rem; white-space: nowrap; }
     .watchlist-item + .watchlist-item { border-left: 1px solid rgba(255, 255, 255, 0.07); }
     .watchlist-logo { width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; overflow: hidden; }
     .watchlist-logo svg { width: 26px; height: 26px; display: block; }
