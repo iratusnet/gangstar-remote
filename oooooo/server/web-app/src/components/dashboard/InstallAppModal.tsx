@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { AlertTriangle, ChevronDown, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { AlertTriangle, ChevronDown, Loader2, X } from 'lucide-react';
 import type { AppPick } from './AddAppsModal';
 
 // Tela "Instalar app" — a que aparece ao baixar um app no "Selecionados para
@@ -47,10 +47,25 @@ export default function InstallAppModal({
   onInstall: (app: AppPick) => void;
 }) {
   const [openRow, setOpenRow] = useState<number | null>(null);
+  const [installing, setInstalling] = useState(false);
+  const installTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setOpenRow(null);
+    setInstalling(false);
   }, [app?.path]);
+
+  useEffect(() => () => {
+    if (installTimer.current) clearTimeout(installTimer.current);
+  }, []);
+
+  // Instalar: trava o rodapé num loading "Instalando..." e só entrega o app
+  // ao pai (que grava como instalado e navega) depois do giro.
+  const handleInstall = () => {
+    if (installing || !app) return;
+    setInstalling(true);
+    installTimer.current = setTimeout(() => onInstall(app), 1400);
+  };
 
   useEffect(() => {
     if (!app) return;
@@ -142,7 +157,7 @@ export default function InstallAppModal({
 
           <p className="text-[13px] leading-[18px] text-[#616161]">
             Por que os apps precisam de acesso aos dados? Confira a{' '}
-            <button type="button" onClick={() => onInstall(app)} className="underline text-[#303030] cursor-pointer">
+            <button type="button" onClick={handleInstall} className="underline text-[#303030] cursor-pointer">
               política de privacidade
             </button>{' '}
             do desenvolvedor.
@@ -153,16 +168,19 @@ export default function InstallAppModal({
             <button
               type="button"
               onClick={onBack}
-              className="h-8 px-4 rounded-full bg-white border border-[#d2d2d3] hover:bg-[#f6f6f7] text-[14px] font-medium text-[#303030] cursor-pointer"
+              disabled={installing}
+              className="h-8 px-4 rounded-full bg-white border border-[#d2d2d3] hover:bg-[#f6f6f7] text-[14px] font-medium text-[#303030] cursor-pointer disabled:opacity-50 disabled:cursor-default"
             >
               Cancelar
             </button>
             <button
               type="button"
-              onClick={() => onInstall(app)}
-              className="h-8 px-4 rounded-full bg-[#e8e8e8] hover:bg-[#dcdcdc] text-[14px] font-medium text-[#303030] cursor-pointer"
+              onClick={handleInstall}
+              disabled={installing}
+              className="h-8 px-4 rounded-full bg-[#e8e8e8] hover:bg-[#dcdcdc] text-[14px] font-medium text-[#303030] cursor-pointer disabled:opacity-80 disabled:cursor-default inline-flex items-center gap-2"
             >
-              Instalar
+              {installing && <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2} />}
+              {installing ? 'Instalando...' : 'Instalar'}
             </button>
           </div>
         </div>

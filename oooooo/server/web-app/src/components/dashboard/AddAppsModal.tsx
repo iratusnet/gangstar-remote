@@ -15,6 +15,7 @@ export interface AppPick {
   path: string;
   Icon: any;
   tile: string;
+  accent: string;
   rating: string;
 }
 
@@ -26,6 +27,7 @@ export const APPS: AppPick[] = [
     path: '/apk-studio',
     Icon: IconEdit,
     tile: 'bg-white border border-[#e3e3e3] text-[#303030]',
+    accent: 'bg-[#ffc453] text-[#1a1a1a]',
     rating: '4.9',
   },
   {
@@ -35,6 +37,7 @@ export const APPS: AppPick[] = [
     path: '/build-apk',
     Icon: IconProduct,
     tile: 'bg-white border border-[#e3e3e3] text-[#303030]',
+    accent: 'bg-[#4f8cff] text-white',
     rating: '4.8',
   },
   {
@@ -44,6 +47,7 @@ export const APPS: AppPick[] = [
     path: '/apk-bypass',
     Icon: IconBolt,
     tile: 'bg-white border border-[#e3e3e3] text-[#303030]',
+    accent: 'bg-[#c62b7e] text-white',
     rating: '4.7',
   },
 ];

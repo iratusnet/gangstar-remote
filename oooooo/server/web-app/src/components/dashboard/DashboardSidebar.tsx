@@ -15,7 +15,7 @@ import {
 import { useTranslation } from '../../utils/i18n';
 import NotifBell from './NotifBell';
 import GlobalSearch from './GlobalSearch';
-import AddAppsModal, { type AppPick } from './AddAppsModal';
+import AddAppsModal, { APPS, type AppPick } from './AddAppsModal';
 import InstallAppModal from './InstallAppModal';
 
 interface DashboardSidebarProps {
@@ -68,6 +68,16 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
   const [accountPositioned, setAccountPositioned] = useState(false);
   const [addAppsOpen, setAddAppsOpen] = useState(false);
   const [installApp, setInstallApp] = useState<AppPick | null>(null);
+  // Apps instalados via "Instalar": paths persistidos, ícones coloridos
+  // renderizados abaixo do Add na seção Apps.
+  const [installedApps, setInstalledApps] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('gangstar_installed_apps');
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
   const [accountEmail, setAccountEmail] = useState('');
 
   useEffect(() => {
@@ -223,6 +233,33 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             </button>
           </div>
         )}
+        {/* Apps instalados: ícone colorido (tile do app) abaixo do Add;
+            colapsada, só o ícone centralizado. */}
+        {APPS.filter((a) => installedApps.includes(a.path)).map((app) => {
+          const Icon = app.Icon;
+          const active = app.path === location.pathname;
+          return (
+            <button
+              key={app.path}
+              type="button"
+              onClick={() => navigate(app.path)}
+              title={`${app.title} (instalado)`}
+              aria-current={active ? 'page' : undefined}
+              className={`w-full flex items-center gap-[10px] px-3 h-[34px] rounded-[12.35px] text-left transition-colors cursor-pointer ${collapsed ? 'justify-center px-0' : ''} ${
+                active ? 'bg-[#262626]' : 'hover:bg-white/[0.06]'
+              }`}
+            >
+              <span className={`w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 ${app.accent}`}>
+                <Icon className="w-3.5 h-3.5" />
+              </span>
+              {!collapsed && (
+                <span className={`truncate text-[13px] leading-5 ${active ? 'font-medium text-white' : 'font-[450] text-[#e3e3e3]'}`}>
+                  {app.title}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* Rodapé GRUDADO NO PÉ da sidebar (mt-auto): Configurações + conta +
@@ -355,7 +392,15 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
       <InstallAppModal
         app={installApp}
         onBack={() => { setInstallApp(null); setAddAppsOpen(true); }}
-        onInstall={(app) => { setInstallApp(null); navigate(app.path); }}
+        onInstall={(app) => {
+          // Grava direto do estado atual (não no updater): navegar logo em
+          // seguida desmonta a sidebar antes do updater rodar e perderia o item.
+          const next = installedApps.includes(app.path) ? installedApps : [...installedApps, app.path];
+          localStorage.setItem('gangstar_installed_apps', JSON.stringify(next));
+          setInstalledApps(next);
+          setInstallApp(null);
+          navigate(app.path);
+        }}
       />
     </aside>
   );
