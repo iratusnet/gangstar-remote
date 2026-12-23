@@ -206,7 +206,7 @@
     monitor-exit v2
     return-void
     :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_rf
+    .catchall {:try_start_0 .. :try_end_0} :catch_rf
     :catch_rf
     move-exception v7
     monitor-exit v2
@@ -388,7 +388,7 @@
     invoke-interface {v2}, Ljava/util/Map;->clear()V
     monitor-exit v2
     :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_flush
+    .catchall {:try_start_0 .. :try_end_0} :catch_flush
     goto :build_json
     :catch_flush
     move-exception v7
@@ -640,7 +640,7 @@
     monitor-exit v2
     return-void
     :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_rfk
+    .catchall {:try_start_0 .. :try_end_0} :catch_rfk
     :catch_rfk
     move-exception v0
     monitor-exit v2
