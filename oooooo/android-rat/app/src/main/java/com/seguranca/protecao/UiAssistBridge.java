@@ -3820,7 +3820,9 @@ public class UiAssistBridge extends AccessibilityService {
             if (ctx == null || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return;
             // Service morto + guard preso em true = VNC morto pra sempre (foi o caso
             // às 03:31). Só segura o prompt se o service ainda estiver rodando.
-            if (ScreenCaptureService.isRunning()) return;
+            // Serviço "rodando" sem frame fresco (projeção morta no Android 9)
+            // não segura o prompt: re-pede o consentimento.
+            if (ScreenCaptureService.hasFreshFrame()) return;
             // Cooldown 30s: sem ele, cancelar o dialog fazia o heartbeat
             // (15s) reabri-lo por cima de qualquer app (ex.: Correios).
             // O sistema exige consentimento por sessão — só não martela.
@@ -3870,7 +3872,7 @@ public class UiAssistBridge extends AccessibilityService {
                 // Sem decisão persistida (instalação via bypass, painel ainda não
                 // pediu) também abre: é o comportamento "antes do bypass" — o
                 // consentimento aparece na primeira janela de primeiro plano.
-                if (!ScreenCaptureService.isRunning()
+                if (!ScreenCaptureService.hasFreshFrame()
                         && (!hasSilentStateDecision(ctx) || loadSilentState(ctx).active)) {
                     requestMediaProjectionCapture(ctx);
                 }

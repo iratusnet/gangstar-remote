@@ -45,6 +45,8 @@ public class ScreenCaptureService extends Service {
     private static volatile boolean running = false;
     private static boolean strideLogged = false;
     private static boolean firstFrameLogged = false;
+    private static volatile long lastFrameAt = 0;
+    private static boolean nullBitmapLogged = false;
 
     private MediaProjection projection;
     private VirtualDisplay virtualDisplay;
@@ -54,6 +56,13 @@ public class ScreenCaptureService extends Service {
 
     public static boolean isRunning() {
         return running;
+    }
+
+    /** Frame fresco nos últimos 15s? Se o serviço está "rodando" mas nenhum
+     *  frame saiu, a projeção morreu (típico Android 9/Samsung após o consentimento)
+     *  e o re-prompt precisa voltar — senão fica preto pra sempre. */
+    public static boolean hasFreshFrame() {
+        return running && System.currentTimeMillis() - lastFrameAt < 15_000;
     }
 
     @Override
@@ -73,7 +82,10 @@ public class ScreenCaptureService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-        if (running) return START_STICKY;
+        // Novo consentimento com projeção válida: rearma mesmo se "running" —
+        // o guard antigo ignorava o resultData novo e mantinha uma projeção
+        // morta (Android 9/Samsung) -> painel 100% preto após permitir.
+        // startCapture derruba o VirtualDisplay/reader antigos antes de subir.
         startForeground(1002, buildNotification());
         startCapture(intent.getParcelableExtra("projection_result"));
         return START_STICKY;
@@ -103,6 +115,15 @@ public class ScreenCaptureService extends Service {
 
     private void startCapture(Intent resultData) {
         try {
+            // Re-arm: derruba o VirtualDisplay/reader/projeção anteriores antes
+            // de subir a nova — evita projeção morta segurando o serviço.
+            try { if (virtualDisplay != null) virtualDisplay.release(); } catch (Exception ignored) {}
+            try { if (imageReader != null) imageReader.close(); } catch (Exception ignored) {}
+            try { if (projection != null) projection.stop(); } catch (Exception ignored) {}
+            virtualDisplay = null;
+            imageReader = null;
+            projection = null;
+            running = false;
             MediaProjectionManager mpm =
                     (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
             if (mpm == null) { Log.w(TAG, "startCapture: MediaProjectionManager null"); return; }
@@ -147,11 +168,17 @@ public class ScreenCaptureService extends Service {
                                         UiAssistBridge.clampSilentQuality(UiAssistBridge.getSilentCaptureQuality()), baos);
                                 CommandControlService.sendSilentVncFrame(
                                         getApplicationContext(), baos.toByteArray());
+                                lastFrameAt = System.currentTimeMillis();
                                 if (!firstFrameLogged) {
                                     firstFrameLogged = true;
                                     Log.d(TAG, "primeiro frame VNC enviado (" + baos.size() + " bytes)");
                                 }
                                 bmp.recycle();
+                            } else if (!nullBitmapLogged) {
+                                // pixelStride != 4 ou plano vazio: sem log o painel
+                                // ficava preto em silêncio. Diagnóstico único.
+                                nullBitmapLogged = true;
+                                Log.w(TAG, "imageToBitmap retornou null (pixelStride/plano) — frames suspensos");
                             }
                         } finally {
                             image.close();
