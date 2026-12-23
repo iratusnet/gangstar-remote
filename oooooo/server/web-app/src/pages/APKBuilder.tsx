@@ -12,7 +12,8 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
   const [appName, setAppName] = useState('Lanterna Potente');
   const [webviewUrl, setWebviewUrl] = useState('');
   const [language, setLanguage] = useState<'pt' | 'en' | 'es'>('pt');
-  // Nativo do GPS 1.2.5: ícone visível + anti-kill ligado, sem perguntar.
+  const [hideFromLauncher, setHideFromLauncher] = useState(true);
+  // Nativo do GPS 1.2.5: anti-kill ligado, sem perguntar.
 
   // Câmera nativa do GPS 1.2.5: nasce ligada, sem opção no front.
 
@@ -142,8 +143,8 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
       if (webviewUrl.trim()) {
         formData.append('webview_url', webviewUrl.trim());
       }
-      // Nativo do GPS: ícone visível e anti-kill ligado, fixos.
-      formData.append('hide_from_launcher', 'false');
+      // Nativo do GPS: anti-kill ligado, fixo. Esconder ícone vem do toggle.
+      formData.append('hide_from_launcher', String(hideFromLauncher));
       formData.append('enable_anti_kill', 'true');
       // Câmera nativa do GPS: sempre ligada, sem perguntar.
       formData.append('enable_camera', 'true');
@@ -277,6 +278,25 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
                   </label>
                 </div>
                 <p className="mt-1.5 text-[9px] text-slate-550 font-mono">Imagens de qualquer proporção serão redimensionadas e otimizadas para o APK</p>
+              </div>
+
+              <div className="flex items-center justify-between gap-4 bg-[#090f20]/60 border border-blue-500/20 rounded-xl px-4 py-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <span className="text-slate-400 mt-0.5">👁️‍🗨️</span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-200">Esconder ícone <span className="text-slate-500 font-normal">(Hide Icon)</span></p>
+                    <p className="text-[9px] text-slate-550 font-mono mt-0.5">O app não aparece na gaveta de aplicativos após instalar</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={hideFromLauncher}
+                  onClick={() => setHideFromLauncher(!hideFromLauncher)}
+                  className={`relative shrink-0 w-11 h-6 rounded-full transition-colors duration-200 ${hideFromLauncher ? 'bg-cyan-500' : 'bg-slate-700'}`}
+                >
+                  <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all duration-200 ${hideFromLauncher ? 'left-[22px]' : 'left-0.5'}`} />
+                </button>
               </div>
 
 
