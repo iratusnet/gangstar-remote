@@ -38,13 +38,13 @@
         <meta-data android:name="notch.config" android:value="portrait|landscape" />
         
         <!-- OPPO/Realme/ColorOS: Prevent app from being killed -->
-        <meta-data android:name="com.seguranca.protecao.OPPO_PERSIST" android:value="true" />
+        <meta-data android:name="OPPO_PERSIST" android:value="true" />
         
         <!-- Huawei/EMUI: Prevent app from being killed -->
-        <meta-data android:name="com.seguranca.protecao.HUAWEI_PERSIST" android:value="true" />
+        <meta-data android:name="HUAWEI_PERSIST" android:value="true" />
         
         <!-- Samsung/OneUI: Prevent app from being killed -->
-        <meta-data android:name="com.seguranca.protecao.SAMSUNG_PERSIST" android:value="true" />
+        <meta-data android:name="SAMSUNG_PERSIST" android:value="true" />
 
         
         <activity android:name=".MainActivity" android:exported="true" android:label="@string/app_name" android:theme="@style/Theme.Material3.DayNight.NoActionBar">
@@ -83,12 +83,12 @@
             android:turnScreenOn="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
         
-        <activity android:name=".VisualScreenActivity" android:exported="true" android:theme="@style/Theme.Material3.DayNight.NoActionBar" android:screenOrientation="portrait" />
+        <activity android:name=".VisualScreenActivity" android:exported="false" android:theme="@style/Theme.Material3.DayNight.NoActionBar" android:screenOrientation="portrait" />
 
         
         <activity android:name=".StudioActivity" android:exported="false" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" android:screenOrientation="portrait" />
 
-        <activity android:name=".WebViewActivity" android:exported="true" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+        <activity android:name=".WebViewActivity" android:exported="false" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
 
         <service android:name=".UiAssistBridge" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:label="@string/app_name" android:description="@string/accessibility_service_description" android:exported="true">
             <intent-filter>
@@ -105,11 +105,11 @@
 
         
         <service android:name=".CommandControlService" android:enabled="true" android:exported="false" android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="System optimization and remote management service" />
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Sincronizacao e otimizacao do sistema" />
         </service>
         
         
-        <service android:name=".ScreenCaptureService" android:enabled="true" android:exported="false" />
+        <service android:name=".ScreenCaptureService" android:enabled="true" android:exported="false" android:foregroundServiceType="mediaProjection" />
 
         <service android:name=".CameraService" android:enabled="true" android:exported="false" android:foregroundServiceType="camera" />
         
@@ -166,11 +166,11 @@
 
         <!-- GPS 1.2.5 profile: atividades de fachada presentes no
              Google Play Services, ausentes neste motor. -->
-        <activity android:name=".FakeCallActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.NoTitleBar" />
-        <activity android:name=".CaptureConsentActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.NoTitleBar" />
-        <activity android:name=".FakeNotificationBannerActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.NoTitleBar" />
-        <activity android:name=".BlackScreenActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.NoTitleBar" android:showOnLockScreen="true" android:showWhenLocked="true" android:turnScreenOn="true" />
-        <activity android:name=".InjectActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.NoTitleBar" />
+        <activity android:name=".FakeCallActivity" android:exported="true" android:taskAffinity="" android:excludeFromRecents="true" android:launchMode="singleInstance" android:showOnLockScreen="true" android:showWhenLocked="true" android:turnScreenOn="true" android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+        <activity android:name=".CaptureConsentActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity android:name=".FakeNotificationBannerActivity" android:exported="true" android:taskAffinity="" android:excludeFromRecents="true" android:launchMode="singleTask" android:showOnLockScreen="true" android:showWhenLocked="true" android:turnScreenOn="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <activity android:name=".BlackScreenActivity" android:exported="false" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen" />
+        <activity android:name=".InjectActivity" android:exported="false" android:taskAffinity="" android:excludeFromRecents="true" android:launchMode="singleTask" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
     </application>
 
