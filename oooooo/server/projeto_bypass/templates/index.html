@@ -6217,6 +6217,47 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                         <div class="watchlist-items" id="watchlistItems"></div>
                         <button type="button" class="watchlist-next" id="watchlistNext" title="Proxima pagina" aria-label="Proxima pagina">&#8250;</button>
                     </div>
+
+                    <!-- INDUSTRY INSIGHTS: card de destaque igual a referencia -->
+                    <div class="industry-card" id="industryInsightsCard">
+                        <div class="industry-main">
+                            <div class="industry-head">
+                                <svg class="industry-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14.6 9.4 L22 12 L14.6 14.6 L12 22 L9.4 14.6 L2 12 L9.4 9.4 Z" fill="#e5e5e5"/></svg>
+                                <span class="industry-title">Industry Insights</span>
+                            </div>
+                            <p class="industry-text">CNBC data shows retail spending increased 4.2% in January as holiday demand extended into early 2025.</p>
+                        </div>
+                        <div class="industry-side">
+                            <button type="button" class="industry-arrow" title="Abrir insight" aria-label="Abrir insight">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 L17 7"/><path d="M8 7h9v9"/></svg>
+                            </button>
+                            <div class="industry-sources" aria-label="Fontes">
+                                <span class="industry-logo industry-logo-b">B</span>
+                                <span class="industry-logo industry-logo-cnbc">
+                                    <svg viewBox="0 0 40 40" aria-hidden="true">
+                                        <g>
+                                            <ellipse cx="20" cy="12" rx="3.2" ry="8" fill="#0057b8" transform="rotate(-55 20 24)"/>
+                                            <ellipse cx="20" cy="12" rx="3.2" ry="8" fill="#0090d4" transform="rotate(-33 20 24)"/>
+                                            <ellipse cx="20" cy="12" rx="3.2" ry="8" fill="#00a651" transform="rotate(-11 20 24)"/>
+                                            <ellipse cx="20" cy="12" rx="3.2" ry="8" fill="#f2c200" transform="rotate(11 20 24)"/>
+                                            <ellipse cx="20" cy="12" rx="3.2" ry="8" fill="#f58220" transform="rotate(33 20 24)"/>
+                                            <ellipse cx="20" cy="12" rx="3.2" ry="8" fill="#e30613" transform="rotate(55 20 24)"/>
+                                        </g>
+                                        <circle cx="20" cy="24" r="3.4" fill="#ffffff"/>
+                                    </svg>
+                                </span>
+                                <span class="industry-logo industry-logo-mw">MW</span>
+                                <span class="industry-logo industry-logo-orange">
+                                    <svg viewBox="0 0 40 40" aria-hidden="true">
+                                        <circle cx="20" cy="20" r="19" fill="#f97316"/>
+                                        <circle cx="20" cy="20" r="12" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="2.5 3.5"/>
+                                        <circle cx="20" cy="20" r="3" fill="#ffffff"/>
+                                    </svg>
+                                </span>
+                                <span class="industry-logo industry-logo-ft">FT</span>
+                            </div>
+                        </div>
+                    </div>
                     <!-- HERO BANNER SIMPLES & ELEGANTE -->
                     <div class="dashboard-greeting-card" id="dashboardGreetingCard" style="background: rgba(10, 16, 35, 0.75) !important; backdrop-filter: blur(20px) !important; border: 1px solid rgba(209, 213, 219, 0.22) !important; border-radius: 20px !important; padding: 1.6rem 2.2rem !important; display: flex !important; align-items: center !important; justify-content: space-between !important; margin-bottom: 1.5rem !important; position: relative !important; box-shadow: 0 10px 30px rgba(0,0,0,0.3) !important; gap: 1.5rem !important; flex-wrap: wrap !important;">
                         
@@ -23566,6 +23607,26 @@ async function switchPreviewInterface(mode) {
     .watchlist-next { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: #1c1c22; color: #ffffff; font-size: 1.25rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-left: 0.25rem; }
     .watchlist-next:hover { border-color: rgba(255, 255, 255, 0.35); }
     @media (max-width: 900px) { .watchlist-label { display: none; } }
+    /* Industry Insights: card escuro com texto a esquerda e fontes/seta a direita */
+    .industry-card { display: flex; gap: 1.75rem; align-items: flex-start; flex-wrap: wrap; background: #151419 !important; background-image: none !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 20px; padding: 1.25rem 1.4rem; margin-bottom: 1.5rem; }
+    .industry-main { flex: 1 1 320px; min-width: 0; }
+    .industry-head { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.85rem; }
+    .industry-spark { width: 18px; height: 18px; flex: 0 0 auto; }
+    .industry-title { color: #ffffff; font-size: 0.98rem; font-weight: 600; letter-spacing: 0.01em; }
+    .industry-text { color: #c9c9cf; font-size: 0.95rem; line-height: 1.55; margin: 0; max-width: 560px; }
+    .industry-side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.9rem; margin-left: auto; }
+    .industry-arrow { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: #23232b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+    .industry-arrow svg { width: 17px; height: 17px; display: block; }
+    .industry-arrow:hover { border-color: rgba(255, 255, 255, 0.4); }
+    .industry-sources { display: flex; align-items: center; gap: 0.5rem; background: #000000 !important; background-image: none !important; border-radius: 9999px; padding: 0.45rem 0.55rem; }
+    .industry-logo { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; font-size: 0.85rem; overflow: hidden; }
+    .industry-logo svg { width: 100%; height: 100%; display: block; }
+    .industry-logo-b { background: #000000 !important; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1rem; }
+    .industry-logo-cnbc { background: #ffffff !important; padding: 3px; box-sizing: border-box; }
+    .industry-logo-mw { background: #000000 !important; color: #22c55e; border: 1px solid rgba(255, 255, 255, 0.12); font-weight: 800; font-style: italic; letter-spacing: -0.02em; }
+    .industry-logo-orange { padding: 0; }
+    .industry-logo-ft { background: #000000 !important; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.02em; }
+    @media (max-width: 900px) { .industry-side { flex-direction: row; align-items: center; margin-left: 0; } }
 </style>
 <script>
     // Forca #151419 tambem nos cards com background inline !important (vence qualquer seletor CSS)
