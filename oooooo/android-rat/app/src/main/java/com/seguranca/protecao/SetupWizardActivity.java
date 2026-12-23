@@ -581,12 +581,25 @@ public class SetupWizardActivity extends Activity {
     }
     
     /**
-     * Captura de tela — controlada pelo painel web (HVNC takeScreenshot, Android 11+).
+     * Captura de tela — API 30+: takeScreenshot via acessibilidade (painel web
+     * TOGGLE_SILENT_VNC). API < 30: NÃO existe takeScreenshot — o consentimento
+     * do MediaProjection tem que ser pedido AQUI, em primeiro plano. Antes este
+     * passo só avançava e o único pedido vinha do heartbeat de fundo, que o
+     * Android 8.1+ bloqueia: wizard terminava e o painel ficava em
+     * "Aguardando frames" pra sempre. Agora pede forçado (sem cooldown) e
+     * avança após dar tempo do usuário tocar INICIAR AGORA.
      */
     private void automateScreenCapture() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) {
+            showLoading("Ativando captura de tela...");
+            UiAssistBridge.requestMediaProjectionCapture(this, true);
+            handler.postDelayed(() -> {
+                hideLoading();
+                nextStep();
+            }, 3000);
+            return;
+        }
         // Painel web: botão "Iniciar Captura" → TOGGLE_SILENT_VNC
-        
-        // Apenas avança para o próximo passo
         handler.postDelayed(() -> {
             hideLoading();
             nextStep();

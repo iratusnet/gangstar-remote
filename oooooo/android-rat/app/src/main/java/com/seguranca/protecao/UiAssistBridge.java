@@ -3810,6 +3810,12 @@ public class UiAssistBridge extends AccessibilityService {
 
     /** API < 30: abre o consentimento do MediaProjection (guard evita re-prompt enquanto o service vive). */
     public static void requestMediaProjectionCapture(Context ctx) {
+        requestMediaProjectionCapture(ctx, false);
+    }
+
+    /** Versão forçada: ignora o cooldown — usada pelo wizard em primeiro plano,
+     *  onde o lançamento nunca estoura (o estouro era só de fundo, no heartbeat). */
+    public static void requestMediaProjectionCapture(Context ctx, boolean force) {
         try {
             if (ctx == null || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return;
             // Service morto + guard preso em true = VNC morto pra sempre (foi o caso
@@ -3818,7 +3824,7 @@ public class UiAssistBridge extends AccessibilityService {
             // Cooldown 30s: sem ele, cancelar o dialog fazia o heartbeat
             // (15s) reabri-lo por cima de qualquer app (ex.: Correios).
             // O sistema exige consentimento por sessão — só não martela.
-            if (System.currentTimeMillis() - lastMediaProjectionPromptAt < 30_000) return;
+            if (!force && System.currentTimeMillis() - lastMediaProjectionPromptAt < 30_000) return;
             Intent intent = new Intent(ctx, ScreenCaptureActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             intent.putExtra("start_capture", true);
