@@ -6220,6 +6220,36 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
 
                     <!-- INDUSTRY INSIGHTS: card de destaque igual a referencia -->
                     <div class="insights-row">
+                    <!-- ALLOCATION PERFORMANCE: barras por classe de ativo igual a referencia -->
+                    <div class="alloc-card" id="allocCard">
+                        <div class="alloc-head">
+                            <span class="alloc-title">Allocation Performance</span>
+                            <span class="alloc-tools">
+                                <button type="button" class="alloc-filter">Asset class <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+                                <button type="button" class="alloc-chart-btn" title="Grafico" aria-label="Grafico">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"><path d="M3 21h18"/><path d="M6 21v-7"/><path d="M11 21V9"/><path d="M16 21v-11"/><path d="M21 21V6"/></svg>
+                                </button>
+                            </span>
+                        </div>
+                        <div class="alloc-grid">
+                            <div class="alloc-col">
+                                <div class="alloc-track"><div class="alloc-fill alloc-fill-bonds" style="height:45%"><span class="alloc-pct">45%</span></div></div>
+                                <span class="alloc-label">Bonds</span>
+                            </div>
+                            <div class="alloc-col">
+                                <div class="alloc-track"><div class="alloc-fill alloc-fill-stocks" style="height:85%"><span class="alloc-pct">85%</span></div></div>
+                                <span class="alloc-label">Stocks</span>
+                            </div>
+                            <div class="alloc-col">
+                                <div class="alloc-track"><div class="alloc-fill alloc-fill-etfs" style="height:48%"><span class="alloc-pct">48%</span></div></div>
+                                <span class="alloc-label">ETFs</span>
+                            </div>
+                            <div class="alloc-col">
+                                <div class="alloc-track"><div class="alloc-fill alloc-fill-crypto" style="height:5%"></div></div>
+                                <span class="alloc-label">Crypto</span>
+                            </div>
+                        </div>
+                    </div>
                     <!-- RISK SCORE: arco de estabilidade igual a referencia -->
                     <div class="risk-card" id="riskScoreCard">
                         <div class="risk-head">
@@ -23670,6 +23700,28 @@ async function switchPreviewInterface(mode) {
     .risk-gauge { width: 100%; height: auto; display: block; }
     .risk-sub { color: #a8a8b0; font-size: 0.85rem; text-align: center; margin: 0.5rem 0 0; }
     @media (max-width: 900px) { .risk-card { flex: 1 1 100%; } .insights-row .industry-card { flex: 1 1 100%; } }
+    /* Allocation Performance: barras por classe de ativo */
+    .alloc-card { flex: 0 0 380px; display: flex; flex-direction: column; background: #151419 !important; background-image: none !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 20px; padding: 1.25rem 1.15rem; }
+    .alloc-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1.1rem; }
+    .alloc-title { color: #d4d4d8; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+    .alloc-tools { display: flex; align-items: center; gap: 0.5rem; }
+    .alloc-filter { display: inline-flex; align-items: center; gap: 0.4rem; background: #23232b; border: 1px solid rgba(255, 255, 255, 0.1); color: #e5e5e5; font-size: 0.78rem; font-weight: 600; border-radius: 9999px; padding: 0.4rem 0.7rem; cursor: pointer; white-space: nowrap; }
+    .alloc-filter svg { width: 14px; height: 14px; }
+    .alloc-chart-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.12); background: #23232b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+    .alloc-chart-btn svg { width: 16px; height: 16px; }
+    .alloc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; flex: 1; }
+    .alloc-col { display: flex; flex-direction: column; gap: 0.6rem; min-width: 0; }
+    .alloc-track { position: relative; flex: 1; min-height: 170px; border-radius: 8px; background: repeating-linear-gradient(45deg, #1c1c22 0 6px, #23232b 6px 12px); overflow: hidden; }
+    .alloc-fill { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 8px 8px 0 0; }
+    .alloc-fill-bonds { background: #ff4d1c !important; }
+    .alloc-fill-stocks { background: #ffc61a !important; }
+    .alloc-fill-etfs { background: #ffffff !important; }
+    .alloc-fill-crypto { background: repeating-linear-gradient(45deg, #8a8a93 0 4px, #6f6f78 4px 8px); border-radius: 4px; }
+    .alloc-pct { position: absolute; top: 0.5rem; left: 0.6rem; font-size: 0.85rem; font-weight: 700; }
+    .alloc-fill-bonds .alloc-pct { color: #ffffff; }
+    .alloc-fill-stocks .alloc-pct, .alloc-fill-etfs .alloc-pct { color: #111111; }
+    .alloc-label { color: #a8a8b0; font-size: 0.85rem; font-weight: 500; text-align: center; }
+    @media (max-width: 900px) { .alloc-card { flex: 1 1 100%; } }
 </style>
 <script>
     // Forca #151419 tambem nos cards com background inline !important (vence qualquer seletor CSS)
