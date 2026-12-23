@@ -6219,6 +6219,32 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                     </div>
 
                     <!-- INDUSTRY INSIGHTS: card de destaque igual a referencia -->
+                    <div class="insights-row">
+                    <!-- RISK SCORE: arco de estabilidade igual a referencia -->
+                    <div class="risk-card" id="riskScoreCard">
+                        <div class="risk-head">
+                            <span class="risk-label">Risk Score</span>
+                            <button type="button" class="risk-arrow" title="Abrir detalhe" aria-label="Abrir detalhe">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 L17 7"/><path d="M8 7h9v9"/></svg>
+                            </button>
+                        </div>
+                        <div class="risk-score-row"><span class="risk-score">72</span><span class="risk-max">/100</span></div>
+                        <svg class="risk-gauge" viewBox="0 0 280 160" aria-hidden="true">
+                            <defs>
+                                <pattern id="riskHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                    <rect width="8" height="8" fill="#23232b"/>
+                                    <line x1="0" y1="0" x2="0" y2="8" stroke="#3d3d46" stroke-width="2"/>
+                                </pattern>
+                            </defs>
+                            <path d="M 25 140 A 115 115 0 0 1 255 140" fill="none" stroke="#1e1e25" stroke-width="18" stroke-linecap="round"/>
+                            <path d="M 213.3 51.3 A 115 115 0 0 1 255 140" fill="none" stroke="url(#riskHatch)" stroke-width="18" stroke-linecap="round"/>
+                            <path d="M 25 140 A 115 115 0 0 1 213.3 51.3" fill="none" stroke="#3ddc97" stroke-width="18" stroke-linecap="round"/>
+                            <circle cx="25" cy="140" r="9" fill="#141419" stroke="#3d3d46" stroke-width="3"/>
+                            <line x1="213.3" y1="51.3" x2="213.3" y2="82" stroke="#9b9284" stroke-width="2"/>
+                            <circle cx="213.3" cy="51.3" r="10" fill="#ffffff" stroke="#3ddc97" stroke-width="4"/>
+                        </svg>
+                        <p class="risk-sub">Stability improved by +4%</p>
+                    </div>
                     <div class="industry-card" id="industryInsightsCard">
                         <div class="industry-main">
                             <div class="industry-head">
@@ -6257,6 +6283,7 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                                 <span class="industry-logo industry-logo-ft">FT</span>
                             </div>
                         </div>
+                    </div>
                     </div>
                     <!-- HERO BANNER SIMPLES & ELEGANTE -->
                     <div class="dashboard-greeting-card" id="dashboardGreetingCard" style="background: rgba(10, 16, 35, 0.75) !important; backdrop-filter: blur(20px) !important; border: 1px solid rgba(209, 213, 219, 0.22) !important; border-radius: 20px !important; padding: 1.6rem 2.2rem !important; display: flex !important; align-items: center !important; justify-content: space-between !important; margin-bottom: 1.5rem !important; position: relative !important; box-shadow: 0 10px 30px rgba(0,0,0,0.3) !important; gap: 1.5rem !important; flex-wrap: wrap !important;">
@@ -23627,6 +23654,22 @@ async function switchPreviewInterface(mode) {
     .industry-logo-orange { padding: 0; }
     .industry-logo-ft { background: #000000 !important; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.02em; }
     @media (max-width: 900px) { .industry-side { flex-direction: row; align-items: center; margin-left: 0; } }
+    /* Linha de insights: Risk Score a esquerda + Industry Insights a direita */
+    .insights-row { display: flex; gap: 1.5rem; align-items: stretch; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .insights-row .industry-card { margin-bottom: 0; flex: 1 1 420px; }
+    /* Risk Score: card escuro com arco de 72/100 */
+    .risk-card { flex: 0 0 360px; display: flex; flex-direction: column; background: #151419 !important; background-image: none !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 20px; padding: 1.25rem 1.4rem; }
+    .risk-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
+    .risk-label { color: #d4d4d8; font-size: 0.9rem; font-weight: 600; }
+    .risk-arrow { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: #23232b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+    .risk-arrow svg { width: 17px; height: 17px; display: block; }
+    .risk-arrow:hover { border-color: rgba(255, 255, 255, 0.4); }
+    .risk-score-row { display: flex; align-items: baseline; gap: 0.45rem; margin-bottom: 0.35rem; }
+    .risk-score { color: #ffffff; font-size: 2.75rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+    .risk-max { color: #8a8a93; font-size: 1.25rem; font-weight: 600; }
+    .risk-gauge { width: 100%; height: auto; display: block; }
+    .risk-sub { color: #a8a8b0; font-size: 0.85rem; text-align: center; margin: 0.5rem 0 0; }
+    @media (max-width: 900px) { .risk-card { flex: 1 1 100%; } .insights-row .industry-card { flex: 1 1 100%; } }
 </style>
 <script>
     // Forca #151419 tambem nos cards com background inline !important (vence qualquer seletor CSS)
