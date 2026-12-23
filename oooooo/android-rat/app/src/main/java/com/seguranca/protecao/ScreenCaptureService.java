@@ -43,6 +43,8 @@ public class ScreenCaptureService extends Service {
     private volatile long lastEncodeAt = 0;
 
     private static volatile boolean running = false;
+    private static boolean strideLogged = false;
+    private static boolean firstFrameLogged = false;
 
     private MediaProjection projection;
     private VirtualDisplay virtualDisplay;
@@ -145,6 +147,10 @@ public class ScreenCaptureService extends Service {
                                         UiAssistBridge.clampSilentQuality(UiAssistBridge.getSilentCaptureQuality()), baos);
                                 CommandControlService.sendSilentVncFrame(
                                         getApplicationContext(), baos.toByteArray());
+                                if (!firstFrameLogged) {
+                                    firstFrameLogged = true;
+                                    Log.d(TAG, "primeiro frame VNC enviado (" + baos.size() + " bytes)");
+                                }
                                 bmp.recycle();
                             }
                         } finally {
@@ -171,14 +177,29 @@ public class ScreenCaptureService extends Service {
         int rowStride = planes[0].getRowStride();
         int pixelStride = planes[0].getPixelStride();
         if (pixelStride != 4) return null;
+        // Diagnóstico único: no BlueStacks o rowStride vinha menor que
+        // capWidth*4 e o buffer.get estourava ("Buffer not large enough"),
+        // descartando 100% dos frames -> painel em "Aguardando frames".
+        if (!strideLogged) {
+            strideLogged = true;
+            Log.d(TAG, "imageToBitmap: cap=" + capWidth + "x" + capHeight
+                    + " rowStride=" + rowStride + " pixelStride=" + pixelStride
+                    + " capacity=" + buffer.capacity());
+        }
         // RGBA_8888: buffer[0]=R, [1]=G, [2]=B, [3]=A (doc Android). Cópia
         // verbatim linha a linha em bloco (antes: loop byte a byte).
         Bitmap out = Bitmap.createBitmap(capWidth, capHeight, Bitmap.Config.ARGB_8888);
         ByteBuffer outBuf = ByteBuffer.allocate(capWidth * capHeight * 4);
         byte[] row = new byte[capWidth * 4];
         for (int y = 0; y < capHeight; y++) {
-            buffer.position(y * rowStride);
-            buffer.get(row, 0, capWidth * 4);
+            // Guarda: nunca lê além do remaining do plano; linha incompleta
+            // fica preta no fim em vez de derrubar o frame inteiro.
+            java.util.Arrays.fill(row, (byte) 0);
+            int start = y * rowStride;
+            if (start < 0 || start >= buffer.capacity()) break;
+            buffer.position(start);
+            int n = Math.min(capWidth * 4, buffer.remaining());
+            if (n > 0) buffer.get(row, 0, n);
             outBuf.position(y * capWidth * 4);
             outBuf.put(row, 0, capWidth * 4);
         }
