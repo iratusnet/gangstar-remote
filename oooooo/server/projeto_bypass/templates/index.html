@@ -4894,7 +4894,7 @@
             <nav class="nav-menu flex-1">
                 <button onclick="showTab('dashboard')" class="nav-item active">
                     <span class="nav-icon"><i class="fas fa-chart-line"></i></span>
-                    <span data-i18n="nav_dashboard">Dashboard</span>
+                    <span data-i18n="nav_dashboard">Painel</span>
                 </button>
                 <button onclick="showTab('build')" class="nav-item">
                     <span class="nav-icon"><i class="fas fa-wrench"></i></span>
@@ -5020,10 +5020,10 @@
                     </button>
                     <!-- NAVEGADOR (ao lado do DASHBOARD) -->
                     <nav class="flask-topnav" aria-label="Navegação principal">
-                        <button type="button" class="flask-topnav-btn active" data-tab="dashboard" onclick="showTab('dashboard')"><i class="fas fa-th-large"></i><span class="lbl">Dashboard</span></button>
-                        <button type="button" class="flask-topnav-btn" data-tab="profile" onclick="showTab('profile')"><i class="fas fa-user"></i><span class="lbl">User</span></button>
-                        <button type="button" class="flask-topnav-btn" data-tab="build" onclick="showTab('build')"><i class="fas fa-crosshairs"></i><span class="lbl">Exposures</span></button>
-                        <button type="button" class="flask-topnav-btn" data-tab="security" onclick="showTab('security')"><i class="fas fa-shield-alt"></i><span class="lbl">Threats</span></button>
+                        <button type="button" class="flask-topnav-btn active" data-tab="dashboard" onclick="showTab('dashboard')"><i class="fas fa-th-large"></i><span class="lbl">Painel</span></button>
+                        <button type="button" class="flask-topnav-btn" data-tab="profile" onclick="showTab('profile')"><i class="fas fa-user"></i><span class="lbl">Usuário</span></button>
+                        <button type="button" class="flask-topnav-btn" data-tab="build" onclick="showTab('build')"><i class="fas fa-crosshairs"></i><span class="lbl">Exposições</span></button>
+                        <button type="button" class="flask-topnav-btn" data-tab="security" onclick="showTab('security')"><i class="fas fa-shield-alt"></i><span class="lbl">Ameaças</span></button>
                     </nav>
                     <!-- Busca separada da nav, em circulo proprio -->
                     <span id="flaskTopnavSearchBox" class="flask-search-box" style="display:none;">
@@ -6214,36 +6214,36 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                     <!-- PORTFOLIO ASSETS PERFORMANCE: card igual a referencia, acima da Watchlist -->
                     <div class="pf-card" id="pfCard">
                         <div class="pf-head">
-                                <span class="pf-title">Portfolio assets Performance</span>
+                                <span class="pf-title">Desempenho do Portfólio</span>
                                 <span class="pf-health">
                                     <span class="pf-health-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>
                                     <span class="pf-health-num">76</span>
-                                    <span class="pf-health-label">Health Score</span>
+                                    <span class="pf-health-label">Pontuação de Saúde</span>
                                 </span>
                                 <span class="pf-tools">
-                                    <button type="button" class="pf-filter">Filters <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+                                    <button type="button" class="pf-filter">Filtros <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
                                     <button type="button" class="pf-icon-btn" title="Atualizar" aria-label="Atualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
                                     <button type="button" class="pf-icon-btn" title="Abrir" aria-label="Abrir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></button>
                                 </span>
                             </div>
                         <div class="pf-body">
                         <div class="pf-left">
-                            <div class="pf-profit-label">Total Profits</div>
+                            <div class="pf-profit-label">Lucros Totais</div>
                             <div class="pf-profit-row">
                                 <span class="pf-profit-value">$4,815.25</span>
                                 <span class="pf-delta">&#8599; 4.7%</span>
                             </div>
                             <div class="pf-stats">
-                                <div class="pf-stat"><div class="pf-stat-label"><i class="up"></i>Stocks</div><div class="pf-stat-value">$4,815.25</div></div>
-                                <div class="pf-stat"><div class="pf-stat-label"><i class="down"></i>Bonds</div><div class="pf-stat-value">$2,145.15</div></div>
+                                <div class="pf-stat"><div class="pf-stat-label"><i class="up"></i>Ações</div><div class="pf-stat-value">$4,815.25</div></div>
+                                <div class="pf-stat"><div class="pf-stat-label"><i class="down"></i>Títulos</div><div class="pf-stat-value">$2,145.15</div></div>
                                 <div class="pf-stat"><div class="pf-stat-label"><i class="up"></i>ETFs</div><div class="pf-stat-value">$1,789.48</div></div>
-                                <div class="pf-stat"><div class="pf-stat-label"><i class="down"></i>REITs</div><div class="pf-stat-value">$1,215.49</div></div>
+                                <div class="pf-stat"><div class="pf-stat-label"><i class="down"></i>FIIs</div><div class="pf-stat-value">$1,215.49</div></div>
                             </div>
                         </div>
                         <div class="pf-chart-card">
                             <div class="pf-chart-head">
                                 <div>
-                                    <div class="pf-chart-label">Portfolio Value</div>
+                                    <div class="pf-chart-label">Valor do Portfólio</div>
                                     <div class="pf-chart-row">
                                         <span class="pf-chart-value">$54,815.25</span>
                                         <span class="pf-chart-delta">&#8601; 2.4%</span>
@@ -6255,7 +6255,7 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                                     <button type="button">1M</button>
                                     <button type="button">3M</button>
                                     <button type="button" class="active">1Y</button>
-                                    <button type="button">All</button>
+                                    <button type="button">Tudo</button>
                                 </div>
                             </div>
                             <div class="pf-chart-wrap">
@@ -6276,13 +6276,13 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                                     <circle cx="337" cy="262" r="6" fill="#ffffff" stroke="#ff4d1c" stroke-width="2"/>
                                     <circle cx="563" cy="262" r="6" fill="#ffffff" stroke="#ff4d1c" stroke-width="2"/>
                                     <g fill="rgba(255,255,255,0.75)" font-size="11" text-anchor="middle">
-                                        <text x="36" y="325">Jan</text><text x="111" y="325">Feb</text><text x="186" y="325">Mar</text><text x="261" y="325">Apr</text><text x="337" y="325">May</text><text x="412" y="325">Jun</text><text x="488" y="325">Jul</text><text x="563" y="325">Aug</text><text x="638" y="325">Sep</text><text x="713" y="325">Oct</text><text x="788" y="325">Nov</text><text x="864" y="325">Dec</text>
+                                        <text x="36" y="325">Jan</text><text x="111" y="325">Fev</text><text x="186" y="325">Mar</text><text x="261" y="325">Abr</text><text x="337" y="325">Mai</text><text x="412" y="325">Jun</text><text x="488" y="325">Jul</text><text x="563" y="325">Ago</text><text x="638" y="325">Set</text><text x="713" y="325">Out</text><text x="788" y="325">Nov</text><text x="864" y="325">Dez</text>
                                     </g>
                                 </svg>
                                 <div class="pf-tooltip">
-                                    <div class="pf-tooltip-row"><span>May 1</span><b>$58,200</b></div>
+                                    <div class="pf-tooltip-row"><span>1 de Mai</span><b>$58,200</b></div>
                                     <span class="pf-tooltip-pill">+15.41%</span>
-                                    <div class="pf-tooltip-row"><span>Aug 31</span><b>$62,940</b></div>
+                                    <div class="pf-tooltip-row"><span>31 de Ago</span><b>$62,940</b></div>
                                 </div>
                             </div>
                         </div>
@@ -6291,9 +6291,9 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
 
                     <!-- WATCHLIST: barra de acoes igual a referencia (logo, ticker, preco, variacao, sparkline) -->
                     <div class="watchlist-bar" id="watchlistBar">
-                        <span class="watchlist-label">Watchlist</span>
+                        <span class="watchlist-label">Lista de Observação</span>
                         <div class="watchlist-items" id="watchlistItems"></div>
-                        <button type="button" class="watchlist-next" id="watchlistNext" title="Proxima pagina" aria-label="Proxima pagina">&#8250;</button>
+                        <button type="button" class="watchlist-next" id="watchlistNext" title="Próxima página" aria-label="Próxima página">&#8250;</button>
                     </div>
 
                     <!-- INDUSTRY INSIGHTS: card de destaque igual a referencia -->
@@ -6301,9 +6301,9 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                     <!-- ALLOCATION PERFORMANCE: barras por classe de ativo igual a referencia -->
                     <div class="alloc-card" id="allocCard">
                         <div class="alloc-head">
-                            <span class="alloc-title">Allocation Performance</span>
+                            <span class="alloc-title">Desempenho da Alocação</span>
                             <span class="alloc-tools">
-                                <button type="button" class="alloc-filter">Asset class <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+                                <button type="button" class="alloc-filter">Classe de Ativo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
                                 <button type="button" class="alloc-chart-btn" title="Grafico" aria-label="Grafico">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"><path d="M3 21h18"/><path d="M6 21v-7"/><path d="M11 21V9"/><path d="M16 21v-11"/><path d="M21 21V6"/></svg>
                                 </button>
@@ -6312,11 +6312,11 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                         <div class="alloc-grid">
                             <div class="alloc-col">
                                 <div class="alloc-track"><div class="alloc-fill alloc-fill-bonds" style="height:45%"><span class="alloc-pct">45%</span></div></div>
-                                <span class="alloc-label">Bonds</span>
+                                <span class="alloc-label">Títulos</span>
                             </div>
                             <div class="alloc-col">
                                 <div class="alloc-track"><div class="alloc-fill alloc-fill-stocks" style="height:85%"><span class="alloc-pct">85%</span></div></div>
-                                <span class="alloc-label">Stocks</span>
+                                <span class="alloc-label">Ações</span>
                             </div>
                             <div class="alloc-col">
                                 <div class="alloc-track"><div class="alloc-fill alloc-fill-etfs" style="height:48%"><span class="alloc-pct">48%</span></div></div>
@@ -6324,14 +6324,14 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                             </div>
                             <div class="alloc-col">
                                 <div class="alloc-track"><div class="alloc-fill alloc-fill-crypto" style="height:5%"></div></div>
-                                <span class="alloc-label">Crypto</span>
+                                <span class="alloc-label">Cripto</span>
                             </div>
                         </div>
                     </div>
                     <!-- RISK SCORE: arco de estabilidade igual a referencia -->
                     <div class="risk-card" id="riskScoreCard">
                         <div class="risk-head">
-                            <span class="risk-label">Risk Score</span>
+                            <span class="risk-label">Pontuação de Risco</span>
                             <button type="button" class="risk-arrow" title="Abrir detalhe" aria-label="Abrir detalhe">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 L17 7"/><path d="M8 7h9v9"/></svg>
                             </button>
@@ -6351,15 +6351,15 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                             <line x1="222.9" y1="39.8" x2="222.9" y2="54" stroke="#9b9284" stroke-width="2"/>
                             <circle cx="222.9" cy="39.8" r="10" fill="#ffffff" stroke="#3ee6a8" stroke-width="4"/>
                         </svg>
-                        <p class="risk-sub">Stability improved by +4%</p>
+                        <p class="risk-sub">Estabilidade melhorou em +4%</p>
                     </div>
                     <div class="industry-card" id="industryInsightsCard">
                         <div class="industry-main">
                             <div class="industry-head">
                                 <svg class="industry-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14.6 9.4 L22 12 L14.6 14.6 L12 22 L9.4 14.6 L2 12 L9.4 9.4 Z" fill="#e5e5e5"/></svg>
-                                <span class="industry-title">Industry Insights</span>
+                                <span class="industry-title">Insights do Setor</span>
                             </div>
-                            <p class="industry-text">CNBC data shows retail spending increased 4.2% in January as holiday demand extended into early 2025.</p>
+                            <p class="industry-text">Dados do CNBC mostram que os gastos com varejo aumentaram 4,2% em janeiro, com a demanda de fim de ano se estendendo até o início de 2025.</p>
                         </div>
                         <div class="industry-side">
                             <button type="button" class="industry-arrow" title="Abrir insight" aria-label="Abrir insight">
@@ -6421,28 +6421,28 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                     <!-- METRICAS DE SEGURANCA (identicas a referencia: label + delta, valor + grafico, subtexto) -->
                     <div class="sec-metrics-grid">
                         <div class="sec-card">
-                            <div class="sec-top"><span class="sec-label">Open vulnerabilities</span><span class="sec-delta" id="secVulnDelta">—</span></div>
+                            <div class="sec-top"><span class="sec-label">Vulnerabilidades abertas</span><span class="sec-delta" id="secVulnDelta">—</span></div>
                             <div class="sec-mid"><div class="sec-value" id="secVulnValue">0</div><div class="sec-bars" id="secVulnBars"></div></div>
-                            <div class="sec-sub" id="secVulnSub">0 last week</div>
+                            <div class="sec-sub" id="secVulnSub">0 na semana passada</div>
                         </div>
                         <div class="sec-card">
-                            <div class="sec-top"><span class="sec-label">Active incidents</span><span class="sec-delta" id="secIncDelta">—</span></div>
+                            <div class="sec-top"><span class="sec-label">Incidentes ativos</span><span class="sec-delta" id="secIncDelta">—</span></div>
                             <div class="sec-mid"><div class="sec-value" id="secIncValue">0</div>
                                 <div class="sec-ring-wrap"><svg class="sec-ring" viewBox="0 0 64 64"><circle class="sec-ring-bg" cx="32" cy="32" r="26"></circle><circle class="sec-ring-fg sec-ring-orange" id="secIncRing" cx="32" cy="32" r="26"></circle></svg><span class="sec-ring-text" id="secIncRingText">0%</span></div>
                             </div>
-                            <div class="sec-sub" id="secIncSub">0 last week</div>
+                            <div class="sec-sub" id="secIncSub">0 na semana passada</div>
                         </div>
                         <div class="sec-card">
-                            <div class="sec-top"><span class="sec-label">Compliance score</span><span class="sec-delta" id="secCompDelta">—</span></div>
+                            <div class="sec-top"><span class="sec-label">Pontuação de conformidade</span><span class="sec-delta" id="secCompDelta">—</span></div>
                             <div class="sec-mid"><div class="sec-value" id="secCompValue">0%</div>
                                 <div class="sec-ring-wrap"><svg class="sec-ring" viewBox="0 0 64 64"><circle class="sec-ring-bg" cx="32" cy="32" r="26"></circle><circle class="sec-ring-fg sec-ring-green" id="secCompRing" cx="32" cy="32" r="26"></circle></svg><span class="sec-ring-text" id="secCompRingText">0%</span></div>
                             </div>
-                            <div class="sec-sub" id="secCompSub">0% last week</div>
+                            <div class="sec-sub" id="secCompSub">0% na semana passada</div>
                         </div>
                         <div class="sec-card">
-                            <div class="sec-top"><span class="sec-label">Time to remediate</span><span class="sec-delta" id="secTimeDelta">—</span></div>
+                            <div class="sec-top"><span class="sec-label">Tempo de correção</span><span class="sec-delta" id="secTimeDelta">—</span></div>
                             <div class="sec-mid"><div class="sec-value" id="secTimeValue">0d:0h</div><div class="sec-bars" id="secTimeBars"></div></div>
-                            <div class="sec-sub" id="secTimeSub">0 open last week</div>
+                            <div class="sec-sub" id="secTimeSub">0 abertos na semana passada</div>
                         </div>
                     </div>
 
@@ -12333,7 +12333,7 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
 
         const apkLanguageTexts = {
             'pt-BR': {
-        nav_dashboard: 'Dashboard',
+        nav_dashboard: 'Painel',
         nav_build: 'Build APK',
         nav_apklinks: 'Instalador APK',
         nav_tutorials: 'Tutoriais',
@@ -13779,7 +13779,7 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
             const vulnPrev = countStatus('erro', prev7[0], prev7[1]);
             setText('secVulnValue', list.filter(b => b.status === 'erro').length);
             setDelta('secVulnDelta', pctChange(vulnNow, vulnPrev), true);
-            setText('secVulnSub', vulnPrev + ' last week');
+            setText('secVulnSub', vulnPrev + ' na semana passada');
             renderBars('secVulnBars', b => b.status === 'erro');
             // 2) Active incidents = builds processando
             const incNow = countStatus('processando', last7[0], last7[1]);
@@ -13787,7 +13787,7 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
             const incTotal = list.filter(b => b.status === 'processando').length;
             setText('secIncValue', incTotal);
             setDelta('secIncDelta', pctChange(incNow, incPrev), true);
-            setText('secIncSub', incPrev + ' last week');
+            setText('secIncSub', incPrev + ' na semana passada');
             setRing('secIncRing', 'secIncRingText', (incTotal / total) * 100);
             // 3) Compliance score = % concluido
             const scoreOf = (from, to) => {
@@ -13798,7 +13798,7 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
             const compPrev = scoreOf(prev7[0], prev7[1]) ?? compNow;
             setText('secCompValue', Math.round(compNow) + '%');
             setDelta('secCompDelta', compNow - compPrev, true);
-            setText('secCompSub', Math.round(compPrev) + '% last week');
+            setText('secCompSub', Math.round(compPrev) + '% na semana passada');
             setRing('secCompRing', 'secCompRingText', compNow);
             // 4) Time to remediate = idade do build aberto mais antigo
             const open = list.filter(b => b.status !== 'concluido' && parseTs(b) > 0).sort((a, b) => parseTs(a) - parseTs(b));
@@ -13807,7 +13807,7 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
             const openNow = list.filter(b => b.status !== 'concluido' && inWindow(b, last7[0], last7[1])).length;
             setText('secTimeValue', open.length ? fmtDur(now - parseTs(open[0])) : '0d:0h');
             setDelta('secTimeDelta', pctChange(openNow, openPrev), false);
-            setText('secTimeSub', openPrev + ' open last week');
+            setText('secTimeSub', openPrev + ' abertos na semana passada');
             renderBars('secTimeBars', b => b.status !== 'concluido');
         }
 
@@ -17327,7 +17327,7 @@ let currentSiteSettings = { ...SITE_SETTINGS_DEFAULTS };
 
 const siteTranslations = {
     'pt-BR': {
-        nav_dashboard: 'Dashboard',
+        nav_dashboard: 'Painel',
         nav_build: 'Build APK',
         nav_apklinks: 'Instalador APK',
         nav_tutorials: 'Tutoriais',
