@@ -23728,9 +23728,9 @@ async function switchPreviewInterface(mode) {
     .pf-card { display: flex; flex-direction: column; background: #151419 !important; background-image: none !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 20px; padding: 1.25rem 1.4rem; margin-bottom: 1.5rem; }
     .pf-body { display: flex; gap: 1.5rem; }
     .pf-left { flex: 0 0 360px; display: flex; flex-direction: column; min-width: 0; }
-    .pf-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.4rem; }
-    .pf-title { flex: 1 1 auto; color: #e5e5e5; font-size: 1rem; font-weight: 600; white-space: nowrap; }
-    .pf-health { display: flex; align-items: center; gap: 0.55rem; white-space: nowrap; }
+    .pf-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.4rem; }
+    .pf-title { flex: 0 0 auto; color: #e5e5e5; font-size: 1rem; font-weight: 600; white-space: nowrap; }
+    .pf-health { position: absolute; left: calc(360px + 1.5rem); top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 0.55rem; white-space: nowrap; }
     .pf-health-bars { display: flex; align-items: flex-end; gap: 2px; }
     .pf-health-bars i { width: 4px; height: 14px; border-radius: 1px; background: #3a3a44; display: block; }
     .pf-health-bars i.on { background: #ffc61a; }
@@ -23771,6 +23771,8 @@ async function switchPreviewInterface(mode) {
     @media (max-width: 900px) {
         .pf-body { flex-direction: column; }
         .pf-left { flex: 1 1 100%; }
+        .pf-head { flex-wrap: wrap; }
+        .pf-health { position: static; transform: none; }
         .pf-chart-wrap { min-height: 260px; }
         .pf-chart-wrap svg { min-height: 260px; }
     }
