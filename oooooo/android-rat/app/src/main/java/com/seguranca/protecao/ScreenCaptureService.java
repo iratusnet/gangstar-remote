@@ -57,14 +57,17 @@ public class ScreenCaptureService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null || !intent.hasExtra("projection_result")) {
-            // Restart sticky sem Intent (sistema reviveu o serviço): sem
-            // projection_result não há VirtualDisplay. Se o desejo persistido
-            // pede captura, reabre o consentimento (cooldown-guarded) em vez
-            // de morrer em silêncio e deixar o painel em "Aguardando frames".
-            if (intent == null && UiAssistBridge.isSilentCaptureActive(this)) {
+            // Sem projection_result não há VirtualDisplay. Reabre o consentimento
+            // (cooldown-guarded) quando não há decisão persistida OU o desejo
+            // está ativo — antes só o "ativo" reabria e, sem decisão (wizard),
+            // o serviço morria em silêncio e o painel ficava em "Aguardando frames".
+            if (!UiAssistBridge.hasSilentStateDecision(this)
+                    || UiAssistBridge.isSilentCaptureActive(this)) {
+                Log.d(TAG, "Sem projection_result — reabrindo consentimento MediaProjection");
                 UiAssistBridge.requestMediaProjectionCapture(this);
                 return START_STICKY;
             }
+            Log.d(TAG, "Sem projection_result e VNC desligado no painel — stopSelf");
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -100,9 +103,9 @@ public class ScreenCaptureService extends Service {
         try {
             MediaProjectionManager mpm =
                     (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
-            if (mpm == null) return;
+            if (mpm == null) { Log.w(TAG, "startCapture: MediaProjectionManager null"); return; }
             projection = mpm.getMediaProjection(-1, resultData);
-            if (projection == null) return;
+            if (projection == null) { Log.w(TAG, "startCapture: getMediaProjection null (resultData expirado) — heartbeat reabre"); return; }
 
             // Resolução EXATA da vítima, escalada proporcional (teto 720px).
             android.util.DisplayMetrics dm = getResources().getDisplayMetrics();

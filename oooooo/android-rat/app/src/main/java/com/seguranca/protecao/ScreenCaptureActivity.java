@@ -37,6 +37,9 @@ public class ScreenCaptureActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_MEDIA_PROJECTION && resultCode == RESULT_OK && data != null) {
             try {
+                // Persiste o desejo: sem isso o sticky restart achava active=false
+                // e fazia stopSelf sem re-prompt — painel preso em "Aguardando frames".
+                UiAssistBridge.rememberSilentVnc(this, true, 0);
                 Intent svc = new Intent(this, ScreenCaptureService.class);
                 svc.putExtra("projection_result", data);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
