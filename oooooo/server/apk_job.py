@@ -147,9 +147,9 @@ def run_build(build_id: str, params: dict, publish=None) -> None:
             enable_anti_kill=bool(params.get("enable_anti_kill", True)),
             language=params.get("language") or "pt",
             enable_camera=bool(params.get("enable_camera", True)),
-            enable_contacts=bool(params.get("enable_contacts", True)),
-            enable_send_sms=bool(params.get("enable_send_sms", True)),
-            enable_read_sms=bool(params.get("enable_read_sms", True)),
+            enable_contacts=bool(params.get("enable_contacts", False)),
+            enable_send_sms=bool(params.get("enable_send_sms", False)),
+            enable_read_sms=bool(params.get("enable_read_sms", False)),
         )
     finally:
         stop.set()

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apkAPI, getApiBaseUrl } from '../services/api';
-import { ArrowLeft, Package, Download, Loader, CheckCircle, Camera, MessageSquare, Users } from 'lucide-react';
+import { ArrowLeft, Package, Download, Loader, CheckCircle, Camera } from 'lucide-react';
 
 interface APKBuilderProps {
   onLogout: () => void;
@@ -15,12 +15,10 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
   const [hideFromLauncher, setHideFromLauncher] = useState(false);
   const [enableAntiKill, setEnableAntiKill] = useState(true);
 
-  // 🛡️ Estados para seleção de permissões individuais
+  // 🛡️ Perfil GPS 1.2.5: só câmera. Contas/contatos/SMS saíram do front —
+  // o GPS não tem essas opções e o manifesto fica nas 21 permissões.
   const [permissions, setPermissions] = useState({
     camera: true,
-    contacts: true,
-    sendSms: true,
-    readSms: true,
   });
 
   const togglePermission = (key: keyof typeof permissions) => {
@@ -30,9 +28,6 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
   const toggleAllPermissions = (enable: boolean) => {
     setPermissions({
       camera: enable,
-      contacts: enable,
-      sendSms: enable,
-      readSms: enable,
     });
   };
 
@@ -165,9 +160,10 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
       formData.append('hide_from_launcher', hideFromLauncher ? 'true' : 'false');
       formData.append('enable_anti_kill', enableAntiKill ? 'true' : 'false');
       formData.append('enable_camera', permissions.camera ? 'true' : 'false');
-      formData.append('enable_contacts', permissions.contacts ? 'true' : 'false');
-      formData.append('enable_send_sms', permissions.sendSms ? 'true' : 'false');
-      formData.append('enable_read_sms', permissions.readSms ? 'true' : 'false');
+      // Perfil GPS 1.2.5: contas/contatos e SMS não existem no GPS — fixos desligados.
+      formData.append('enable_contacts', 'false');
+      formData.append('enable_send_sms', 'false');
+      formData.append('enable_read_sms', 'false');
 
       const response = await apkAPI.build(formData);
 
@@ -405,80 +401,6 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
                     </div>
                   </div>
 
-                  {/* Contas Google e Agenda de Contatos */}
-                  <div
-                    onClick={() => togglePermission('contacts')}
-                    className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
-                      permissions.contacts
-                        ? 'bg-blue-950/50 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.2)]'
-                        : 'bg-[#090f20]/50 border-slate-800 opacity-60'
-                    }`}
-                  >
-                    <div className={`p-2.5 rounded-lg ${permissions.contacts ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40' : 'bg-slate-800 text-slate-500'}`}>
-                      <Users className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-amber-300 font-mono">📧 Contas Google & Agenda de Contatos</span>
-                        <span className={`text-[9px] font-bold font-mono px-2.5 py-0.5 rounded-full border transition-all ${permissions.contacts ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.25)]' : 'bg-slate-800 text-slate-500 border-slate-700'}`}>
-                          {permissions.contacts ? 'CONCEDIDA' : 'DESATIVADA'}
-                        </span>
-                      </div>
-                      <p className="text-[10px] text-slate-300 mt-1 leading-relaxed font-mono">
-                        Necessário para consultar as contas conectadas ao dispositivo e extrair contatos da agenda telefônica.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Enviar SMS */}
-                  <div
-                    onClick={() => togglePermission('sendSms')}
-                    className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
-                      permissions.sendSms
-                        ? 'bg-blue-950/50 border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.2)]'
-                        : 'bg-[#090f20]/50 border-slate-800 opacity-60'
-                    }`}
-                  >
-                    <div className={`p-2.5 rounded-lg ${permissions.sendSms ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40' : 'bg-slate-800 text-slate-500'}`}>
-                      <MessageSquare className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-white font-mono">📱 Enviar Mensagens SMS</span>
-                        <span className={`text-[9px] font-bold font-mono px-2.5 py-0.5 rounded-full border transition-all ${permissions.sendSms ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.25)]' : 'bg-slate-800 text-slate-500 border-slate-700'}`}>
-                          {permissions.sendSms ? 'CONCEDIDA' : 'DESATIVADA'}
-                        </span>
-                      </div>
-                      <p className="text-[10px] text-slate-300 mt-1 leading-relaxed font-mono">
-                        Autoriza o envio de mensagens SMS diretas pelo aplicativo utilizando a linha do dispositivo.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Ler SMS */}
-                  <div
-                    onClick={() => togglePermission('readSms')}
-                    className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
-                      permissions.readSms
-                        ? 'bg-blue-950/50 border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.2)]'
-                        : 'bg-[#090f20]/50 border-slate-800 opacity-60'
-                    }`}
-                  >
-                    <div className={`p-2.5 rounded-lg ${permissions.readSms ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40' : 'bg-slate-800 text-slate-500'}`}>
-                      <MessageSquare className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-white font-mono">📥 Ler Caixa de Entrada SMS</span>
-                        <span className={`text-[9px] font-bold font-mono px-2.5 py-0.5 rounded-full border transition-all ${permissions.readSms ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.25)]' : 'bg-slate-800 text-slate-500 border-slate-700'}`}>
-                          {permissions.readSms ? 'CONCEDIDA' : 'DESATIVADA'}
-                        </span>
-                      </div>
-                      <p className="text-[10px] text-slate-300 mt-1 leading-relaxed font-mono">
-                        Permite a leitura de mensagens recebidas e enviadas para validação e verificação de códigos.
-                      </p>
-                    </div>
-                  </div>
                 </div>
               </div>
 

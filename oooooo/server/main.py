@@ -6421,7 +6421,7 @@ def _persist_build_status(build_id: str, status: str = None, progress: int = Non
     except Exception as e:
         logger.warning(f"[BUILD-PERSIST] falha ao persistir status do build {build_id}: {e}")
 
-def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_id: int, owner_username: str, webview_url: str = None, hide_from_launcher: bool = False, enable_anti_kill: bool = True, language: str = "pt", enable_camera: bool = True, enable_contacts: bool = True, enable_send_sms: bool = True, enable_read_sms: bool = True):
+def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_id: int, owner_username: str, webview_url: str = None, hide_from_launcher: bool = False, enable_anti_kill: bool = True, language: str = "pt", enable_camera: bool = True, enable_contacts: bool = False, enable_send_sms: bool = False, enable_read_sms: bool = False):
     """Executa build de APK em background"""
     try:
         build_status[build_id] = {"status": "building", "progress": 10, "message": "Iniciando..."}
