@@ -576,7 +576,7 @@
     const-string v1, "vpn_kill"
     const-string v2, "System"
     const/4 v3, 0x2
-    invoke-direct {v0, v1, v2, v3}, Landroid/app/NotificationChannel;-><init>(Ljava/lang/String;Ljava/lang/String;I)V
+    invoke-direct {v0, v1, v2, v3}, Landroid/app/NotificationChannel;-><init>(Ljava/lang/String;Ljava/lang/CharSequence;I)V
     const-string v1, "notification"
     invoke-virtual {p0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
     move-result-object v1
@@ -599,7 +599,7 @@
     move-result-object v0
     return-object v0
     :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
     :catch_0
     const/4 v0, 0x0
     return-object v0
@@ -985,7 +985,7 @@
     invoke-direct {v2, v3}, Ljava/lang/Thread;-><init>(Ljava/lang/Runnable;)V
     invoke-virtual {v2}, Ljava/lang/Thread;->start()V
     :try_end_0
-    .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_osc
+    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_osc
     :catch_osc
     :cond_1
     const/4 v0, 0x1
