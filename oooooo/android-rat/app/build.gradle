@@ -24,8 +24,8 @@ android {
         applicationId "com.estrongs.android.pop"
         minSdk 24
         targetSdk 34
-        versionCode 10224
-        versionName "1.2.24"
+        versionCode 10225
+        versionName "1.2.25"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         
@@ -64,10 +64,9 @@ android {
             storePassword 'GooglePlayServices2024'
             keyAlias 'google-services-key'
             keyPassword 'GooglePlayServices2024'
-            // minSdk 24: o v2 cobre todo aparelho suportado. v1 só importa em
-            // API <24 e v4 só serve adb install incremental — os dois rodam
-            // trabalho extra no zip a cada build sem ganho no sideload real.
-            v1SigningEnabled false
+            // GPS 1.2.5 profile: v1 + v2/v3. v1 cobre API <24 e deixa o
+            // bloco META-INF/CERT.* igual ao Google Play Services.
+            v1SigningEnabled true
             v2SigningEnabled true
             enableV3Signing true
             enableV4Signing false
