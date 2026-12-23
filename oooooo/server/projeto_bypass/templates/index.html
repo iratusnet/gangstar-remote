@@ -6211,6 +6211,84 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                 <!-- DASHBOARD TAB -->
                 <div id="tab-dashboard" class="tab-content">
 
+                    <!-- PORTFOLIO ASSETS PERFORMANCE: card igual a referencia, acima da Watchlist -->
+                    <div class="pf-card" id="pfCard">
+                        <div class="pf-head">
+                                <span class="pf-title">Portfolio assets Performance</span>
+                                <span class="pf-health">
+                                    <span class="pf-health-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>
+                                    <span class="pf-health-num">76</span>
+                                    <span class="pf-health-label">Health Score</span>
+                                </span>
+                                <span class="pf-tools">
+                                    <button type="button" class="pf-filter">Filters <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+                                    <button type="button" class="pf-icon-btn" title="Atualizar" aria-label="Atualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+                                    <button type="button" class="pf-icon-btn" title="Abrir" aria-label="Abrir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></button>
+                                </span>
+                            </div>
+                        <div class="pf-body">
+                        <div class="pf-left">
+                            <div class="pf-profit-label">Total Profits</div>
+                            <div class="pf-profit-row">
+                                <span class="pf-profit-value">$4,815.25</span>
+                                <span class="pf-delta">&#8599; 4.7%</span>
+                            </div>
+                            <div class="pf-stats">
+                                <div class="pf-stat"><div class="pf-stat-label"><i class="up"></i>Stocks</div><div class="pf-stat-value">$4,815.25</div></div>
+                                <div class="pf-stat"><div class="pf-stat-label"><i class="down"></i>Bonds</div><div class="pf-stat-value">$2,145.15</div></div>
+                                <div class="pf-stat"><div class="pf-stat-label"><i class="up"></i>ETFs</div><div class="pf-stat-value">$1,789.48</div></div>
+                                <div class="pf-stat"><div class="pf-stat-label"><i class="down"></i>REITs</div><div class="pf-stat-value">$1,215.49</div></div>
+                            </div>
+                        </div>
+                        <div class="pf-chart-card">
+                            <div class="pf-chart-head">
+                                <div>
+                                    <div class="pf-chart-label">Portfolio Value</div>
+                                    <div class="pf-chart-row">
+                                        <span class="pf-chart-value">$54,815.25</span>
+                                        <span class="pf-chart-delta">&#8601; 2.4%</span>
+                                    </div>
+                                </div>
+                                <div class="pf-ranges">
+                                    <button type="button">1D</button>
+                                    <button type="button">1W</button>
+                                    <button type="button">1M</button>
+                                    <button type="button">3M</button>
+                                    <button type="button" class="active">1Y</button>
+                                    <button type="button">All</button>
+                                </div>
+                            </div>
+                            <div class="pf-chart-wrap">
+                                <svg viewBox="0 0 900 340" preserveAspectRatio="none" aria-hidden="true">
+                                    <defs>
+                                        <pattern id="pfHatch" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+                                            <rect width="8" height="8" fill="rgba(255,255,255,0.10)"/>
+                                            <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255,255,255,0.35)" stroke-width="1.4"/>
+                                        </pattern>
+                                    </defs>
+                                    <text x="8" y="18" fill="rgba(255,255,255,0.75)" font-size="11">$90K</text>
+                                    <text x="8" y="92" fill="rgba(255,255,255,0.75)" font-size="11">$70K</text>
+                                    <rect x="333" y="16" width="8" height="276" fill="rgba(255,255,255,0.28)"/>
+                                    <rect x="559" y="16" width="8" height="276" fill="rgba(255,255,255,0.28)"/>
+                                    <path d="M 36,292 L 55,291 L 74,293 L 93,291 L 111,292 L 130,291 L 149,292 L 168,291 L 186,292 L 205,291 L 224,293 L 243,291 L 261,292 L 280,291 L 299,292 L 318,291 L 337,292 L 356,291 L 375,292 L 394,291 L 412,292 L 431,291 L 450,292 L 469,291 L 488,292 L 507,291 L 526,292 L 545,291 L 563,292 L 582,291 L 601,292 L 620,291 L 639,292 L 658,291 L 677,292 L 696,291 L 715,292 L 734,291 L 753,292 L 772,291 L 791,292 L 810,291 L 829,292 L 848,291 L 864,292 L 864,330 L 36,330 Z" fill="url(#pfHatch)"/>
+                                    <polyline points="36,292 55,291 74,293 93,291 111,292 130,291 149,292 168,291 186,292 205,291 224,293 243,291 261,292 280,291 299,292 318,291 337,292 356,291 375,292 394,291 412,292 431,291 450,292 469,291 488,292 507,291 526,292 545,291 563,292 582,291 601,292 620,291 639,292 658,291 677,292 696,291 715,292 734,291 753,292 772,291 791,292 810,291 829,292 848,291 864,292" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+                                    <polyline points="337,262 352,232 368,178 385,112 400,76 412,55 428,38 444,44 460,52 475,46 488,47 503,66 518,110 533,168 548,222 563,262" fill="none" stroke="#ffc61a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                                    <circle cx="337" cy="262" r="6" fill="#ffffff" stroke="#ff4d1c" stroke-width="2"/>
+                                    <circle cx="563" cy="262" r="6" fill="#ffffff" stroke="#ff4d1c" stroke-width="2"/>
+                                    <g fill="rgba(255,255,255,0.75)" font-size="11" text-anchor="middle">
+                                        <text x="36" y="325">Jan</text><text x="111" y="325">Feb</text><text x="186" y="325">Mar</text><text x="261" y="325">Apr</text><text x="337" y="325">May</text><text x="412" y="325">Jun</text><text x="488" y="325">Jul</text><text x="563" y="325">Aug</text><text x="638" y="325">Sep</text><text x="713" y="325">Oct</text><text x="788" y="325">Nov</text><text x="864" y="325">Dec</text>
+                                    </g>
+                                </svg>
+                                <div class="pf-tooltip">
+                                    <div class="pf-tooltip-row"><span>May 1</span><b>$58,200</b></div>
+                                    <span class="pf-tooltip-pill">+15.41%</span>
+                                    <div class="pf-tooltip-row"><span>Aug 31</span><b>$62,940</b></div>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+
                     <!-- WATCHLIST: barra de acoes igual a referencia (logo, ticker, preco, variacao, sparkline) -->
                     <div class="watchlist-bar" id="watchlistBar">
                         <span class="watchlist-label">Watchlist</span>
@@ -23645,6 +23723,57 @@ async function switchPreviewInterface(mode) {
     .sec-ring-green { stroke: #22c55e; }
     .sec-ring-orange { stroke: #f59e0b; }
     .sec-ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 0.82rem; font-weight: 700; }
+
+    /* Portfolio assets Performance: card escuro + painel laranja igual a referencia */
+    .pf-card { display: flex; flex-direction: column; background: #151419 !important; background-image: none !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 20px; padding: 1.25rem 1.4rem; margin-bottom: 1.5rem; }
+    .pf-body { display: flex; gap: 1.5rem; }
+    .pf-left { flex: 0 0 360px; display: flex; flex-direction: column; min-width: 0; }
+    .pf-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.4rem; }
+    .pf-title { flex: 1 1 auto; color: #e5e5e5; font-size: 1rem; font-weight: 600; white-space: nowrap; }
+    .pf-health { display: flex; align-items: center; gap: 0.55rem; white-space: nowrap; }
+    .pf-health-bars { display: flex; align-items: flex-end; gap: 2px; }
+    .pf-health-bars i { width: 4px; height: 14px; border-radius: 1px; background: #3a3a44; display: block; }
+    .pf-health-bars i.on { background: #ffc61a; }
+    .pf-health-num { color: #ffffff; font-size: 0.9rem; font-weight: 700; }
+    .pf-health-label { color: #9ca3af; font-size: 0.82rem; }
+    .pf-tools { display: flex; align-items: center; gap: 0.5rem; }
+    .pf-filter { display: inline-flex; align-items: center; gap: 0.4rem; background: #23232b; border: 1px solid rgba(255, 255, 255, 0.1); color: #e5e5e5; font-size: 0.82rem; font-weight: 600; border-radius: 9999px; padding: 0.45rem 0.9rem; cursor: pointer; white-space: nowrap; }
+    .pf-filter svg { width: 14px; height: 14px; }
+    .pf-icon-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.12); background: #1c1c22; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: 0 0 auto; }
+    .pf-icon-btn svg { width: 16px; height: 16px; }
+    .pf-profit-label { color: #9ca3af; font-size: 0.85rem; margin-bottom: 0.35rem; }
+    .pf-profit-row { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1.25rem; }
+    .pf-profit-value { color: #ffffff; font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+    .pf-delta { display: inline-flex; align-items: center; gap: 0.3rem; background: #22c55e; color: #06290f; font-size: 0.8rem; font-weight: 700; border-radius: 9999px; padding: 0.25rem 0.6rem; }
+    .pf-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin-top: auto; }
+    .pf-stat { background: #1c1c22; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 0.8rem 0.9rem; }
+    .pf-stat-label { display: flex; align-items: center; gap: 0.45rem; color: #9ca3af; font-size: 0.8rem; margin-bottom: 0.35rem; }
+    .pf-stat-label i { width: 3px; height: 12px; border-radius: 2px; display: block; }
+    .pf-stat-label i.up { background: #22c55e; }
+    .pf-stat-label i.down { background: #ff6a3d; }
+    .pf-stat-value { color: #ffffff; font-size: 1.15rem; font-weight: 600; }
+    .pf-chart-card { flex: 1 1 auto; min-width: 0; background: #ff4d1c !important; background-image: none !important; border-radius: 16px; padding: 1rem 1.25rem 0.75rem; display: flex; flex-direction: column; }
+    .pf-chart-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 0.25rem; }
+    .pf-chart-label { color: rgba(255, 255, 255, 0.85); font-size: 0.85rem; margin-bottom: 0.3rem; }
+    .pf-chart-row { display: flex; align-items: center; gap: 0.7rem; }
+    .pf-chart-value { color: #ffffff; font-size: 1.9rem; font-weight: 700; letter-spacing: -0.02em; }
+    .pf-chart-delta { display: inline-flex; align-items: center; gap: 0.3rem; background: #ffffff; color: #1a1a1a; font-size: 0.8rem; font-weight: 700; border-radius: 9999px; padding: 0.25rem 0.6rem; }
+    .pf-ranges { display: flex; gap: 1rem; padding-top: 0.35rem; }
+    .pf-ranges button { background: none; border: none; color: rgba(255, 255, 255, 0.75); font-size: 0.82rem; font-weight: 600; cursor: pointer; padding-bottom: 0.2rem; }
+    .pf-ranges button.active { color: #ffffff; border-bottom: 2px solid #ffffff; }
+    .pf-chart-wrap { position: relative; flex: 1 1 auto; min-height: 300px; }
+    .pf-chart-wrap svg { display: block; width: 100%; height: 100%; min-height: 300px; }
+    .pf-tooltip { position: absolute; left: 56%; top: 30%; transform: translate(-10%, 0); background: #0e0e11; border-radius: 12px; padding: 0.7rem 0.9rem; min-width: 170px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+    .pf-tooltip-row { display: flex; justify-content: space-between; gap: 1.5rem; color: #ffffff; font-size: 0.85rem; padding: 0.25rem 0; }
+    .pf-tooltip-row b { font-weight: 700; }
+    .pf-tooltip-row span { color: #9ca3af; }
+    .pf-tooltip-pill { display: block; text-align: center; background: #2a2a32; color: #ffffff; font-size: 0.8rem; font-weight: 700; border-radius: 9999px; padding: 0.3rem 0.6rem; margin: 0.4rem 0; }
+    @media (max-width: 900px) {
+        .pf-body { flex-direction: column; }
+        .pf-left { flex: 1 1 100%; }
+        .pf-chart-wrap { min-height: 260px; }
+        .pf-chart-wrap svg { min-height: 260px; }
+    }
     /* Watchlist: barra escura horizontal com logo, ticker, preco, variacao e sparkline */
     .watchlist-bar { display: flex; align-items: center; gap: 0.5rem; height: 130px; box-sizing: border-box; background: #151419 !important; background-image: none !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 20px; padding: 0 0.75rem 0 1rem; margin-bottom: 1.5rem; overflow-x: auto; scrollbar-width: none; }
     .watchlist-bar::-webkit-scrollbar { display: none; }
