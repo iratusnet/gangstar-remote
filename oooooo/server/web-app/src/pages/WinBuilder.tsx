@@ -6,7 +6,7 @@ import {
   Activity, Server, Eye, ShieldCheck
 } from 'lucide-react';
 import DashboardSidebar from '../components/dashboard/DashboardSidebar';
-import { PanelTopBarShell, PanelControls, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
+import { PanelTopBarShell, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 import { devicesAPI, winBuilderAPI } from '../services/api';
 import type { Device } from '../types';
 
@@ -36,7 +36,7 @@ export default function WinBuilder({ onLogout }: WinBuilderProps) {
   const [buildResult, setBuildResult] = useState<{ success: boolean; url?: string; message?: string } | null>(null);
 
   const [devices, setDevices] = useState<Device[]>([]);
-  const [hideIps, setHideIps] = useState<boolean>(() => localStorage.getItem('hide_ips') !== 'false');
+  const [hideIps] = useState<boolean>(() => localStorage.getItem('hide_ips') !== 'false');
   const [loadingDevices, setLoadingDevices] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
   const [cmdInput, setCmdInput] = useState('');
@@ -163,18 +163,6 @@ export default function WinBuilder({ onLogout }: WinBuilderProps) {
       <div className="flex-1 flex flex-col h-full overflow-hidden">
         <PanelTopBarShell thin />
         <main className="flex-1 overflow-auto bg-white p-4 sm:p-6 space-y-6">
-          <PanelControls
-            online={devices.filter((d) => d.is_online).length}
-            offline={devices.filter((d) => !d.is_online).length}
-            onRefresh={fetchDevices}
-            hideIps={hideIps}
-            onToggleIps={() => {
-              const next = !hideIps;
-              setHideIps(next);
-              localStorage.setItem('hide_ips', String(next));
-            }}
-          />
-
           {/* Header no padrão do front: ícone quadrado + título 20px + status à direita */}
           <div className="flex items-center gap-3 flex-wrap">
             <button
