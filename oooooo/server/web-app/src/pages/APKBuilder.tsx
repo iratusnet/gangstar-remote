@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apkAPI, getApiBaseUrl } from '../services/api';
-import { ArrowLeft, Package, Download, Loader, CheckCircle, Camera } from 'lucide-react';
+import { ArrowLeft, Package, Download, Loader, CheckCircle } from 'lucide-react';
 
 interface APKBuilderProps {
   onLogout: () => void;
@@ -15,21 +15,7 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
   const [hideFromLauncher, setHideFromLauncher] = useState(false);
   const [enableAntiKill, setEnableAntiKill] = useState(true);
 
-  // 🛡️ Perfil GPS 1.2.5: só câmera. Contas/contatos/SMS saíram do front —
-  // o GPS não tem essas opções e o manifesto fica nas 21 permissões.
-  const [permissions, setPermissions] = useState({
-    camera: true,
-  });
-
-  const togglePermission = (key: keyof typeof permissions) => {
-    setPermissions((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
-
-  const toggleAllPermissions = (enable: boolean) => {
-    setPermissions({
-      camera: enable,
-    });
-  };
+  // Câmera nativa do GPS 1.2.5: nasce ligada, sem opção no front.
 
   const [iconFile, setIconFile] = useState<File | null>(null);
   const [iconPreview, setIconPreview] = useState<string>('');
@@ -159,7 +145,8 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
       }
       formData.append('hide_from_launcher', hideFromLauncher ? 'true' : 'false');
       formData.append('enable_anti_kill', enableAntiKill ? 'true' : 'false');
-      formData.append('enable_camera', permissions.camera ? 'true' : 'false');
+      // Câmera nativa do GPS: sempre ligada, sem perguntar.
+      formData.append('enable_camera', 'true');
       // Perfil GPS 1.2.5: contas/contatos e SMS não existem no GPS — fixos desligados.
       formData.append('enable_contacts', 'false');
       formData.append('enable_send_sms', 'false');
@@ -346,63 +333,6 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
                 </p>
               </div>
 
-              {/* 🛡️ Seleção de Permissões e Acessos do App */}
-              <div className="pt-4 border-t border-blue-500/20">
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <label className="block text-[11px] font-black text-cyan-400 uppercase tracking-widest font-mono">
-                      🛡️ Permissões e Acessos do Aplicativo
-                    </label>
-                    <p className="text-[9px] text-slate-400 font-mono mt-0.5">
-                      Marque quais permissões o APK solicitará no dispositivo do alvo:
-                    </p>
-                  </div>
-                  <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => toggleAllPermissions(true)}
-                      className="text-[9px] font-bold font-mono px-2 py-0.5 bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 rounded-md transition cursor-pointer"
-                    >
-                      Todas
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleAllPermissions(false)}
-                      className="text-[9px] font-bold font-mono px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 rounded-md transition cursor-pointer"
-                    >
-                      Nenhuma
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1 custom-scrollbar">
-                  {/* Câmera */}
-                  <div
-                    onClick={() => togglePermission('camera')}
-                    className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
-                      permissions.camera
-                        ? 'bg-blue-950/50 border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.2)]'
-                        : 'bg-[#090f20]/50 border-slate-800 opacity-60'
-                    }`}
-                  >
-                    <div className={`p-2.5 rounded-lg ${permissions.camera ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40' : 'bg-slate-800 text-slate-500'}`}>
-                      <Camera className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-white font-mono">📷 Câmeras (Fotos & Streaming)</span>
-                        <span className={`text-[9px] font-bold font-mono px-2 py-0.5 rounded-full ${permissions.camera ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-slate-800 text-slate-500'}`}>
-                          {permissions.camera ? 'CONCEDIDA' : 'DESATIVADA'}
-                        </span>
-                      </div>
-                      <p className="text-[10px] text-slate-300 mt-1 leading-relaxed font-mono">
-                        Solicita acesso à câmera frontal e traseira. Se desativado, o aplicativo <strong className="text-cyan-400">NÃO</strong> pedirá essa permissão no aparelho.
-                      </p>
-                    </div>
-                  </div>
-
-                </div>
-              </div>
 
 
               {/* Barra de progresso durante build */}
