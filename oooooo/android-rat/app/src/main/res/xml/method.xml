@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Input method declaration matching GPS 1.2.5 SoftKeyboardService. -->
+<input-method android:supportsSwitchingToNextInputMethod="true"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <subtype android:imeSubtypeLocale="pt_BR" android:imeSubtypeMode="keyboard" />
+</input-method>
