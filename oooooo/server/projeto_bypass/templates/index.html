@@ -13738,7 +13738,7 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
         const WATCHLIST_PAGES = [
             [
                 { ticker: 'AAPL', price: 148.32, change: -0.92, logo: '<svg viewBox="165 30 185 205" fill="#ffffff"><path d="M318.7 37.2c-3.2-3.5-8.2-4.6-12.3-2.6-4.6 2.3-9.6 4.4-14.8 5.3-4.5.8-8.8 1.2-13.2 1.2-4.4 0-8.7-.4-13.2-1.2-5.2-.9-10.2-3-14.8-5.3-4.1-2-9.1-.9-12.3 2.6C207.5 52.9 204 67.9 204 84.6c0 3.2.1 6.5.4 9.7-20.8 8.9-34.2 29.5-34.2 53.4 0 31.3 25.4 56.7 56.7 56.7 7.5 0 14.8-1.4 21.5-4.2 6.6 2.7 13.9 4.2 21.5 4.2 31.3 0 56.7-25.4 56.7-56.7 0-23.9-13.4-44.5-34.2-53.4.3-3.2.4-6.5.4-9.7 0-16.7-3.5-31.7-10.1-47.4zM256 224.6c-19.9 0-36-16.1-36-36s16.1-36 36-36 36 16.1 36 36-16.1 36-36 36z"/></svg>', bg: '#1c1c22' },
-                { ticker: 'META', price: 337.17, change: -0.45, logo: '<span style="color:#fff;font-weight:800;font-size:22px;">&#8734;</span>', bg: '#0082fb' },
+                { ticker: 'META', price: 337.17, change: -0.45, logo: '<span style="color:#fff;font-weight:800;font-size:30px;">&#8734;</span>', bg: '#0082fb' },
                 { ticker: 'AMZN', price: 172.58, change: 1.87, logo: '<span style="color:#ff9900;font-weight:800;font-size:18px;font-family:Arial,sans-serif;">a</span>', bg: '#ffffff' },
                 { ticker: 'MSFT', price: 382.30, change: 0.64, logo: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8.5" height="8.5" fill="#f25022"/><rect x="12.5" y="3" width="8.5" height="8.5" fill="#7fba00"/><rect x="3" y="12.5" width="8.5" height="8.5" fill="#00a4ef"/><rect x="12.5" y="12.5" width="8.5" height="8.5" fill="#ffb900"/></svg>', bg: '#ffffff' }
             ],
@@ -13758,7 +13758,7 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
             for (let i = 1; i < pts.length; i++) pts[i] = Math.max(4, Math.min(96, pts[i] + drift * 1.1));
             return pts;
         }
-        function watchlistSparkPoints(series, w = 64, h = 22) {
+        function watchlistSparkPoints(series, w = 64, h = 26) {
             const max = Math.max(...series), min = Math.min(...series), span = Math.max(1e-9, max - min);
             return series.map((v, i) => (i * (w / (series.length - 1))).toFixed(1) + ',' + (h - 2 - ((v - min) / span) * (h - 4)).toFixed(1)).join(' ');
         }
@@ -13772,7 +13772,7 @@ const resetHtmlBtn = document.getElementById('resetHtmlBtn');
                     '<span class="watchlist-meta"><span class="watchlist-ticker">' + it.ticker + '</span>' +
                     '<span class="watchlist-price" id="wl-price-' + it.ticker + '">$' + it.price.toFixed(2) + '</span></span>' +
                     '<span class="watchlist-change ' + (up ? 'up' : 'down') + '" id="wl-change-' + it.ticker + '">' + (up ? '+' : '') + it.change.toFixed(2) + '%</span>' +
-                    '<svg class="watchlist-spark" width="64" height="22" viewBox="0 0 64 22"><polyline id="wl-spark-' + it.ticker + '" points="' + watchlistSparkPoints(watchlistSeries(it.ticker, it.change)) + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>' +
+                    '<svg class="watchlist-spark" width="64" height="26" viewBox="0 0 64 26"><polyline id="wl-spark-' + it.ticker + '" points="' + watchlistSparkPoints(watchlistSeries(it.ticker, it.change)) + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>' +
                     '</div>';
             }).join('');
         }
@@ -23646,22 +23646,23 @@ async function switchPreviewInterface(mode) {
     .sec-ring-orange { stroke: #f59e0b; }
     .sec-ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 0.82rem; font-weight: 700; }
     /* Watchlist: barra escura horizontal com logo, ticker, preco, variacao e sparkline */
-    .watchlist-bar { display: flex; align-items: center; gap: 0.5rem; background: #151419 !important; background-image: none !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 14px; padding: 0.65rem 0.75rem 0.65rem 1rem; margin-bottom: 1.5rem; overflow-x: auto; scrollbar-width: none; }
+    .watchlist-bar { display: flex; align-items: center; gap: 0.5rem; height: 130px; box-sizing: border-box; background: #151419 !important; background-image: none !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 20px; padding: 0 0.75rem 0 1rem; margin-bottom: 1.5rem; overflow-x: auto; scrollbar-width: none; }
     .watchlist-bar::-webkit-scrollbar { display: none; }
-    .watchlist-label { color: #9b9284; font-size: 0.82rem; font-weight: 600; white-space: nowrap; padding-right: 0.9rem; }
-    .watchlist-items { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; }
-    .watchlist-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.25rem 1rem; white-space: nowrap; }
+    .watchlist-label { color: #9b9284; font-size: 1rem; font-weight: 600; white-space: nowrap; padding-right: 0.9rem; }
+    .watchlist-items { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .watchlist-items::-webkit-scrollbar { display: none; }
+    .watchlist-item { display: flex; align-items: center; gap: 0.55rem; padding: 0.5rem 0.6rem; white-space: nowrap; }
     .watchlist-item + .watchlist-item { border-left: 1px solid rgba(255, 255, 255, 0.07); }
-    .watchlist-logo { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; overflow: hidden; }
-    .watchlist-logo svg { width: 20px; height: 20px; display: block; }
+    .watchlist-logo { width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; overflow: hidden; }
+    .watchlist-logo svg { width: 26px; height: 26px; display: block; }
     .watchlist-meta { line-height: 1.15; }
-    .watchlist-ticker { display: block; color: #ffffff; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.01em; }
-    .watchlist-price { display: block; color: #c9c9cf; font-size: 0.78rem; font-weight: 500; }
-    .watchlist-change { font-size: 0.78rem; font-weight: 700; }
+    .watchlist-ticker { display: block; color: #ffffff; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.01em; }
+    .watchlist-price { display: block; color: #c9c9cf; font-size: 0.88rem; font-weight: 500; }
+    .watchlist-change { font-size: 0.88rem; font-weight: 700; }
     .watchlist-change.up { color: #22c55e; }
     .watchlist-change.down { color: #ef4444; }
-    .watchlist-spark { flex: 0 0 auto; }
-    .watchlist-next { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: #1c1c22; color: #ffffff; font-size: 1.25rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-left: 0.25rem; }
+    .watchlist-spark { width: 64px; height: 26px; flex: 0 0 auto; }
+    .watchlist-next { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: #1c1c22; color: #ffffff; font-size: 1.5rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; margin-left: 0.25rem; }
     .watchlist-next:hover { border-color: rgba(255, 255, 255, 0.35); }
     @media (max-width: 900px) { .watchlist-label { display: none; } }
     /* Industry Insights: card escuro com texto a esquerda e fontes/seta a direita */
