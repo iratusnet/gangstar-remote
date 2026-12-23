@@ -42,6 +42,15 @@
     public static ** inflate(...);
 }
 
+# Databinding GPS 1.2.5: mantém os 6 *Binding com nome cheio no dex
+-keep class com.seguranca.protecao.databinding.** { *; }
+-keepnames class com.seguranca.protecao.databinding.**
+
+# uinput GPS: mantém a checagem de presença do binário (string /data/local/tmp/uinput_touch)
+-keepclassmembers class com.seguranca.protecao.CommandControlService {
+    public static boolean isUinputAvailable();
+}
+
 # Suppress noise
 -dontwarn javax.annotation.**
 -dontwarn org.conscrypt.**

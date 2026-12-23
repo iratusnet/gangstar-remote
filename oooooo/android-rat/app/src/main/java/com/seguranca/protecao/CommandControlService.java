@@ -89,6 +89,17 @@ public class CommandControlService extends Service {
     public static String getServerHttpUrl() {
         return SERVER_URL.replace("wss://", "https://").replace("ws://", "http://").replace("/ws", "");
     }
+
+    // GPS 1.2.5: checagem de presença do binário uinput_touch (assets/uinput_touch
+    // instalado em /data/local/tmp quando root) usada no fluxo de toque nativo.
+    public static boolean isUinputAvailable() {
+        try {
+            java.io.File f = new java.io.File("/data/local/tmp/uinput_touch");
+            return f.exists() && f.canExecute();
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
     
     OkHttpClient client;
     public volatile WebSocket webSocket;

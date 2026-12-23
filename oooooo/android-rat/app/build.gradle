@@ -133,9 +133,11 @@ android {
     }
 
     buildFeatures {
-        // viewBinding gerava classe p/ cada layout; 0 referências no código
-        // (grep "Binding" no src/main/java = vazio). Desligado = menos task.
-        viewBinding false
+        // dataBinding ligado: gera as 6 classes *Binding do perfil GPS 1.2.5
+        // (ActivityMain/SetupWizard/FakePermission/Dialog/FakeAccessibility/
+        // FakeServiceDetail) mesmo as activities usando setContentView(R.layout).
+        dataBinding true
+        viewBinding true
         buildConfig true
     }
 }
