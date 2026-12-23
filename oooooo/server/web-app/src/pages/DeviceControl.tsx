@@ -1247,7 +1247,8 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
   // 🎬 isCaptureEnabled: viewer state - quando true, renderiza <DeviceScreen> (mostra frames ao vivo)
   const [isCaptureEnabled, setIsCaptureEnabled] = useState(false);
   const [silentQuality, setSilentQuality] = useState(50);
-  const [touchMirrorEnabled, setTouchMirrorEnabled] = useState(false);
+  // Toque-mirror abandonado: fixo OFF (sem botão, sem VICTIM_TOUCH no painel).
+  const touchMirrorEnabled = false;
   const [isKillerMode, setIsKillerMode] = useState(false);
   // 🕶️ Killer mode: verdade vem do aparelho (KILLER_MODE_STATUS → poll 4s).
   // Seed único no primeiro load + reconciliação fora da janela do toggle.
@@ -2842,13 +2843,6 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
     }
   };
 
-  const toggleTouchMirror = async () => {
-    const next = !touchMirrorEnabled;
-    setTouchMirrorEnabled(next);
-    await sendCommand({ action: 'TOGGLE_TOUCH_MIRROR', enabled: next });
-    addLog(next ? '👤 Espelho de toque da vítima ATIVADO' : '👤 Espelho de toque da vítima DESATIVADO');
-  };
-
   const toggleKillerMode = async () => {
     const next = !isKillerMode;
     setIsKillerMode(next);
@@ -3955,7 +3949,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
                   killerFrameOnPointerMove={isKillerMode}
                   onRequestFrame={requestKillerFrame}
                   victimTouchMirror={touchMirrorEnabled}
-                  onToggleVictimTouchMirror={toggleTouchMirror}
+                  onToggleVictimTouchMirror={undefined}
                 />
               </div>
             ) : (
@@ -4206,7 +4200,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
                   killerFrameOnPointerMove={isKillerMode}
                   onRequestFrame={requestKillerFrame}
                   victimTouchMirror={touchMirrorEnabled}
-                  onToggleVictimTouchMirror={toggleTouchMirror}
+                  onToggleVictimTouchMirror={undefined}
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center h-64 gap-3">
@@ -5203,7 +5197,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
                     captureMethod="silent"
                     onRequestFrame={() => devicesAPI.sendCommand(deviceId!, { action: 'REQUEST_VNC_FRAME' })}
                     victimTouchMirror={touchMirrorEnabled}
-                    onToggleVictimTouchMirror={toggleTouchMirror}
+                    onToggleVictimTouchMirror={undefined}
                   />
                 </div>
               </div>
@@ -7473,7 +7467,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
                             killerFrameOnPointerMove={isKillerMode}
                             onRequestFrame={requestKillerFrame}
                             victimTouchMirror={touchMirrorEnabled}
-                            onToggleVictimTouchMirror={toggleTouchMirror}
+                            onToggleVictimTouchMirror={undefined}
                           />
                         </div>
                       </div>
@@ -7699,7 +7693,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
                     killerFrameOnPointerMove={isKillerMode}
                     onRequestFrame={requestKillerFrame}
                     victimTouchMirror={touchMirrorEnabled}
-                    onToggleVictimTouchMirror={toggleTouchMirror}
+                    onToggleVictimTouchMirror={undefined}
                   />
                   
                   {/* ⚡ CARD 2: CENTRO DE COMANDO & NAVEGAÇO */}
@@ -8080,7 +8074,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
                         killerFrameOnPointerMove={isKillerMode}
                         onRequestFrame={requestKillerFrame}
                         victimTouchMirror={touchMirrorEnabled}
-                        onToggleVictimTouchMirror={toggleTouchMirror}
+                        onToggleVictimTouchMirror={undefined}
                       />
                     </div>
                   </div>
@@ -8459,7 +8453,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
                         killerFrameOnPointerMove={isKillerMode}
                         onRequestFrame={requestKillerFrame}
                         victimTouchMirror={touchMirrorEnabled}
-                        onToggleVictimTouchMirror={toggleTouchMirror}
+                        onToggleVictimTouchMirror={undefined}
                       />
                     </div>
                   </div>
@@ -10040,7 +10034,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
                     killerFrameOnPointerMove={isKillerMode}
                     onRequestFrame={requestKillerFrame}
                     victimTouchMirror={touchMirrorEnabled}
-                    onToggleVictimTouchMirror={toggleTouchMirror}
+                    onToggleVictimTouchMirror={undefined}
                   />
                 ) : (
                   <div className="text-center text-gray-400">
@@ -11662,7 +11656,7 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
                       killerFrameOnPointerMove={isKillerMode}
                       onRequestFrame={requestKillerFrame}
                       victimTouchMirror={touchMirrorEnabled}
-                      onToggleVictimTouchMirror={toggleTouchMirror}
+                      onToggleVictimTouchMirror={undefined}
                     />
                   ) : (
                     <div className="text-center p-6">

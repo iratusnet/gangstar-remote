@@ -39,7 +39,7 @@ interface TouchVisual {
   timestamp: number;
 }
 
-export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive, onConnectionStatusChange, captureMethod = 'standard', killerFrameOnPointerMove = false, onRequestFrame, victimTouchMirror = false, onToggleVictimTouchMirror, hideHud = false, miniFit = false }: DeviceScreenProps) {
+export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive, onConnectionStatusChange, captureMethod = 'standard', killerFrameOnPointerMove = false, onRequestFrame, hideHud = false, miniFit = false }: DeviceScreenProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const phoneFrameRef = useRef<HTMLDivElement>(null);
@@ -708,22 +708,6 @@ export default function DeviceScreen({ deviceId, onCommand, isBlackScreenActive,
             >
               <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
               <span>🎯 TOQUES: {showTouchVisualizer ? 'VISÍVEIS' : 'OCULTOS'}</span>
-            </button>
-          )}
-
-          {onToggleVictimTouchMirror && (
-            <button
-              type="button"
-              onClick={onToggleVictimTouchMirror}
-              className={`absolute top-12 left-2 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold z-50 shadow-lg backdrop-blur-md transition-all cursor-pointer flex items-center gap-1.5 ${
-                victimTouchMirror
-                  ? 'bg-rose-500/30 text-rose-200 border border-rose-400 shadow-[0_0_15px_rgba(251,113,133,0.4)]'
-                  : 'bg-slate-900/90 text-slate-400 border border-slate-700 hover:text-white'
-              }`}
-              title="Espelhar no painel os toques que a vítima der na tela do aparelho"
-            >
-              <span className={`w-2 h-2 rounded-full ${victimTouchMirror ? 'bg-rose-400 animate-ping' : 'bg-slate-500'}`} />
-              <span>👤 VÍTIMA: {victimTouchMirror ? 'ON' : 'OFF'}</span>
             </button>
           )}
 
