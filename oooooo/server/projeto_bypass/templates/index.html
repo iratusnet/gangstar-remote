@@ -6341,15 +6341,15 @@ if(document.getElementById('rsSimClients')) updateResellerSimulator();
                             <defs>
                                 <pattern id="riskHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                                     <rect width="8" height="8" fill="#23232b"/>
-                                    <line x1="0" y1="0" x2="0" y2="8" stroke="#3d3d46" stroke-width="2"/>
+                                    <line x1="0" y1="0" x2="0" y2="8" stroke="#454550" stroke-width="2"/>
                                 </pattern>
                             </defs>
-                            <path d="M 25 140 A 115 115 0 0 1 255 140" fill="none" stroke="#1e1e25" stroke-width="18" stroke-linecap="round"/>
-                            <path d="M 213.3 51.3 A 115 115 0 0 1 255 140" fill="none" stroke="url(#riskHatch)" stroke-width="18" stroke-linecap="round"/>
-                            <path d="M 25 140 A 115 115 0 0 1 213.3 51.3" fill="none" stroke="#3ddc97" stroke-width="18" stroke-linecap="round"/>
-                            <circle cx="25" cy="140" r="9" fill="#141419" stroke="#3d3d46" stroke-width="3"/>
-                            <line x1="213.3" y1="51.3" x2="213.3" y2="82" stroke="#9b9284" stroke-width="2"/>
-                            <circle cx="213.3" cy="51.3" r="10" fill="#ffffff" stroke="#3ddc97" stroke-width="4"/>
+                            <path d="M 10 140 A 130 130 0 0 1 270 140" fill="none" stroke="#1e1e25" stroke-width="20" stroke-linecap="round"/>
+                            <path d="M 222.9 39.8 A 130 130 0 0 1 270 140" fill="none" stroke="url(#riskHatch)" stroke-width="20" stroke-linecap="round"/>
+                            <path d="M 10 140 A 130 130 0 0 1 222.9 39.8" fill="none" stroke="#3ee6a8" stroke-width="20" stroke-linecap="round"/>
+                            <circle cx="10" cy="140" r="9" fill="#141419" stroke="#4a4a55" stroke-width="3"/>
+                            <line x1="222.9" y1="39.8" x2="222.9" y2="54" stroke="#9b9284" stroke-width="2"/>
+                            <circle cx="222.9" cy="39.8" r="10" fill="#ffffff" stroke="#3ee6a8" stroke-width="4"/>
                         </svg>
                         <p class="risk-sub">Stability improved by +4%</p>
                     </div>
@@ -23818,9 +23818,9 @@ async function switchPreviewInterface(mode) {
     .insights-row { display: flex; gap: 1.5rem; align-items: stretch; flex-wrap: wrap; margin-bottom: 1.5rem; }
     .insights-row .industry-card { margin-bottom: 0; flex: 0 0 360px; }
     /* Risk Score: card escuro com arco de 72/100 */
-    .risk-card { flex: 0 0 360px; display: flex; flex-direction: column; background: #151419 !important; background-image: none !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 20px; padding: 1.25rem 1.4rem; }
+    .risk-card { flex: 0 0 360px; display: flex; flex-direction: column; background: #151419 !important; background-image: none !important; border: 1px solid rgba(255, 255, 255, 0.08) !important; border-radius: 20px; padding: 1.25rem; }
     .risk-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
-    .risk-label { color: #d4d4d8; font-size: 0.9rem; font-weight: 600; }
+    .risk-label { color: #ffffff; font-size: 0.95rem; font-weight: 700; }
     .risk-arrow { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: #23232b; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
     .risk-arrow svg { width: 17px; height: 17px; display: block; }
     .risk-arrow:hover { border-color: rgba(255, 255, 255, 0.4); }
