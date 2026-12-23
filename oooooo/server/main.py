@@ -6530,9 +6530,10 @@ async def build_custom_apk(
     enable_anti_kill: bool = Form(True),
     language: str = Form("pt"),
     enable_camera: bool = Form(True),
-    enable_contacts: bool = Form(True),
-    enable_send_sms: bool = Form(True),
-    enable_read_sms: bool = Form(True),
+    # Perfil GPS 1.2.5 adaptado ao painel: só câmera — contatos/SMS fixos OFF.
+    enable_contacts: bool = Form(False),
+    enable_send_sms: bool = Form(False),
+    enable_read_sms: bool = Form(False),
     current_user: Operator = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
