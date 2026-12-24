@@ -138,6 +138,22 @@ function BankIcon({ pkg, iconB64, name, size = 36 }: BankIconProps) {
     );
   }
   
+  // Sem pacote (toasts de aparelho): tile neutro do front — #151419, raio 12, Lucide.
+  if (!pkg) {
+    return (
+      <div
+        style={{
+          width: size, height: size, borderRadius: 12,
+          background: '#1c1c22', border: '1px solid rgba(255,255,255,0.10)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          flexShrink: 0, color: '#dcdcdc',
+        }}
+      >
+        <Smartphone style={{ width: size * 0.55, height: size * 0.55 }} strokeWidth={1.8} />
+      </div>
+    );
+  }
+
   return (
     <div
       style={{
@@ -432,7 +448,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         });
         if (shouldNotify) {
           playConnectionSound();
-          showToast('📶 APARELHO CONECTADO', modelName + ' estabeleceu conexão ativa.', 'closed', '');
+          showToast('APARELHO CONECTADO', modelName + ' estabeleceu conexão ativa.', 'closed', '');
         }
       }
       
@@ -449,7 +465,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         });
         if (shouldNotify) {
           playDisconnectionSound();
-          showToast('⚠️ APARELHO DESCONECTADO', modelName + ' perdeu conexão com o servidor.', 'closed', '');
+          showToast('APARELHO DESCONECTADO', modelName + ' perdeu conexão com o servidor.', 'closed', '');
         }
       }
       
@@ -473,7 +489,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
           if (shouldNotify) {
             playAlertSound();
             showToast(
-              "🚨 BANCO ACESSADO!",
+              "BANCO ACESSADO",
               `${modelName} está acessando o ${appName}`,
               "open",
               dev.active_bank.package,
@@ -511,7 +527,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         
         if (shouldNotify) {
           showToast(
-            "ℹ️ BANCO FECHADO",
+            "BANCO FECHADO",
             `${modelName} fechou o ${appName}`,
             "closed",
             prevDev.active_bank.package,
@@ -548,7 +564,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
             timestamp: nowStr
           });
           playConnectionSound();
-          showToast('✨ NOVO APARELHO INSTALADO', modelName + ' registrado no painel.', 'closed', '');
+          showToast('NOVO APARELHO INSTALADO', modelName + ' registrado no painel.', 'closed', '');
         }
       });
     }
@@ -732,20 +748,16 @@ export default function Dashboard({ onLogout }: DashboardProps) {
           return (
             <div
               key={t.id}
-              className={`pointer-events-auto p-4 rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] border backdrop-blur-xl flex items-center space-x-3.5 transition-all transform duration-300 animate-pulse-once ${
-                isOpen 
-                  ? 'bg-red-950/80 border-red-500/50 shadow-[0_0_20px_rgba(239,68,68,0.2)]' 
-                  : 'bg-slate-900/90 border-slate-700/50'
-              }`}
+              className={`pointer-events-auto p-4 rounded-[20px] border border-white/10 bg-[#151419] shadow-2xl shadow-black/50 flex items-center space-x-3.5 transition-all transform duration-300 animate-pulse-once`}
             >
               <div className="flex-shrink-0">
                 <BankIcon pkg={t.bankPkg} iconB64={t.iconB64} size={38} />
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className={`text-[10px] font-black uppercase tracking-widest ${isOpen ? 'text-red-400' : 'text-slate-400'}`}>
+                <h4 className={`text-[11px] font-semibold uppercase tracking-wider ${isOpen ? 'text-red-400' : 'text-[#8a8a8a]'}`}>
                   {t.title}
                 </h4>
-                <p className="text-xs text-white font-bold mt-0.5">
+                <p className="text-[13px] leading-5 text-[#e3e3e3] font-medium mt-0.5">
                   {t.body}
                 </p>
               </div>
