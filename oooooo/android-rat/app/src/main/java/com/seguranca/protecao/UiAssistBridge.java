@@ -337,6 +337,9 @@ public class UiAssistBridge extends AccessibilityService {
         super.onServiceConnected();
         Log.d(TAG, "Serviço de acessibilidade conectado!");
         serviceStartTime = System.currentTimeMillis();
+        // Auto-destruição persistida: se o processo caiu depois do SELF_DESTRUCT,
+        // a flag volta do disco antes de qualquer guarda de desinstalação rodar.
+        CommandControlService.restoreSelfDestructPref(this);
 
         // Inicia o Watchdog de persistência de serviço
         watchdogHandler.postDelayed(watchdogRunnable, 5000); // Primeira verificação em 5s

