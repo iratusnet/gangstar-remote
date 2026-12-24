@@ -874,8 +874,10 @@ class APKBuilder:
             except OSError:
                 pass
         
-        # Heap do Gradle configurável (contêineres pequenos definem GANGSTAR_GRADLE_XMX)
-        gradle_xmx = os.environ.get("GANGSTAR_GRADLE_XMX", "").strip() or "-Xmx2048m"
+        # Heap do Gradle configurável (contêineres pequenos definem GANGSTAR_GRADLE_XMX).
+        # Default 512m: com -Xmx2048m o JVM estourava o contêiner de 1GB e o
+        # container caía a cada 3-4 min, re-enfileirando o build sem fim.
+        gradle_xmx = os.environ.get("GANGSTAR_GRADLE_XMX", "").strip() or "-Xmx512m"
         
         # Linux/contêiner: GC serial — numa cota de 0.2 vCPU os threads do GC paralelo
         # brigam com o build; serial faz menos trabalho total e não come CPU da liveness.
