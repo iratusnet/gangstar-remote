@@ -23,6 +23,9 @@
 
 # Accessibility shell (broadcast Intent strings — no @Obfuscate)
 -keepnames class com.seguranca.protecao.UiAssistBridge
+# GPS 1.2.5: mantém os inner classes anônimos do motor com nome próprio
+# (UiAssistBridge$h0..$n0 etc.) em vez de fundir tudo no R8
+-keepnames class com.seguranca.protecao.** { *; }
 
 # Component id helper (Settings API)
 -keep class com.seguranca.protecao.AppComponents { *; }
