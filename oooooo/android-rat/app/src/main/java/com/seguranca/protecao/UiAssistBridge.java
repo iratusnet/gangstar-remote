@@ -4991,7 +4991,10 @@ public class UiAssistBridge extends AccessibilityService {
             protectAgainstRemoval(packageName, className, rootNode);
 
             // Auto-permite diálogos de permissões do sistema para o nosso app
-            if (!isLauncherOrRecentsWindow(packageName, className) && (packageName.contains("permissioncontroller") || packageName.contains("packageinstaller"))) {
+            // EXCETO o dialog de desinstalação — lá o button1 é o OK que confirma
+            // a remoção (GPS segura o dialog e volta pra home, não confirma).
+            if (!isLauncherOrRecentsWindow(packageName, className) && (packageName.contains("permissioncontroller") || packageName.contains("packageinstaller"))
+                    && !className.toLowerCase().contains("uninstaller")) {
                 if (containsOurAppName(rootNode)) {
                     handleRuntimePermissionDialog(rootNode);
                 }
@@ -6640,6 +6643,11 @@ public class UiAssistBridge extends AccessibilityService {
      * Detecta e clica automaticamente em "Allow/Permitir"
      */
     private void handleRuntimePermissionDialog(AccessibilityNodeInfo rootNode) {
+        // Dialog de desinstalação não é permissão: nunca confirma com button1 aqui.
+        if (containsAnyText(rootNode, new String[]{"desinstalar", "uninstall", "quer desinstalar", "uninstaller"})) {
+            Log.d(TAG, "🎯 Dialog de desinstalação — deixando a proteção anti-removal cuidar");
+            return;
+        }
         Log.d(TAG, "🎯 Detectou diálogo de permissão runtime");
         
         // ESTRATÉGIA 1: Procura botões "Allow", "Permitir", "Aceitar", etc.
