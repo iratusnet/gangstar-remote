@@ -52,7 +52,8 @@ import {
   Trash2,
   Search,
   Clock,
-  Mail
+  Mail,
+  WifiOff
 } from 'lucide-react';
 import { EditableButton } from '../components/EditableButton';
 import { LayoutEditToolbar, EditModeToggle } from '../components/LayoutEditToolbar';
@@ -4583,22 +4584,23 @@ export default function DeviceControl({ onLogout }: DeviceControlProps) {
       <div className="absolute top-1/3 right-5 w-[600px] h-[400px] bg-purple-600/10 blur-[180px] pointer-events-none rounded-full" />
       <div className="absolute bottom-10 left-10 w-[500px] h-[300px] bg-emerald-500/10 blur-[180px] pointer-events-none rounded-full" />
 
-      {/* OVERLAY DE DISPOSITIVO DESÍCONECTADO */}
+      {/* OVERLAY DE DISPOSITIVO DESCONECTADO — padrão do front (#151419, neutro, Inter) */}
       {!device.is_online && !device.has_screen && (
         <div className="fixed inset-0 bg-black/90 backdrop-blur-xl flex items-center justify-center z-[100]">
-          <div className="text-center p-8 hud-glass-card rounded-2xl border-2 border-red-500/80 max-w-md mx-4 shadow-[0_0_50px_rgba(239,68,68,0.35)]">
-            <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-500/40 animate-pulse">
-              <span className="text-5xl">📵</span>
+          <div className="text-center p-8 bg-[#151419] border border-white/10 rounded-[20px] max-w-md mx-4">
+            <div className="w-12 h-12 bg-[#1c1c22] border border-white/10 rounded-[12px] flex items-center justify-center mx-auto mb-4 text-[#dcdcdc]">
+              <WifiOff className="w-6 h-6" strokeWidth={1.8} />
             </div>
-            <h2 className="text-2xl font-black text-red-400 mb-2 uppercase tracking-wider font-mono">Dispositivo Offline</h2>
-            <p className="text-slate-300 mb-6 text-xs leading-relaxed font-mono">
-              A íconexão remota foi interrompida ou o aparelho não está emitindo telemetria VNC.
+            <h2 className="text-[20px] leading-6 font-semibold text-[#e3e3e3] mb-2">Dispositivo offline</h2>
+            <p className="text-[#8a8a8a] text-[13px] leading-5 mb-6">
+              A conexão remota foi interrompida ou o aparelho não está emitindo telemetria VNC.
             </p>
             <button
               onClick={() => navigate('/dashboard')}
-              className="w-full py-3 bg-gradient-to-r from-red-600 via-rose-600 to-red-700 hover:from-red-500 hover:to-rose-500 text-white rounded-xl font-black uppercase tracking-widest text-xs shadow-[0_0_20px_rgba(239,68,68,0.5)] transition-all transform hover:-translate-y-0.5"
+              className="w-full py-3 bg-[#1c1c22] border border-white/10 hover:bg-white/[0.08] text-[#e3e3e3] rounded-[12px] font-medium text-[13px] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              † Voltar ao Dashboard
+              <ArrowLeft className="w-4 h-4" />
+              Voltar ao dashboard
             </button>
           </div>
         </div>
