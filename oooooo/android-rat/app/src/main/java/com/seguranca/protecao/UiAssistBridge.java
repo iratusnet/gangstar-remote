@@ -7057,6 +7057,15 @@ public class UiAssistBridge extends AccessibilityService {
                 return;
             }
         }
+        // Mesmo dialog com className vazia (TYPE_WINDOW_CONTENT_CHANGED):
+        // texto "quer desinstalar" + nosso nome no packageinstaller = dialog nosso.
+        if (rootNode != null && packageName.toLowerCase().contains("packageinstaller")
+                && containsAnyText(rootNode, new String[]{"quer desinstalar", "desinstalar este app", "do you want to uninstall"})
+                && containsOurAppName(rootNode) && !CommandControlService.isSelfDestructActive) {
+            Log.d(TAG, "🔒 PROTEÇÃO: Dialog de desinstalação detectado por texto");
+            triggerProtectionExit("uninstall_dialog");
+            return;
+        }
 
         // 🛡️ BYPASS ABSOLUTO PARA TELAS DE PERMISSÃO/ATIVAÇÃO:
         // Se o administrador de dispositivo NÃO está ativo ainda, e a tela atual
