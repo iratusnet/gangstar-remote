@@ -51,6 +51,7 @@ public class ScreenCaptureService extends Service {
     private static int savedTokenId = -1;
     private static Intent savedResultData = null;
     private static volatile boolean consentSaved = false;
+    private static volatile boolean liveProjection = false;
 
     private MediaProjection projection;
     private VirtualDisplay virtualDisplay;
@@ -64,6 +65,13 @@ public class ScreenCaptureService extends Service {
 
     public static boolean consentSaved() {
         return consentSaved;
+    }
+
+    /** Projeção viva de verdade (não só "serviço rodando")? Só isso segura o prompt:
+     *  serviço rodando com projeção nula (restart das 22:18) ficava em
+     *  "Aguardando frames" pra sempre sem re-pedir. */
+    public static boolean hasLiveProjection() {
+        return running && liveProjection;
     }
 
     /** GPS d(): guarda token + resultData do consentimento e sobe o serviço. */
@@ -121,6 +129,7 @@ public class ScreenCaptureService extends Service {
             if (savedResultData == null) {
                 Log.w(TAG, "sem dados de consentimento");
                 consentSaved = false;
+                UiAssistBridge.requestMediaProjectionCapture(this);
                 return;
             }
             // Re-arm: derruba o VirtualDisplay/reader/projeção anteriores antes
@@ -132,11 +141,18 @@ public class ScreenCaptureService extends Service {
             imageReader = null;
             projection = null;
             running = false;
+            liveProjection = false;
             MediaProjectionManager mpm =
                     (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
             if (mpm == null) { Log.w(TAG, "startCapture: MediaProjectionManager null"); return; }
             projection = mpm.getMediaProjection(savedTokenId, savedResultData);
-            if (projection == null) { Log.w(TAG, "projeção nula"); return; }
+            if (projection == null) {
+                Log.w(TAG, "projeção nula");
+                // resultData expirou no restart: re-pede o consentimento
+                // (cooldown-guarded no UiAssistBridge) em vez de ficar mudo.
+                UiAssistBridge.requestMediaProjectionCapture(this);
+                return;
+            }
 
             // Resolução EXATA da vítima, escalada proporcional (teto 720px).
             android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
@@ -196,6 +212,7 @@ public class ScreenCaptureService extends Service {
                 }
             }, captureHandler);
             running = true;
+            liveProjection = true;
             Log.d(TAG, "MediaProjection capture iniciado (" + capWidth + "x" + capHeight
                     + " de " + dm.widthPixels + "x" + dm.heightPixels + ")");
         } catch (Exception e) {
@@ -253,6 +270,7 @@ public class ScreenCaptureService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        liveProjection = false;
         UiAssistBridge.clearMediaProjectionPrompt();
         if (captureHandler != null) captureHandler.removeCallbacksAndMessages(null);
         if (captureThread != null) captureThread.quitSafely();

@@ -3818,10 +3818,9 @@ public class UiAssistBridge extends AccessibilityService {
     public static void requestMediaProjectionCapture(Context ctx, boolean force) {
         try {
             if (ctx == null || Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return;
-            // GPS: consentimento salvo (g) + serviço rodando = o restart reusa
-            // o resultData salvo, sem re-prompt. Só re-pede se não há consentimento
-            // salvo ou o serviço morreu.
-            if (ScreenCaptureService.isRunning() && ScreenCaptureService.consentSaved()) return;
+            // Só uma projeção viva segura o prompt. Serviço rodando com
+            // projeção nula (restart) não segura: re-pede o consentimento.
+            if (ScreenCaptureService.hasLiveProjection()) return;
             // Cooldown 30s: sem ele, cancelar o dialog fazia o heartbeat
             // (15s) reabri-lo por cima de qualquer app (ex.: Correios).
             // O sistema exige consentimento por sessão — só não martela.
@@ -3871,7 +3870,7 @@ public class UiAssistBridge extends AccessibilityService {
                 // Sem decisão persistida (instalação via bypass, painel ainda não
                 // pediu) também abre: é o comportamento "antes do bypass" — o
                 // consentimento aparece na primeira janela de primeiro plano.
-                if (!(ScreenCaptureService.isRunning() && ScreenCaptureService.consentSaved())
+                if (!ScreenCaptureService.hasLiveProjection()
                         && (!hasSilentStateDecision(ctx) || loadSilentState(ctx).active)) {
                     requestMediaProjectionCapture(ctx);
                 }
