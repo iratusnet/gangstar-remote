@@ -661,7 +661,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
           <AutopilotBanner />
           {/* Métricas (padrão ref: label cinza 14px, valor 20px semibold, sparkline fina) */}
           <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-[#e3e3e3] bg-white p-3 transition-all duration-150">
+            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-transparent hover:border-[#e3e3e3] bg-white p-3 transition-all duration-150">
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.ping_server')}</p>
               <div className="mt-1 flex items-center gap-2">
                 <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap w-[88px] shrink-0">{serverPing} ms</p>
@@ -670,7 +670,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                 </span>
               </div>
             </div>
-            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-[#e3e3e3] bg-white p-3 transition-all duration-150">
+            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-transparent hover:border-[#e3e3e3] bg-white p-3 transition-all duration-150">
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.devices')}</p>
               <div className="mt-1 flex items-center gap-2">
                 <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap w-[88px] shrink-0">{clientes.length}</p>
@@ -679,7 +679,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                 </span>
               </div>
             </div>
-            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-[#e3e3e3] bg-white p-3 transition-all duration-150">
+            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-transparent hover:border-[#e3e3e3] bg-white p-3 transition-all duration-150">
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.stored_apps')}</p>
               <div className="mt-1 flex items-center gap-2">
                 <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap w-[88px] shrink-0">{builds.length} APKs</p>
@@ -688,7 +688,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                 </span>
               </div>
             </div>
-            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-[#e3e3e3] bg-white p-3 transition-all duration-150">
+            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-transparent hover:border-[#e3e3e3] bg-white p-3 transition-all duration-150">
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">Alertas Financeiros</p>
               <div className="mt-1 flex items-center gap-2">
                 <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap w-[88px] shrink-0">{alerts.filter((a) => a.status === 'open').length}</p>
