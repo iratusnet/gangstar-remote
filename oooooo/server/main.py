@@ -6379,6 +6379,14 @@ def create_smooth_progress_ticker(target_dict: dict, build_id: str, start_pct: i
                     idx = min(idx + 1, len(messages_map) - 1)
                 
                 target_dict[build_id]["progress"] = min(current_pct, max_pct)
+                # Espelha no banco a cada 10% — sem isso, após um restart a
+                # linha ficava presa em 5% "Na fila" até o fim do build.
+                if current_pct % 10 == 0 and current_pct <= max_pct:
+                    try:
+                        _persist_build_status(build_id, progress=min(current_pct, max_pct),
+                                               message=target_dict[build_id].get("message"))
+                    except Exception:
+                        pass
     
     t = threading.Thread(target=run_ticker, daemon=True)
     t.start()
