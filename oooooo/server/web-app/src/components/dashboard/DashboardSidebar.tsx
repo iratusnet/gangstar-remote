@@ -160,12 +160,20 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
       {/* LogoRow (ref): min-height 40px, padding-inline 20px 8px; logo 21x24.
           Colapsada: só a logo, centralizada — sem botão de expandir. */}
       <div className={`w-full flex items-center gap-2 h-10 mb-2 ${collapsed ? '!justify-center' : 'justify-between pl-5 pr-0'}`}>
-        <img
-          src="/gangastar-logo.svg"
-          alt="Gangstar"
-          className="w-[21px] h-6 flex-shrink-0 select-none"
-          draggable={false}
-        />
+        <button
+          type="button"
+          onClick={() => navigate('/overview')}
+          title="Visão Geral"
+          aria-label="Ir para Visão Geral"
+          className="flex-shrink-0 cursor-pointer bg-transparent border-0 p-0"
+        >
+          <img
+            src="/gangastar-logo.svg"
+            alt="Gangstar"
+            className="w-[21px] h-6 flex-shrink-0 select-none"
+            draggable={false}
+          />
+        </button>
         {!collapsed && (
         <button
           type="button"
