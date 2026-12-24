@@ -41,7 +41,7 @@ MODE = os.getenv("WATCHDOG_MODE") or ("northflank" if sys.platform.startswith("l
 INTERVAL = int(os.getenv("WATCHDOG_INTERVAL", "15"))
 HEALTH_URL = os.getenv("WATCHDOG_HEALTH_URL", "http://127.0.0.1:7771/health")
 COMPACT_EVERY = int(os.getenv("WATCHDOG_COMPACT_LOOPS", "5760"))
-GRACE_LOOPS = int(os.getenv("WATCHDOG_GRACE_LOOPS", "8"))
+GRACE_LOOPS = int(os.getenv("WATCHDOG_GRACE_LOOPS", "16"))  # 4min: cobre um build Gradle inteiro pós-boot
 HEARTBEAT_EVERY = int(os.getenv("WATCHDOG_HEARTBEAT_LOOPS", "960"))
 SERVER_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -181,9 +181,9 @@ def northflank_loop(counter: int) -> None:
         return
     if not is_server_healthy():
         _consecutive_unhealthy += 1
-        # Exige 2 falhas seguidas: um único /health atrasado pelo build não
+        # Exige 3 falhas seguidas: um único /health atrasado pelo build não
         # pode derrubar o main.py no meio do Gradle.
-        if _consecutive_unhealthy < 2:
+        if _consecutive_unhealthy < 3:
             log.warning("C&C sem resposta HTTP (1ª vez) — aguardando confirmação")
             return
         # HTTP falhou com a porta aberta = app travado; porta fechada = morto
