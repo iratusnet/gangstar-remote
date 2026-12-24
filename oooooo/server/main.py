@@ -6431,6 +6431,14 @@ def _persist_build_status(build_id: str, status: str = None, progress: int = Non
 
 def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_id: int, owner_username: str, webview_url: str = None, hide_from_launcher: bool = False, enable_anti_kill: bool = True, language: str = "pt", enable_camera: bool = True, enable_contacts: bool = False, enable_send_sms: bool = False, enable_read_sms: bool = False):
     """Executa build de APK em background"""
+    # Marcador para o watchdog: build em andamento = não matar o main.py por
+    # /health atrasado (Gradle come a CPU única e o health estoura 12s).
+    _build_marker = os.path.join(tempfile.gettempdir(), "gangstar_build_active")
+    try:
+        with open(_build_marker, "w") as _mf:
+            _mf.write(str(build_id))
+    except OSError:
+        pass
     try:
         build_status[build_id] = {"status": "building", "progress": 10, "message": "Iniciando..."}
         _persist_build_status(build_id, status="building", progress=10, message="Iniciando...", owner_id=owner_id, app_name=app_name)
@@ -6528,6 +6536,11 @@ def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_i
         logger.error(f"[ERRO] Erro no build em background: {e}")
         build_status[build_id] = {"status": "error", "progress": 0, "message": str(e)}
         _persist_build_status(build_id, status="error", progress=0, message=str(e), owner_id=owner_id, app_name=app_name)
+    finally:
+        try:
+            os.remove(_build_marker)
+        except OSError:
+            pass
 
 @app.post("/api/build-apk")
 async def build_custom_apk(

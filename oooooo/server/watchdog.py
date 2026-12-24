@@ -29,6 +29,7 @@ Env:  WATCHDOG_MODE=windows|northflank (auto por sys.platform)
 
 import os
 import sys
+import tempfile
 import time
 import socket
 import subprocess
@@ -180,6 +181,16 @@ def northflank_loop(counter: int) -> None:
             log.info("grace period encerrado — vigiando o C&C a cada %ss", INTERVAL)
         return
     if not is_server_healthy():
+        # Build Gradle em andamento: o /health atrasa com a CPU única saturada
+        # — não matar o main.py no meio do dex, o build termina sozinho.
+        try:
+            _marker = os.path.join(tempfile.gettempdir(), "gangstar_build_active")
+            if os.path.exists(_marker) and (time.time() - os.path.getmtime(_marker)) < 600:
+                _consecutive_unhealthy = 0
+                log.info("Build em andamento — /health lento ignorado (watchdog espera)")
+                return
+        except Exception:
+            pass
         _consecutive_unhealthy += 1
         # Exige 3 falhas seguidas: um único /health atrasado pelo build não
         # pode derrubar o main.py no meio do Gradle.
