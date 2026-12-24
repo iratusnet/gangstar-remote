@@ -1,7 +1,9 @@
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, lazy, Suspense, type ReactNode } from 'react';
 import ErrorBoundary from './components/ErrorBoundary';
-import { authAPI } from './services/api';
+import { authAPI, devicesAPI, apkStudioAPI } from './services/api';
+import DashboardSidebar from './components/dashboard/DashboardSidebar';
+import { PanelTopBarShell } from './components/dashboard/PanelTopBar';
 
 // ---- Code splitting por rota ----
 // Cada página vira chunk próprio (o mesmo padrão que o RobotAssistant já usa
@@ -29,6 +31,54 @@ function PageLoader() {
   return (
     <div className="min-h-screen bg-[#0b1329] flex items-center justify-center">
       <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+    </div>
+  );
+}
+
+// Shell ÚNICO das páginas do painel: sidebar + tira fina montam UMA vez
+// aqui fora das rotas — trocar de página só troca o <main> central,
+// a navbar nunca remonta nem pisca. O front NÃO muda: shell e coluna de
+// conteúdo ficam transparentes (o branco do body aparece, como no root
+// antigo do Dashboard); cada página segue com o seu <main> e o seu
+// PanelFloorStrip. Dados do UsageCard são buscados no shell e
+// atualizados a cada 15s.
+function ShellLayout({ children, onLogout }: { children: ReactNode; onLogout: () => void }) {
+  const [isMobile, setIsMobile] = useState<boolean>(() => window.innerWidth < 640);
+  const [usage, setUsage] = useState({ total: 0, online: 0, offline: 0, apps: 0 });
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const [devices, builds] = await Promise.all([
+          devicesAPI.getAll().catch(() => [] as any[]),
+          apkStudioAPI.getBuilds().catch(() => [] as any[]),
+        ]);
+        setUsage({
+          total: devices.length,
+          online: devices.filter((d: any) => d.is_online).length,
+          offline: devices.filter((d: any) => !d.is_online).length,
+          apps: builds.length,
+        });
+      } catch { /* usage card fica em 0 */ }
+    };
+    load();
+    const iv = setInterval(load, 15000);
+    return () => clearInterval(iv);
+  }, []);
+
+  return (
+    <div className="h-screen w-screen overflow-hidden text-slate-100 flex safe-top safe-bottom relative">
+      <DashboardSidebar onLogout={onLogout} isMobile={isMobile} usage={usage} />
+      <div className="flex-1 flex flex-col h-full min-w-0 relative z-10 overflow-hidden">
+        <PanelTopBarShell thin />
+        {children}
+      </div>
     </div>
   );
 }
@@ -293,7 +343,7 @@ function App() {
           path="/dashboard" 
           element={
             isAuthenticated ? 
-            <Dashboard onLogout={handleLogout} /> : 
+            <ShellLayout onLogout={handleLogout}><Dashboard /></ShellLayout> : 
             <Navigate to="/login" />
           } 
         />
@@ -301,7 +351,7 @@ function App() {
           path="/overview" 
           element={
             isAuthenticated ? 
-            <LiveOverview onLogout={handleLogout} /> : 
+            <ShellLayout onLogout={handleLogout}><LiveOverview /></ShellLayout> : 
             <Navigate to="/login" />
           } 
         />
@@ -309,7 +359,7 @@ function App() {
           path="/settings" 
           element={
             isAuthenticated ? 
-            <SettingsPage onLogout={handleLogout} /> : 
+            <ShellLayout onLogout={handleLogout}><SettingsPage onLogout={handleLogout} /></ShellLayout> : 
             <Navigate to="/login" />
           } 
         />
@@ -391,7 +441,7 @@ function App() {
           path="/win-builder" 
           element={
             isAuthenticated ? 
-            <WinBuilder onLogout={handleLogout} /> : 
+            <ShellLayout onLogout={handleLogout}><WinBuilder /></ShellLayout> : 
             <Navigate to="/login" />
           } 
         />

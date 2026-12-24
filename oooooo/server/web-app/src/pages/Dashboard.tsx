@@ -3,9 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { devicesAPI, apkStudioAPI, authAPI } from '../services/api';
 import type { Device } from '../types';
 import { RefreshCw, Smartphone, Download, X, User, Copy } from 'lucide-react';
-import DashboardSidebar from '../components/dashboard/DashboardSidebar';
 import { IconView } from '../components/dashboard/navIcons';
-import { PanelTopBarShell, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
+import { PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 import DeviceTable from '../components/dashboard/DeviceTable';
 import AutopilotBanner from '../components/dashboard/AutopilotBanner';
 import MetricSparkline from '../components/dashboard/MetricSparkline';
@@ -180,9 +179,6 @@ interface AlertItem {
   timestamp: string;
   iconB64?: string;
 }
-interface DashboardProps {
-  onLogout: () => void;
-}
 interface ActivityEvent {
   id: string;
   type: 'bank_open' | 'bank_close' | 'device_online' | 'device_offline' | 'numeric_keypad' | 'keylog' | 'notification';
@@ -194,7 +190,7 @@ interface ActivityEvent {
   bankPackage?: string;
   iconB64?: string;
 }
-export default function Dashboard({ onLogout }: DashboardProps) {
+export default function Dashboard() {
   const { t } = useTranslation();
   const [devices, setDevices] = useState<Device[]>([]);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
@@ -233,7 +229,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
   const [profileSuccess, setProfileSuccess] = useState('');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
 
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 640);
   const showToast = useCallback((title: string, body: string, type: 'open' | 'closed', bankPkg: string, iconB64?: string) => {
     const id = Math.random().toString(36).substring(2, 9);
     setToasts((prev) => [...prev, { id, title, body, type, bankPkg, iconB64 }]);
@@ -343,10 +338,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
     if ('Notification' in window && Notification.permission === 'default') {
       Notification.requestPermission();
     }
-    
-    const handleResize = () => setIsMobile(window.innerWidth < 640);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
   }, []);
   const loadDevices = useCallback(async (silent = false) => {
     try {
@@ -611,9 +602,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
     return [...online, ...offline];
   }, [devices, hideIps]);
 
-  const onlineCount = clientes.filter((c) => c.status === 'online').length;
-  const offlineCount = clientes.length - onlineCount;
-
   const handleRowClick = (cliente: Cliente) => {
     if (cliente.status === 'online') {
       navigate(`/device/${cliente.deviceId}`);
@@ -633,25 +621,12 @@ export default function Dashboard({ onLogout }: DashboardProps) {
   }, [loadDevices]);
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-transparent text-slate-100 flex safe-top safe-bottom relative">
+    <>
       {/* Background ambient lighting glow */}
       <div className="absolute top-0 left-1/4 w-[600px] h-[350px] bg-cyan-500/18 blur-[160px] pointer-events-none rounded-full" />
       <div className="absolute top-1/3 right-10 w-[500px] h-[350px] bg-blue-600/18 blur-[160px] pointer-events-none rounded-full" />
 
-      <DashboardSidebar
-        onLogout={onLogout}
-        isMobile={isMobile}
-        usage={{ total: clientes.length, online: onlineCount, offline: offlineCount, apps: builds.length }}
-      />
-
-      <div className={`flex-1 flex flex-col h-full min-w-0 relative z-10 overflow-hidden`}>
-        {/* Navbar de cima como tira fina (h-1, 4px): espelho da tira do chão
-            do rodapé — mesma coluna flex-1, mesma largura (x=220 até a borda),
-            gussets de 18px pendendo pra baixo. Os elementos moram no fluxo do
-            conteúdo, acima dos Alertas Financeiros. */}
-        <PanelTopBarShell thin />
-        <div className="flex-1 flex overflow-hidden">
-          <main className="flex-1 p-4 sm:p-6 overflow-auto">
+      <main className="flex-1 p-4 sm:p-6 overflow-auto">
           {/* 🏷️ Page header — padrão ref (heading-and-accessory): ícone da rota + h1 14px semibold */}
           <div className="flex items-center gap-2 mb-5">
             <IconView className="w-[18px] h-[18px] text-[#303030] shrink-0" />
@@ -716,11 +691,8 @@ export default function Dashboard({ onLogout }: DashboardProps) {
           </div>
         </main>
 
-        </div>
-
         {/* REFLEXO DA NAVBAR: tira do chão universal (espelho da tira fina do topo) */}
         <PanelFloorStrip />
-      </div>
 
       <ContextMenu
         visible={menu.visible}
@@ -1061,6 +1033,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         <RobotAssistant />
       </Suspense>
 
-    </div>
+    </>
   );
 }
