@@ -34,7 +34,15 @@ const server = http.createServer((req, res) => {
   const clean = url.split('?')[0].split('#')[0].replace(/^\/+/, '');
   let file = path.join(DIST, clean === '' ? 'index.html' : clean);
   if (!file.startsWith(DIST) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-    file = path.join(DIST, 'index.html'); // SPA fallback
+    // asset com hash velho (aba aberta antes do ultimo build): 404 de verdade.
+    // Nunca index.html aqui — o import() receberia HTML e quebraria com
+    // "Failed to fetch dynamically imported module" no lugar do 404 limpo.
+    if (clean.startsWith('assets/') || /\.[a-z0-9]+$/i.test(clean)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-cache' });
+      res.end('asset nao encontrado - recarregue a pagina');
+      return;
+    }
+    file = path.join(DIST, 'index.html'); // SPA fallback (so rotas sem extensao)
   }
   sendFile(res, file, false);
 });
