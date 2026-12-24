@@ -937,11 +937,26 @@ class APKBuilder:
         # GRADLE_USER_HOME persistente: cache de dependências/tarefas sobrevive
         # entre builds no mesmo contêiner (em vez de baixar/recompilar tudo).
         _gradle_user_home = SHARED_CACHE_DIR / ".gradle_user_home"
+        _gradle_user_home_ready = False
         try:
             _gradle_user_home.mkdir(parents=True, exist_ok=True)
             env["GRADLE_USER_HOME"] = str(_gradle_user_home)
+            # 1ª vez: semeia do ~/.gradle da imagem (tem o plugin 8.2.0 já
+            # resolvido) — sem isso o --offline falha no marker do plugin.
+            _default_home = Path.home() / ".gradle"
+            if not (_gradle_user_home / "caches").exists() and _default_home.is_dir():
+                for _sub in ("caches", "wrapper"):
+                    _src = _default_home / _sub
+                    if _src.is_dir():
+                        shutil.copytree(_src, _gradle_user_home / _sub, dirs_exist_ok=True)
+                print(f"[GRADLE] Cache semeado de {_default_home}")
+            _gradle_user_home_ready = (_gradle_user_home / "caches").exists()
         except OSError:
             pass
+        if not _gradle_user_home_ready and "--offline" in build_args:
+            # Cache vazio: deixa o Gradle baixar o plugin marker (Google/MavenCentral)
+            build_args.remove("--offline")
+            print("[GRADLE] Cache vazio — build online (sem --offline)")
         # Injeta ANDROID_HOME no subprocesso para o Gradle também encontrar via env
         if sdk_path:
             env["ANDROID_HOME"] = sdk_path
