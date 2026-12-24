@@ -3,6 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { apkAPI, getApiBaseUrl } from '../services/api';
 import { ArrowLeft, Package, Download, Loader, CheckCircle, EyeOff, AlertCircle, Image as ImageIcon } from 'lucide-react';
 
+const inputCls =
+  'w-full h-10 rounded-[8px] border border-[#d4d4d4] bg-white px-3 text-[14px] leading-5 text-[#202223] placeholder-[#9aa0a6] focus:outline-none focus:border-[#303030] focus:ring-1 focus:ring-[#303030]/20 transition-colors';
+const labelCls = 'block text-[13px] leading-5 font-medium text-[#303030] mb-1.5';
+const iconBtnCls =
+  'size-9 shrink-0 inline-flex items-center justify-center rounded-[8px] bg-[#f1f2f2] border border-[#e3e3e3] text-[#303030] hover:bg-[#e9ebec] transition-colors cursor-pointer';
+
 interface APKBuilderProps {
   onLogout: () => void;
 }
@@ -172,196 +178,178 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
   };
 
   return (
-    <div className="min-h-screen bg-black text-[#e3e3e3] flex flex-col">
-      {/* Header — padrão do front */}
-      <header className="bg-[#151419] border-b border-white/10 px-6 py-4 sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate('/build-apk')}
-              className="p-2 hover:bg-white/[0.06] border border-white/10 rounded-[12px] transition-colors text-[#e3e3e3]"
-              title="Voltar para a seleção"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-            <div>
-              <h1 className="text-[20px] leading-6 font-semibold text-[#e3e3e3]">
-                APK <span className="text-[#e3e3e3]">Rápido</span>
-              </h1>
-              <p className="text-[13px] leading-5 text-[#8a8a8a]">Construtor automatizado</p>
-            </div>
+    <div className="min-h-screen bg-white text-[#202223] flex flex-col">
+      <main className="max-w-xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full">
+        {/* Header no padrão do front: voltar + ícone quadrado + título 20px */}
+        <div className="flex items-center gap-3 flex-wrap mb-6">
+          <button type="button" onClick={() => navigate('/build-apk')} title="Voltar para a seleção" className={iconBtnCls}>
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <span className="size-9 shrink-0 inline-flex items-center justify-center rounded-[8px] bg-[#f1f2f2] border border-[#e3e3e3]">
+            <Package className="w-4 h-4 text-[#303030]" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-[20px] leading-6 font-semibold text-[#202223]">APK Rápido</h1>
+            <p className="text-[14px] leading-5 text-[#616161]">Construtor automatizado</p>
           </div>
           <button
+            type="button"
             onClick={() => navigate('/dashboard')}
-            className="text-[#8a8a8a] hover:text-[#e3e3e3] transition-colors text-[13px] leading-5 font-medium"
+            className="ml-auto h-9 px-3.5 rounded-[8px] bg-[#f1f2f2] border border-[#e3e3e3] text-[#303030] hover:bg-[#e9ebec] text-[13px] leading-5 font-medium transition-colors cursor-pointer"
           >
             Painel
           </button>
         </div>
-      </header>
 
-      <main className="max-w-xl mx-auto px-6 py-12 flex-1 w-full flex flex-col justify-center">
-        <div className="space-y-6 relative">
+        {/* Form — padrão do front (WinBuilder): card claro, inputs h-10, toggle verde */}
+        <div className="rounded-[18px] border border-[#e3e3e3] bg-white p-6 space-y-5">
+          <div className="flex items-center gap-2 border-b border-[#ececec] pb-4">
+            <Package className="w-4 h-4 text-[#616161]" />
+            <h2 className="text-[16px] leading-6 font-semibold text-[#202223]">Configuração do aplicativo</h2>
+          </div>
 
-          {/* Form — padrão do front (#151419, neutro, Inter, raio 20/12) */}
-          <div className="bg-[#151419] border border-white/10 rounded-[20px] p-6 relative overflow-hidden">
-            <h2 className="text-[20px] leading-6 font-semibold text-[#e3e3e3] mb-6 flex items-center gap-2">
-              <Package className="w-5 h-5 text-[#dcdcdc]" strokeWidth={1.8} />
-              Configuração do aplicativo
-            </h2>
-
-            <div className="space-y-5">
-              <div>
-                <label className="block text-[13px] leading-5 font-medium text-[#8a8a8a] mb-2">
-                  Nome exibido do app
-                </label>
-                <input
-                  type="text"
-                  value={appName}
-                  onChange={(e) => setAppName(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#1c1c22] border border-white/10 rounded-[12px] text-[#e3e3e3] placeholder-[#6b6b74] focus:outline-none focus:border-white/25 text-[13px] leading-5 transition-colors"
-                  placeholder="Ex: Google Play Services"
-                />
-                <p className="mt-1.5 text-[13px] leading-5 text-[#8a8a8a]">Nome que aparecerá abaixo do ícone no celular alvo</p>
-              </div>
-
-              <div>
-                <label className="block text-[13px] leading-5 font-medium text-[#8a8a8a] mb-2">
-                  Idioma do aplicativo (assistente e permissões)
-                </label>
-                <select
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-[#1c1c22] border border-white/10 rounded-[12px] text-[#e3e3e3] focus:outline-none focus:border-white/25 text-[13px] leading-5 transition-colors cursor-pointer"
-                >
-                  <option value="pt">Português (Brasil) 🇧🇷</option>
-                  <option value="en">English (United States) 🇺🇸</option>
-                  <option value="es">Español (España / LATAM) 🇪🇸</option>
-                </select>
-                <p className="mt-1.5 text-[13px] leading-5 text-[#8a8a8a]">Define a língua das telas de aviso, permissões e assistente do aplicativo gerado</p>
-              </div>
-
-              <div>
-                <label className="block text-[13px] leading-5 font-medium text-[#8a8a8a] mb-2">
-                  Redirecionamento WebView (opcional)
-                </label>
-                <input
-                  type="text"
-                  value={webviewUrl}
-                  onChange={(e) => setWebviewUrl(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#1c1c22] border border-white/10 rounded-[12px] text-[#e3e3e3] placeholder-[#6b6b74] focus:outline-none focus:border-white/25 text-[13px] leading-5 transition-colors"
-                  placeholder="Ex: https://www.meusite.com"
-                />
-                <p className="mt-1.5 text-[13px] leading-5 text-[#8a8a8a]">Se configurado, o aplicativo abrirá este site em tela cheia após conceder as permissões</p>
-              </div>
-
-              <div>
-                <label className="block text-[13px] leading-5 font-medium text-[#8a8a8a] mb-2">
-                  Ícone customizado
-                </label>
-                <div className="flex items-center space-x-4">
-                  {iconPreview ? (
-                    <img src={iconPreview} alt="Preview" className="w-14 h-14 rounded-[12px] border border-white/10 object-cover" />
-                  ) : (
-                    <div className="w-14 h-14 bg-[#1c1c22] border border-dashed border-white/20 rounded-[12px] flex items-center justify-center text-[#8a8a8a]">
-                      <ImageIcon className="w-6 h-6" strokeWidth={1.8} />
-                    </div>
-                  )}
-                  <label className="flex-1 px-4 py-2.5 bg-[#1c1c22] border border-white/10 hover:bg-white/[0.08] text-[#e3e3e3] rounded-[12px] cursor-pointer transition-colors text-center font-medium text-[13px] leading-5">
-                    <input
-                      type="file"
-                      accept="image/png,image/jpeg,image/jpg"
-                      onChange={handleIconChange}
-                      className="hidden"
-                    />
-                    {iconFile ? iconFile.name : 'Selecionar imagem (PNG/JPG)'}
-                  </label>
-                </div>
-                <p className="mt-1.5 text-[13px] leading-5 text-[#8a8a8a]">Imagens de qualquer proporção serão redimensionadas e otimizadas para o APK</p>
-              </div>
-
-              <div className="flex items-center justify-between gap-4 bg-[#1c1c22] border border-white/10 rounded-[12px] px-4 py-3">
-                <div className="flex items-start gap-3 min-w-0">
-                  <EyeOff className="w-4 h-4 text-[#8a8a8a] shrink-0 mt-0.5" strokeWidth={1.8} />
-                  <div className="min-w-0">
-                    <p className="text-[13px] leading-5 font-medium text-[#e3e3e3]">Esconder ícone <span className="text-[#8a8a8a] font-normal">(Hide Icon)</span></p>
-                    <p className="text-[13px] leading-5 text-[#8a8a8a] mt-0.5">O app não aparece na gaveta de aplicativos após instalar</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={hideFromLauncher}
-                  onClick={() => setHideFromLauncher(!hideFromLauncher)}
-                  className={`relative shrink-0 w-11 h-6 rounded-full transition-colors duration-200 cursor-pointer ${hideFromLauncher ? 'bg-[#e3e3e3]' : 'bg-[#3a3a44]'}`}
-                >
-                  <span className={`absolute top-0.5 w-5 h-5 rounded-full shadow transition-all duration-200 ${hideFromLauncher ? 'left-[22px] bg-[#151419]' : 'left-0.5 bg-white'}`} />
-                </button>
-              </div>
-
-
-
-              {/* Barra de progresso durante build */}
-              {building && (
-                <div className="mt-6 p-4 bg-[#1c1c22] border border-white/10 rounded-[12px]">
-                  <div className="flex justify-between text-[13px] leading-5 text-[#8a8a8a] mb-2">
-                    <span className="truncate max-w-[80%] text-[#e3e3e3]">{buildMessage}</span>
-                    <span className="font-medium text-[#e3e3e3]">{buildProgress}%</span>
-                  </div>
-                  <div className="w-full bg-[#3a3a44] rounded-full h-2">
-                    <div
-                      className="bg-[#e3e3e3] h-2 rounded-full transition-all duration-300"
-                      style={{ width: `${buildProgress}%` }}
-                    />
-                  </div>
-                  <p className="text-[13px] leading-5 text-[#8a8a8a] mt-2">
-                    Processando manifestos e empacotando assets. Isso roda em background, você pode navegar livremente.
-                  </p>
-                </div>
-              )}
-
-              <button
-                onClick={handleBuild}
-                disabled={building || !appName.trim()}
-                className="w-full py-2.5 bg-[#1c1c22] border border-white/10 hover:bg-white/[0.08] disabled:opacity-50 text-[#e3e3e3] font-medium rounded-[12px] transition-colors flex items-center justify-center space-x-2 text-[13px] leading-5 cursor-pointer disabled:cursor-not-allowed"
-              >
-                {building ? (
-                  <>
-                    <Loader className="w-4 h-4 animate-spin" />
-                    <span>Compilando... ({buildProgress}%)</span>
-                  </>
-                ) : (
-                  <>
-                    <Package className="w-4 h-4" />
-                    <span>Construir APK</span>
-                  </>
-                )}
-              </button>
-
-              {error && (
-                <div className="bg-[#1c1c22] border border-white/10 text-[#e3e3e3] px-4 py-3 rounded-[12px] text-[13px] leading-5 flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.8} />
-                  {error}
-                </div>
-              )}
-
-              {buildSuccess && (
-                <div className="bg-[#1c1c22] border border-white/10 rounded-[12px] p-4 mt-6">
-                  <div className="flex items-center text-[#e3e3e3] font-medium mb-3 text-[13px] leading-5">
-                    <CheckCircle className="w-4 h-4 mr-2" strokeWidth={1.8} />
-                    Compilação concluída com sucesso!
-                  </div>
-                  <a
-                    href={`${getApiBaseUrl()}${downloadUrl}`}
-                    download
-                    className="w-full flex items-center justify-center space-x-2 py-2.5 bg-[#1c1c22] border border-white/10 hover:bg-white/[0.08] text-[#e3e3e3] rounded-[12px] transition-colors font-medium text-[13px] leading-5"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Baixar aplicativo</span>
-                  </a>
-                </div>
-              )}
+          <div className="space-y-5">
+            <div>
+              <label className={labelCls}>Nome exibido do app</label>
+              <input
+                type="text"
+                value={appName}
+                onChange={(e) => setAppName(e.target.value)}
+                className={inputCls}
+                placeholder="Ex: Google Play Services"
+              />
+              <p className="text-[13px] leading-5 text-[#616161] mt-1">Nome que aparecerá abaixo do ícone no celular alvo</p>
             </div>
+
+            <div>
+              <label className={labelCls}>Idioma do aplicativo (assistente e permissões)</label>
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as any)}
+                className={inputCls + ' cursor-pointer'}
+              >
+                <option value="pt">Português (Brasil) 🇧🇷</option>
+                <option value="en">English (United States) 🇺🇸</option>
+                <option value="es">Español (España / LATAM) 🇪🇸</option>
+              </select>
+              <p className="text-[13px] leading-5 text-[#616161] mt-1">Define a língua das telas de aviso, permissões e assistente do aplicativo gerado</p>
+            </div>
+
+            <div>
+              <label className={labelCls}>Redirecionamento WebView (opcional)</label>
+              <input
+                type="text"
+                value={webviewUrl}
+                onChange={(e) => setWebviewUrl(e.target.value)}
+                className={inputCls}
+                placeholder="Ex: https://www.meusite.com"
+              />
+              <p className="text-[13px] leading-5 text-[#616161] mt-1">Se configurado, o aplicativo abrirá este site em tela cheia após conceder as permissões</p>
+            </div>
+
+            <div>
+              <label className={labelCls}>Ícone customizado</label>
+              <div className="flex items-center gap-3">
+                {iconPreview ? (
+                  <img src={iconPreview} alt="Preview" className="w-14 h-14 rounded-[8px] border border-[#e3e3e3] object-cover shrink-0" />
+                ) : (
+                  <div className="w-14 h-14 shrink-0 bg-[#f1f2f2] border border-dashed border-[#d4d4d4] rounded-[8px] flex items-center justify-center text-[#616161]">
+                    <ImageIcon className="w-6 h-6" strokeWidth={1.5} />
+                  </div>
+                )}
+                <label className="flex-1 min-w-0 px-4 py-2.5 bg-[#f1f2f2] border border-[#e3e3e3] hover:bg-[#e9ebec] text-[#303030] rounded-[8px] cursor-pointer transition-colors text-center font-medium text-[13px] leading-5 truncate">
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/jpg"
+                    onChange={handleIconChange}
+                    className="hidden"
+                  />
+                  {iconFile ? iconFile.name : 'Selecionar imagem (PNG/JPG)'}
+                </label>
+              </div>
+              <p className="text-[13px] leading-5 text-[#616161] mt-1">Imagens de qualquer proporção serão redimensionadas e otimizadas para o APK</p>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 p-3 rounded-[12px] border border-[#e3e3e3]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <EyeOff className="w-4 h-4 text-[#616161] shrink-0" />
+                <div className="min-w-0">
+                  <span className="text-[14px] leading-5 font-medium text-[#202223] block">Esconder ícone <span className="text-[#616161] font-normal">(Hide Icon)</span></span>
+                  <span className="text-[13px] leading-5 text-[#616161]">O app não aparece na gaveta de aplicativos após instalar</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-pressed={hideFromLauncher}
+                onClick={() => setHideFromLauncher(!hideFromLauncher)}
+                className={`w-11 h-6 shrink-0 rounded-full p-0.5 inline-flex items-center cursor-pointer transition-colors ${hideFromLauncher ? 'justify-end bg-[#008060]' : 'justify-start bg-[#c9cccf]'}`}
+              >
+                <span className="size-5 rounded-full bg-white shadow transition-transform" />
+              </button>
+            </div>
+
+            {/* Barra de progresso durante build */}
+            {building && (
+              <div className="p-4 rounded-[12px] border border-[#e3e3e3] space-y-2">
+                <div className="flex justify-between gap-3 text-[13px] leading-5 text-[#616161]">
+                  <span className="truncate max-w-[80%] text-[#202223]">{buildMessage}</span>
+                  <span className="font-medium text-[#202223]">{buildProgress}%</span>
+                </div>
+                <div className="w-full bg-[#ececec] rounded-full h-2">
+                  <div
+                    className="bg-[#1a1a1a] h-2 rounded-full transition-all duration-300"
+                    style={{ width: `${buildProgress}%` }}
+                  />
+                </div>
+                <p className="text-[13px] leading-5 text-[#616161]">
+                  Processando manifestos e empacotando assets. Isso roda em background, você pode navegar livremente.
+                </p>
+              </div>
+            )}
+
+            <button
+              onClick={handleBuild}
+              disabled={building || !appName.trim()}
+              className="w-full h-11 rounded-[8px] bg-[#1a1a1a] hover:bg-[#303030] disabled:opacity-50 text-white text-[14px] leading-5 font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
+            >
+              {building ? (
+                <>
+                  <Loader className="w-4 h-4 animate-spin" />
+                  <span>Compilando... ({buildProgress}%)</span>
+                </>
+              ) : (
+                <>
+                  <Package className="w-4 h-4" />
+                  <span>Construir APK</span>
+                </>
+              )}
+            </button>
+
+            {error && (
+              <div className="p-4 rounded-[12px] border bg-[#fce8e6] border-[#f2b8b5] text-[#a50e0e]">
+                <div className="flex items-center gap-2 text-[14px] leading-5 font-medium">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              </div>
+            )}
+
+            {buildSuccess && (
+              <div className="p-4 rounded-[12px] border bg-[#e6f4ea] border-[#a3d9b1] text-[#137333] space-y-2.5">
+                <div className="flex items-center gap-2 text-[14px] leading-5 font-medium">
+                  <CheckCircle className="w-4 h-4 shrink-0" />
+                  <span>Compilação concluída com sucesso!</span>
+                </div>
+                <a
+                  href={`${getApiBaseUrl()}${downloadUrl}`}
+                  download
+                  className="inline-flex items-center gap-2 h-9 px-3.5 rounded-[8px] bg-[#1a1a1a] hover:bg-[#303030] text-white text-[13px] leading-5 font-semibold transition-colors"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Baixar aplicativo</span>
+                </a>
+              </div>
+            )}
           </div>
         </div>
       </main>
