@@ -257,7 +257,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
             type="button"
             onClick={() => setAddAppsOpen(true)}
             title="Adicionar app — ver os selecionados"
-            className="w-full flex items-center gap-[10px] px-3 h-[34px] rounded-[12.35px] text-left text-[#8a8a8a] hover:bg-white/[0.06] hover:text-[#e3e3e3] transition-colors cursor-pointer"
+            className="w-full flex items-center gap-[10px] px-3 ml-2 h-[34px] rounded-[12.35px] text-left text-[#8a8a8a] hover:bg-white/[0.06] hover:text-[#e3e3e3] transition-colors cursor-pointer"
           >
             <IconPlusCircle className="w-4 h-4 flex-shrink-0 text-[#dcdcdc]" />
             <span className="truncate text-[13px] font-medium">Add</span>
