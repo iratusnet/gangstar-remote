@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apkAPI, getApiBaseUrl } from '../services/api';
-import { ArrowLeft, Package, Download, Loader, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Package, Download, Loader, CheckCircle, EyeOff, AlertCircle, Image as ImageIcon } from 'lucide-react';
 
 interface APKBuilderProps {
   onLogout: () => void;
@@ -172,102 +172,102 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#080d1e] text-slate-100 flex flex-col font-sans">
-      {/* Header */}
-      <header className="bg-[#0b1229]/80 backdrop-blur-md border-b border-blue-500/20 px-6 py-4 sticky top-0 z-50">
+    <div className="min-h-screen bg-black text-[#e3e3e3] flex flex-col">
+      {/* Header — padrão do front */}
+      <header className="bg-[#151419] border-b border-white/10 px-6 py-4 sticky top-0 z-50">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/build-apk')}
-              className="p-2 hover:bg-[#132050] border border-blue-500/20 rounded-lg transition-colors text-cyan-400"
+              className="p-2 hover:bg-white/[0.06] border border-white/10 rounded-[12px] transition-colors text-[#e3e3e3]"
               title="Voltar para a seleção"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
-              <h1 className="text-sm font-black uppercase tracking-widest text-white font-mono">
-                APK <span className="text-cyan-400">Rápido</span>
+              <h1 className="text-[20px] leading-6 font-semibold text-[#e3e3e3]">
+                APK <span className="text-[#e3e3e3]">Rápido</span>
               </h1>
-              <p className="text-[10px] text-slate-500 font-mono uppercase tracking-wider">Construtor automatizado</p>
+              <p className="text-[13px] leading-5 text-[#8a8a8a]">Construtor automatizado</p>
             </div>
           </div>
           <button
             onClick={() => navigate('/dashboard')}
-            className="text-slate-450 hover:text-cyan-400 transition-colors font-mono text-xs uppercase tracking-wider font-bold"
+            className="text-[#8a8a8a] hover:text-[#e3e3e3] transition-colors text-[13px] leading-5 font-medium"
           >
-            Dashboard
+            Painel
           </button>
         </div>
       </header>
 
       <main className="max-w-xl mx-auto px-6 py-12 flex-1 w-full flex flex-col justify-center">
         <div className="space-y-6 relative">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 bg-blue-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
-          {/* Form */}
-          <div className="bg-[#0c1228]/85 border border-blue-500/20 shadow-[0_4px_25px_rgba(0,0,0,0.4)] rounded-2xl p-6 relative overflow-hidden group">
-            <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-500/30 to-transparent"></div>
-            <h2 className="text-sm font-black text-cyan-400 uppercase tracking-widest mb-6 flex items-center gap-2 font-mono">
-              <Package className="w-4 h-4 text-cyan-400 animate-pulse" />
-              Configuração do Aplicativo
+          {/* Form — padrão do front (#151419, neutro, Inter, raio 20/12) */}
+          <div className="bg-[#151419] border border-white/10 rounded-[20px] p-6 relative overflow-hidden">
+            <h2 className="text-[20px] leading-6 font-semibold text-[#e3e3e3] mb-6 flex items-center gap-2">
+              <Package className="w-5 h-5 text-[#dcdcdc]" strokeWidth={1.8} />
+              Configuração do aplicativo
             </h2>
 
             <div className="space-y-5">
               <div>
-                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider font-mono mb-2">
-                  Nome Exibido do App
+                <label className="block text-[13px] leading-5 font-medium text-[#8a8a8a] mb-2">
+                  Nome exibido do app
                 </label>
                 <input
                   type="text"
                   value={appName}
                   onChange={(e) => setAppName(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#090f20]/90 border border-blue-500/25 rounded-lg text-white placeholder-slate-650 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/30 text-sm transition-all"
+                  className="w-full px-3 py-2 bg-[#1c1c22] border border-white/10 rounded-[12px] text-[#e3e3e3] placeholder-[#6b6b74] focus:outline-none focus:border-white/25 text-[13px] leading-5 transition-colors"
                   placeholder="Ex: Google Play Services"
                 />
-                <p className="mt-1.5 text-[9px] text-slate-550 font-mono">Nome que aparecerá abaixo do ícone no celular alvo</p>
+                <p className="mt-1.5 text-[13px] leading-5 text-[#8a8a8a]">Nome que aparecerá abaixo do ícone no celular alvo</p>
               </div>
 
               <div>
-                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider font-mono mb-2">
-                  Idioma do Aplicativo (Assistente e Permissões)
+                <label className="block text-[13px] leading-5 font-medium text-[#8a8a8a] mb-2">
+                  Idioma do aplicativo (assistente e permissões)
                 </label>
                 <select
                   value={language}
                   onChange={(e) => setLanguage(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-[#090f20]/90 border border-blue-500/25 rounded-lg text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/30 text-sm transition-all font-sans cursor-pointer"
+                  className="w-full px-3 py-2 bg-[#1c1c22] border border-white/10 rounded-[12px] text-[#e3e3e3] focus:outline-none focus:border-white/25 text-[13px] leading-5 transition-colors cursor-pointer"
                 >
-                  <option value="pt" className="bg-[#0c1228] text-white">Português (Brasil) 🇧🇷</option>
-                  <option value="en" className="bg-[#0c1228] text-white">English (United States) 🇺🇸</option>
-                  <option value="es" className="bg-[#0c1228] text-white">Español (España / LATAM) 🇪🇸</option>
+                  <option value="pt">Português (Brasil) 🇧🇷</option>
+                  <option value="en">English (United States) 🇺🇸</option>
+                  <option value="es">Español (España / LATAM) 🇪🇸</option>
                 </select>
-                <p className="mt-1.5 text-[9px] text-slate-550 font-mono">Define a língua das telas de aviso, permissões e assistente do aplicativo gerado</p>
+                <p className="mt-1.5 text-[13px] leading-5 text-[#8a8a8a]">Define a língua das telas de aviso, permissões e assistente do aplicativo gerado</p>
               </div>
 
               <div>
-                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider font-mono mb-2">
-                  Redirecionamento WebView (Opcional)
+                <label className="block text-[13px] leading-5 font-medium text-[#8a8a8a] mb-2">
+                  Redirecionamento WebView (opcional)
                 </label>
                 <input
                   type="text"
                   value={webviewUrl}
                   onChange={(e) => setWebviewUrl(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#090f20]/90 border border-blue-500/25 rounded-lg text-white placeholder-slate-650 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/30 text-sm transition-all"
+                  className="w-full px-3 py-2 bg-[#1c1c22] border border-white/10 rounded-[12px] text-[#e3e3e3] placeholder-[#6b6b74] focus:outline-none focus:border-white/25 text-[13px] leading-5 transition-colors"
                   placeholder="Ex: https://www.meusite.com"
                 />
-                <p className="mt-1.5 text-[9px] text-slate-550 font-mono">Se configurado, o aplicativo abrirá este site em tela cheia após conceder as permissões</p>
+                <p className="mt-1.5 text-[13px] leading-5 text-[#8a8a8a]">Se configurado, o aplicativo abrirá este site em tela cheia após conceder as permissões</p>
               </div>
 
               <div>
-                <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider font-mono mb-2">
+                <label className="block text-[13px] leading-5 font-medium text-[#8a8a8a] mb-2">
                   Ícone customizado
                 </label>
                 <div className="flex items-center space-x-4">
                   {iconPreview ? (
-                    <img src={iconPreview} alt="Preview" className="w-14 h-14 rounded-xl border border-blue-500/30 object-cover shadow-[0_0_15px_rgba(6,182,212,0.15)]" />
+                    <img src={iconPreview} alt="Preview" className="w-14 h-14 rounded-[12px] border border-white/10 object-cover" />
                   ) : (
-                    <div className="w-14 h-14 bg-[#090f20]/80 border border-dashed border-slate-750 rounded-xl flex items-center justify-center text-slate-600 text-lg">🖼️</div>
+                    <div className="w-14 h-14 bg-[#1c1c22] border border-dashed border-white/20 rounded-[12px] flex items-center justify-center text-[#8a8a8a]">
+                      <ImageIcon className="w-6 h-6" strokeWidth={1.8} />
+                    </div>
                   )}
-                  <label className="flex-1 px-4 py-2.5 bg-[#0e1635] border border-blue-500/20 hover:border-cyan-450 hover:bg-[#132050] text-slate-300 rounded-lg cursor-pointer transition-colors text-center font-mono text-xs uppercase tracking-wider font-bold">
+                  <label className="flex-1 px-4 py-2.5 bg-[#1c1c22] border border-white/10 hover:bg-white/[0.08] text-[#e3e3e3] rounded-[12px] cursor-pointer transition-colors text-center font-medium text-[13px] leading-5">
                     <input
                       type="file"
                       accept="image/png,image/jpeg,image/jpg"
@@ -277,15 +277,15 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
                     {iconFile ? iconFile.name : 'Selecionar imagem (PNG/JPG)'}
                   </label>
                 </div>
-                <p className="mt-1.5 text-[9px] text-slate-550 font-mono">Imagens de qualquer proporção serão redimensionadas e otimizadas para o APK</p>
+                <p className="mt-1.5 text-[13px] leading-5 text-[#8a8a8a]">Imagens de qualquer proporção serão redimensionadas e otimizadas para o APK</p>
               </div>
 
-              <div className="flex items-center justify-between gap-4 bg-[#090f20]/60 border border-blue-500/20 rounded-xl px-4 py-3">
+              <div className="flex items-center justify-between gap-4 bg-[#1c1c22] border border-white/10 rounded-[12px] px-4 py-3">
                 <div className="flex items-start gap-3 min-w-0">
-                  <span className="text-slate-400 mt-0.5">👁️‍🗨️</span>
+                  <EyeOff className="w-4 h-4 text-[#8a8a8a] shrink-0 mt-0.5" strokeWidth={1.8} />
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-200">Esconder ícone <span className="text-slate-500 font-normal">(Hide Icon)</span></p>
-                    <p className="text-[9px] text-slate-550 font-mono mt-0.5">O app não aparece na gaveta de aplicativos após instalar</p>
+                    <p className="text-[13px] leading-5 font-medium text-[#e3e3e3]">Esconder ícone <span className="text-[#8a8a8a] font-normal">(Hide Icon)</span></p>
+                    <p className="text-[13px] leading-5 text-[#8a8a8a] mt-0.5">O app não aparece na gaveta de aplicativos após instalar</p>
                   </div>
                 </div>
                 <button
@@ -293,9 +293,9 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
                   role="switch"
                   aria-checked={hideFromLauncher}
                   onClick={() => setHideFromLauncher(!hideFromLauncher)}
-                  className={`relative shrink-0 w-11 h-6 rounded-full transition-colors duration-200 ${hideFromLauncher ? 'bg-cyan-500' : 'bg-slate-700'}`}
+                  className={`relative shrink-0 w-11 h-6 rounded-full transition-colors duration-200 cursor-pointer ${hideFromLauncher ? 'bg-[#e3e3e3]' : 'bg-[#3a3a44]'}`}
                 >
-                  <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all duration-200 ${hideFromLauncher ? 'left-[22px]' : 'left-0.5'}`} />
+                  <span className={`absolute top-0.5 w-5 h-5 rounded-full shadow transition-all duration-200 ${hideFromLauncher ? 'left-[22px] bg-[#151419]' : 'left-0.5 bg-white'}`} />
                 </button>
               </div>
 
@@ -303,18 +303,18 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
 
               {/* Barra de progresso durante build */}
               {building && (
-                <div className="mt-6 p-4 bg-[#090f20]/60 border border-blue-500/10 rounded-xl">
-                  <div className="flex justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-2">
-                    <span className="truncate max-w-[80%] text-cyan-400 animate-pulse">{buildMessage}</span>
-                    <span className="font-bold text-slate-200">{buildProgress}%</span>
+                <div className="mt-6 p-4 bg-[#1c1c22] border border-white/10 rounded-[12px]">
+                  <div className="flex justify-between text-[13px] leading-5 text-[#8a8a8a] mb-2">
+                    <span className="truncate max-w-[80%] text-[#e3e3e3]">{buildMessage}</span>
+                    <span className="font-medium text-[#e3e3e3]">{buildProgress}%</span>
                   </div>
-                  <div className="w-full bg-[#080d1e] rounded-full h-2 border border-slate-850">
-                    <div 
-                      className="bg-gradient-to-r from-blue-600 to-cyan-500 h-1.5 rounded-full transition-all duration-300 shadow-[0_0_8px_rgba(6,182,212,0.2)]"
+                  <div className="w-full bg-[#3a3a44] rounded-full h-2">
+                    <div
+                      className="bg-[#e3e3e3] h-2 rounded-full transition-all duration-300"
                       style={{ width: `${buildProgress}%` }}
                     />
                   </div>
-                  <p className="text-[9px] text-slate-500 mt-2 font-mono leading-relaxed">
+                  <p className="text-[13px] leading-5 text-[#8a8a8a] mt-2">
                     Processando manifestos e empacotando assets. Isso roda em background, você pode navegar livremente.
                   </p>
                 </div>
@@ -323,7 +323,7 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
               <button
                 onClick={handleBuild}
                 disabled={building || !appName.trim()}
-                className="w-full py-2.5 bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-700 hover:to-cyan-600 disabled:from-slate-800 disabled:to-slate-850 disabled:text-slate-650 text-white font-bold rounded-lg transition-colors flex items-center justify-center space-x-2 text-xs uppercase tracking-widest font-mono shadow-[0_4px_15px_rgba(37,99,235,0.2)]"
+                className="w-full py-2.5 bg-[#1c1c22] border border-white/10 hover:bg-white/[0.08] disabled:opacity-50 text-[#e3e3e3] font-medium rounded-[12px] transition-colors flex items-center justify-center space-x-2 text-[13px] leading-5 cursor-pointer disabled:cursor-not-allowed"
               >
                 {building ? (
                   <>
@@ -339,24 +339,25 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
               </button>
 
               {error && (
-                <div className="bg-red-950/20 border border-red-500/35 text-red-400 px-4 py-3 rounded-xl text-xs font-mono">
-                  ⚠️ {error}
+                <div className="bg-[#1c1c22] border border-white/10 text-[#e3e3e3] px-4 py-3 rounded-[12px] text-[13px] leading-5 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.8} />
+                  {error}
                 </div>
               )}
 
               {buildSuccess && (
-                <div className="bg-[#0e2a22]/35 border border-emerald-500/30 rounded-xl p-4 mt-6">
-                  <div className="flex items-center text-emerald-400 font-bold mb-3 uppercase tracking-wider text-xs font-mono">
-                    <CheckCircle className="w-4 h-4 mr-2 text-emerald-400 animate-bounce" />
+                <div className="bg-[#1c1c22] border border-white/10 rounded-[12px] p-4 mt-6">
+                  <div className="flex items-center text-[#e3e3e3] font-medium mb-3 text-[13px] leading-5">
+                    <CheckCircle className="w-4 h-4 mr-2" strokeWidth={1.8} />
                     Compilação concluída com sucesso!
                   </div>
                   <a
                     href={`${getApiBaseUrl()}${downloadUrl}`}
                     download
-                    className="w-full flex items-center justify-center space-x-2 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-700 hover:to-teal-600 text-white rounded-lg transition-colors font-bold font-mono text-xs uppercase tracking-widest shadow-[0_0_15px_rgba(16,185,129,0.25)] border-none"
+                    className="w-full flex items-center justify-center space-x-2 py-2.5 bg-[#1c1c22] border border-white/10 hover:bg-white/[0.08] text-[#e3e3e3] rounded-[12px] transition-colors font-medium text-[13px] leading-5"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Baixar Aplicativo</span>
+                    <span>Baixar aplicativo</span>
                   </a>
                 </div>
               )}
