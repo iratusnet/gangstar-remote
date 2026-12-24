@@ -376,28 +376,28 @@ function App() {
         <Route 
           path="/apk-builder" 
           element={
-            isAuthenticated ? 
-            <APKBuilder onLogout={handleLogout} /> : 
+            isAuthenticated ?
+            <ShellLayout onLogout={handleLogout}><APKBuilder /></ShellLayout> :
             <Navigate to="/login" />
-          } 
+          }
         />
-        
+
         {/* Rotas do novo APK Builder Visual */}
-        <Route 
-          path="/build-apk" 
+        <Route
+          path="/build-apk"
           element={
-            isAuthenticated ? 
-            <APKBuilderSelect onLogout={handleLogout} /> : 
+            isAuthenticated ?
+            <ShellLayout onLogout={handleLogout}><APKBuilderSelect /></ShellLayout> :
             <Navigate to="/login" />
-          } 
+          }
         />
-        <Route 
-          path="/build-apk/quick" 
+        <Route
+          path="/build-apk/quick"
           element={
-            isAuthenticated ? 
-            <APKBuilder onLogout={handleLogout} /> : 
+            isAuthenticated ?
+            <ShellLayout onLogout={handleLogout}><APKBuilder /></ShellLayout> :
             <Navigate to="/login" />
-          } 
+          }
         />
         <Route 
           path="/build-apk/visual" 

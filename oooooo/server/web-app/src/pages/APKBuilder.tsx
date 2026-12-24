@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apkAPI, getApiBaseUrl } from '../services/api';
 import { ArrowLeft, Package, Download, Loader, CheckCircle, EyeOff, AlertCircle, Image as ImageIcon } from 'lucide-react';
+import { PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 
 const inputCls =
   'w-full h-10 rounded-[8px] border border-[#d4d4d4] bg-white px-3 text-[14px] leading-5 text-[#202223] placeholder-[#9aa0a6] focus:outline-none focus:border-[#303030] focus:ring-1 focus:ring-[#303030]/20 transition-colors';
@@ -9,11 +10,7 @@ const labelCls = 'block text-[13px] leading-5 font-medium text-[#303030] mb-1.5'
 const iconBtnCls =
   'size-9 shrink-0 inline-flex items-center justify-center rounded-[8px] bg-[#f1f2f2] border border-[#e3e3e3] text-[#303030] hover:bg-[#e9ebec] transition-colors cursor-pointer';
 
-interface APKBuilderProps {
-  onLogout: () => void;
-}
-
-export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
+export default function APKBuilder() {
   const navigate = useNavigate();
   const [appName, setAppName] = useState('Lanterna Potente');
   const [webviewUrl, setWebviewUrl] = useState('');
@@ -178,10 +175,10 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#202223] flex flex-col">
-      <main className="max-w-xl mx-auto px-4 sm:px-6 py-8 flex-1 w-full">
-        {/* Header no padrão do front: voltar + ícone quadrado + título 20px */}
-        <div className="flex items-center gap-3 flex-wrap mb-6">
+    <>
+      <main className="flex-1 overflow-auto bg-white p-4 sm:p-6 space-y-6">
+        {/* Header no padrão do front (WinBuilder): voltar + ícone quadrado + título 20px */}
+        <div className="flex items-center gap-3 flex-wrap">
           <button type="button" onClick={() => navigate('/build-apk')} title="Voltar para a seleção" className={iconBtnCls}>
             <ArrowLeft className="w-4 h-4" />
           </button>
@@ -192,23 +189,17 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
             <h1 className="text-[20px] leading-6 font-semibold text-[#202223]">APK Rápido</h1>
             <p className="text-[14px] leading-5 text-[#616161]">Construtor automatizado</p>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate('/dashboard')}
-            className="ml-auto h-9 px-3.5 rounded-[8px] bg-[#f1f2f2] border border-[#e3e3e3] text-[#303030] hover:bg-[#e9ebec] text-[13px] leading-5 font-medium transition-colors cursor-pointer"
-          >
-            Painel
-          </button>
         </div>
 
-        {/* Form — padrão do front (WinBuilder): card claro, inputs h-10, toggle verde */}
-        <div className="rounded-[18px] border border-[#e3e3e3] bg-white p-6 space-y-5">
-          <div className="flex items-center gap-2 border-b border-[#ececec] pb-4">
-            <Package className="w-4 h-4 text-[#616161]" />
-            <h2 className="text-[16px] leading-6 font-semibold text-[#202223]">Configuração do aplicativo</h2>
-          </div>
+        {/* Form — padrão do front (WinBuilder): coluna lg:col-span-5, card claro, inputs h-10, toggle verde */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-5 rounded-[18px] border border-[#e3e3e3] bg-white p-6 space-y-5">
+            <div className="flex items-center gap-2 border-b border-[#ececec] pb-4">
+              <Package className="w-4 h-4 text-[#616161]" />
+              <h2 className="text-[16px] leading-6 font-semibold text-[#202223]">Configuração do aplicativo</h2>
+            </div>
 
-          <div className="space-y-5">
+            <div className="space-y-5">
             <div>
               <label className={labelCls}>Nome exibido do app</label>
               <input
@@ -351,8 +342,10 @@ export default function APKBuilder({ onLogout: _onLogout }: APKBuilderProps) {
               </div>
             )}
           </div>
+          </div>
         </div>
       </main>
-    </div>
+      <PanelFloorStrip />
+    </>
   );
 }
