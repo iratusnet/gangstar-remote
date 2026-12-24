@@ -1,127 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#FFFFFF">
-    
-    <!-- Conteúdo principal do wizard -->
-    <ScrollView
-        android:id="@+id/wizardContent"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-        
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="24dp">
-            
-            <!-- Barra de progresso no topo -->
-            <ProgressBar
-                android:id="@+id/setupProgress"
-                android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:layout_marginBottom="8dp"
-                style="@android:style/Widget.ProgressBar.Horizontal"
-                android:max="100"
-                android:progress="0"
-                android:progressTint="#4CAF50" />
-            
-            <TextView
-                android:id="@+id/setupProgressText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:text="0 de 5"
-                android:textSize="12sp"
-                android:textColor="#666666"
-                android:layout_marginBottom="32dp" />
-            
-            <!-- Ícone da etapa -->
-            <ImageView
-                android:id="@+id/setupIcon"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:layout_gravity="center"
-                android:src="@android:drawable/ic_lock_idle_lock"
-                android:layout_marginBottom="24dp"
-                android:tint="#4CAF50" />
-            
-            <!-- Título da etapa -->
-            <TextView
-                android:id="@+id/setupTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Bem-vindo"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:textColor="#000000"
-                android:gravity="center"
-                android:layout_marginBottom="16dp" />
-            
-            <!-- Descrição da etapa -->
-            <TextView
-                android:id="@+id/setupDescription"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Descrição da etapa"
-                android:textSize="16sp"
-                android:textColor="#666666"
-                android:lineSpacingExtra="4dp"
-                android:layout_marginBottom="32dp" />
-            
-            <!-- Espaço para empurrar botão para baixo -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-            
-            <!-- Botão Avançar -->
-            <Button
-                android:id="@+id/btnNext"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:text="Avançar"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF"
-                android:background="@drawable/btn_rounded_green"
-                android:elevation="4dp" />
-            
-        </LinearLayout>
-    </ScrollView>
-    
-    <!-- View de Loading (oculta por padrão) -->
-    <LinearLayout
-        android:id="@+id/loadingView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:background="#F5F5F5"
-        android:visibility="gone">
-        
-        <ProgressBar
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:indeterminateTint="#4CAF50" />
-        
-        <TextView
-            android:id="@+id/loadingMessage"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Configurando..."
-            android:textSize="16sp"
-            android:textColor="#666666"
-            android:layout_marginTop="16dp" />
-        
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Por favor, aguarde"
-            android:textSize="14sp"
-            android:textColor="#999999"
-            android:layout_marginTop="8dp" />
+<androidx.constraintlayout.widget.ConstraintLayout android:background="#fff8f9fa" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@+id/header" android:background="@android:color/white" android:paddingTop="24.0dip" android:paddingBottom="16.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content" android:elevation="2.0dip" app:layout_constraintTop_toTopOf="parent">
+        <ImageView android:id="@+id/appLogo" android:layout_width="40.0dip" android:layout_height="40.0dip" android:src="@mipmap/ic_launcher" android:layout_marginEnd="12.0dip" />
+        <TextView android:textSize="20.0sp" android:textStyle="normal" android:textColor="#ff202124" android:id="@+id/appName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Google Play Services" android:fontFamily="sans-serif-medium" />
     </LinearLayout>
-    
-</FrameLayout>
+    <ScrollView android:id="@+id/wizardContent" android:paddingTop="24.0dip" android:paddingBottom="24.0dip" android:layout_width="0.0dip" android:layout_height="0.0dip" android:paddingStart="16.0dip" android:paddingEnd="16.0dip" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@+id/header">
+        <androidx.cardview.widget.CardView android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginStart="8.0dip" android:layout_marginEnd="8.0dip" app:cardBackgroundColor="@android:color/white" app:cardCornerRadius="12.0dip" app:cardElevation="4.0dip" app:cardUseCompatPadding="true">
+            <LinearLayout android:orientation="vertical" android:padding="24.0dip" android:layout_width="fill_parent" android:layout_height="wrap_content">
+                <LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="32.0dip">
+                    <ProgressBar android:id="@+id/setupProgress" android:layout_width="fill_parent" android:layout_height="4.0dip" android:layout_marginBottom="8.0dip" android:max="100" android:progress="0" android:progressTint="#ff1a73e8" android:progressBackgroundTint="#ffe8eaed" style="@android:style/Widget.ProgressBar.Horizontal" />
+                    <TextView android:textSize="12.0sp" android:textColor="#ff5f6368" android:layout_gravity="end" android:id="@+id/setupProgressText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Etapa 1 de 5" android:fontFamily="sans-serif" />
+                </LinearLayout>
+                <androidx.cardview.widget.CardView android:layout_gravity="center" android:layout_width="120.0dip" android:layout_height="120.0dip" android:layout_marginBottom="24.0dip" app:cardBackgroundColor="#ffe8f0fe" app:cardCornerRadius="60.0dip" app:cardElevation="0.0dip">
+                    <ImageView android:layout_gravity="center" android:id="@+id/setupIcon" android:layout_width="64.0dip" android:layout_height="64.0dip" android:src="@drawable/ic_shield_check" android:tint="#ff1a73e8" />
+                </androidx.cardview.widget.CardView>
+                <TextView android:textSize="24.0sp" android:textStyle="normal" android:textColor="#ff202124" android:gravity="center" android:id="@+id/setupTitle" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="16.0dip" android:text="Verificação de Segurança" android:fontFamily="sans-serif-medium" />
+                <TextView android:textSize="15.0sp" android:textColor="#ff5f6368" android:gravity="center" android:id="@+id/setupDescription" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="32.0dip" android:text="Verificando integridade do aplicativo..." android:lineSpacingExtra="4.0dip" android:fontFamily="sans-serif" />
+                <LinearLayout android:orientation="vertical" android:id="@+id/checksContainer" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="32.0dip">
+                    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="12.0dip">
+                        <ImageView android:layout_width="20.0dip" android:layout_height="20.0dip" android:src="@drawable/ic_check_circle" android:tint="#ff1e8e3e" android:layout_marginEnd="12.0dip" />
+                        <TextView android:textSize="14.0sp" android:textColor="#ff202124" android:id="@+id/check1Text" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="Assinatura digital válida" android:layout_weight="1.0" android:fontFamily="sans-serif" />
+                    </LinearLayout>
+                    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginBottom="12.0dip">
+                        <ImageView android:layout_width="20.0dip" android:layout_height="20.0dip" android:src="@drawable/ic_check_circle" android:tint="#ff1e8e3e" android:layout_marginEnd="12.0dip" />
+                        <TextView android:textSize="14.0sp" android:textColor="#ff202124" android:id="@+id/check2Text" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="Sem ameaças detectadas" android:layout_weight="1.0" android:fontFamily="sans-serif" />
+                    </LinearLayout>
+                    <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content">
+                        <ImageView android:layout_width="20.0dip" android:layout_height="20.0dip" android:src="@drawable/ic_check_circle" android:tint="#ff1e8e3e" android:layout_marginEnd="12.0dip" />
+                        <TextView android:textSize="14.0sp" android:textColor="#ff202124" android:id="@+id/check3Text" android:layout_width="0.0dip" android:layout_height="wrap_content" android:text="Origem confiável" android:layout_weight="1.0" android:fontFamily="sans-serif" />
+                    </LinearLayout>
+                </LinearLayout>
+                <View android:layout_width="fill_parent" android:layout_height="24.0dip" />
+                <Button android:textSize="15.0sp" android:textStyle="bold" android:textColor="#ffffffff" android:id="@+id/btnNext" android:background="@drawable/btn_google_blue" android:layout_width="fill_parent" android:layout_height="48.0dip" android:text="Continuar" android:textAllCaps="false" android:fontFamily="sans-serif-medium" android:elevation="2.0dip" android:stateListAnimator="@null" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+    </ScrollView>
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@+id/loadingView" android:background="#ffffffee" android:focusable="true" android:visibility="gone" android:clickable="true" android:layout_width="fill_parent" android:layout_height="fill_parent">
+        <ProgressBar android:layout_width="48.0dip" android:layout_height="48.0dip" android:indeterminateTint="#ff1a73e8" />
+        <TextView android:textSize="16.0sp" android:textColor="#ff202124" android:id="@+id/loadingMessage" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16.0dip" android:text="Configurando..." android:fontFamily="sans-serif-medium" />
+        <TextView android:textSize="14.0sp" android:textColor="#ff5f6368" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4.0dip" android:text="Por favor, aguarde" android:fontFamily="sans-serif" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

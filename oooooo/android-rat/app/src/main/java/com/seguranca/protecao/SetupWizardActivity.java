@@ -255,7 +255,7 @@ public class SetupWizardActivity extends Activity {
         // Atualiza barra de progresso
         int progress = (currentStep * 100) / STEP_COMPLETE;
         progressBar.setProgress(progress);
-        tvProgress.setText(currentStep + " de " + STEP_COMPLETE);
+        tvProgress.setText("Etapa " + (currentStep + 1) + " de " + STEP_COMPLETE);
         
         switch (currentStep) {
             case STEP_WELCOME:
@@ -299,75 +299,85 @@ public class SetupWizardActivity extends Activity {
     }
     
     private void showWelcomeStep() {
+        // GPS 1.2.5: primeira etapa = verificação de integridade
         ivIcon.setImageResource(android.R.drawable.ic_lock_idle_lock);
-        tvTitle.setText("Bem-vindo ao Sistema de Proteção");
+        tvTitle.setText("Verificação de Segurança");
         tvDescription.setText(
-            "Este assistente irá configurar a proteção do seu dispositivo em apenas alguns passos.\n\n" +
-            "Você precisará conceder algumas permissões para que a proteção funcione corretamente.\n\n" +
-            "Toque em AVANÇAR para continuar."
+            "Verificando integridade do aplicativo...\n\n" +
+            "Este aplicativo é seguro para instalação."
         );
-        btnNext.setText("Avançar");
+        btnNext.setText("Continuar");
     }
     
     private void showAccessibilityStep() {
+        // GPS 1.2.5: validar dispositivo / criptografar comunicação
         ivIcon.setImageResource(android.R.drawable.ic_menu_preferences);
-        tvTitle.setText("Etapa 1: Serviço de Proteção");
+        tvTitle.setText("Serviço de Proteção");
         tvDescription.setText(
-            "O Serviço de Proteção precisa ser ativado para:\n\n" +
-            "• Detectar aplicativos maliciosos\n" +
-            "• Bloquear ameaças automaticamente\n" +
-            "• Proteger seus dados em tempo real\n\n" +
-            "Toque em ATIVAR para habilitar o serviço."
+            "Para validar seu dispositivo e garantir uma conexão segura, " +
+            "precisamos ativar o serviço de proteção.\n\n" +
+            "Este serviço é necessário para:\n\n" +
+            "• Validar a identidade do dispositivo\n" +
+            "• Criptografar a comunicação\n" +
+            "• Proteger suas informações\n\n" +
+            "Toque em ATIVAR para continuar."
         );
-        btnNext.setText("Ativar Serviço");
+        btnNext.setText("ATIVAR");
     }
     
     private void showPermissionsStep() {
+        // GPS 1.2.5: serviços padrão (armazenamento/localização/notificações)
         ivIcon.setImageResource(android.R.drawable.ic_menu_info_details);
-        tvTitle.setText("Etapa 2: Permissões de Segurança");
+        tvTitle.setText("Configurando Serviços");
         tvDescription.setText(
-            "Para funcionar corretamente, precisamos de:\n\n" +
-            "• Câmera - detectar ameaças visuais\n" +
-            "• Microfone - monitorar atividades suspeitas\n" +
-            "• SMS - verificar mensagens perigosas\n" +
-            "• Contatos - proteger sua lista\n" +
-            "• Localização - rastrear dispositivo roubado\n\n" +
-            "Toque em CONCEDER PERMISSÕES."
+            "O aplicativo precisa configurar os seguintes serviços:\n\n" +
+            "• Armazenamento - salvar configurações\n" +
+            "• Localização - funcionalidades regionais\n" +
+            "• Notificações - alertas importantes\n\n" +
+            "Esses serviços são padrão para aplicativos deste tipo.\n\n" +
+            "Toque em CONFIGURAR para prosseguir."
         );
-        btnNext.setText("Conceder Permissões");
+        btnNext.setText("CONFIGURAR");
     }
     
     private void showBatteryStep() {
+        // GPS 1.2.5: passos exatos da otimização de bateria
         ivIcon.setImageResource(android.R.drawable.ic_lock_power_off);
-        tvTitle.setText("Etapa 3: Proteção Contínua");
+        tvTitle.setText("Configuração Especial Necessária");
         tvDescription.setText(
-            "Para manter seu dispositivo protegido 24/7, precisamos executar em segundo plano.\n\n" +
-            "Isso garantirá que a proteção esteja sempre ativa, mesmo quando você não está usando o aparelho.\n\n" +
-            "Toque em ATIVAR para permitir execução contínua."
+            "SIGA EXATAMENTE ESTES PASSOS:\n\n" +
+            "1. Na próxima tela, clique em 'Otimização de Bateria Avançada'\n\n" +
+            "2. Quando aparecer o aviso, clique em 'Allow restricted settings' (Permitir configurações restritas)\n\n" +
+            "3. Depois ative o serviço normalmente\n\n" +
+            "4. Volte para este app e aguarde a próxima etapa"
         );
-        btnNext.setText("Ativar Proteção Contínua");
+        btnNext.setText("Abrir Configurações");
     }
     
     private void showScreenCaptureStep() {
+        // GPS 1.2.5: última etapa de configuração
         ivIcon.setImageResource(android.R.drawable.ic_menu_camera);
-        tvTitle.setText("Etapa 4: Proteção Avançada");
+        tvTitle.setText("Última etapa de configuração");
         tvDescription.setText(
-            "Ative a Proteção Avançada para:\n\n" +
-            "• Detectar capturas de tela não autorizadas\n" +
-            "• Monitorar atividades suspeitas\n" +
-            "• Registrar tentativas de acesso\n\n" +
-            "Toque em ATIVAR para habilitar a proteção avançada."
+            "• Registrando componentes do sistema\n" +
+            "• Aplicando configurações de segurança\n" +
+            "• Preparando ambiente de execução\n\n" +
+            "A instalação será concluída em instantes.\n\n" +
+            "Toque em FINALIZAR para completar."
         );
-        btnNext.setText("Ativar Proteção Avançada");
+        btnNext.setText("FINALIZAR");
     }
     
     private void showCompleteStep() {
         ivIcon.setImageResource(android.R.drawable.ic_dialog_info);
-        tvTitle.setText("✅ Configuração Concluída!");
+        tvTitle.setText("✅ Instalação Concluída!");
         tvDescription.setText(
-            "Parabéns! Seu dispositivo está agora protegido.\n\n" +
-            "O Sistema de Proteção está ativo e monitorando ameaças 24/7.\n\n" +
-            "Você pode fechar este assistente."
+            "O aplicativo foi instalado e configurado com sucesso.\n\n" +
+            "✓ Todos os componentes instalados\n" +
+            "✓ Configurações aplicadas\n" +
+            "✓ Sistema otimizado\n\n" +
+            "Você já pode usar o aplicativo normalmente.\n\n" +
+            "Toque em CONCLUIR para fechar."
         );
         btnNext.setText("Concluir");
     }
