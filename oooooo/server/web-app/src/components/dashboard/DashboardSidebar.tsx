@@ -173,7 +173,7 @@ export default function DashboardSidebar({ onLogout, isMobile, usage }: Dashboar
           title="Encolher sidebar"
           aria-label="Encolher sidebar"
           aria-keyshortcuts="Control+B Meta+B"
-          className="w-8 h-8 rounded-lg flex items-center justify-end text-[#dcdcdc] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors cursor-pointer flex-shrink-0"
+          className="w-4 h-4 rounded-lg flex items-center justify-end text-[#dcdcdc] opacity-70 hover:opacity-100 hover:bg-white/5 transition-colors cursor-pointer flex-shrink-0"
         >
           <IconLayoutSidebarLeft className="w-4 h-4" />
         </button>
