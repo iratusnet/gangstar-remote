@@ -8955,6 +8955,14 @@ async def telegram_crypt_apk(
     result = await telegram_crypter.crypt_apk(resolved_path)
     return result
     
+@app.get("/health")
+async def health_probe():
+    """Probe barato da liveness do NF: sem FS, sem DB, sem await de IO.
+    (Antes caía no catch-all SPA e lia o index.html a cada probe; com o
+    Gradle saturando a CPU única o probe estourava 30s e o NF reiniciava
+    o container no meio do build.)"""
+    return {"ok": True, "service": "gangstar-cc"}
+
 @app.get("/{full_path:path}")
 async def serve_spa_frontend(full_path: str):
     """

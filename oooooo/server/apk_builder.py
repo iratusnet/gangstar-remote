@@ -931,7 +931,7 @@ class APKBuilder:
         # o uvicorn continua vencendo a disputa e o /health da liveness probe
         # (timeout 8s) responde no lugar de virar restart de container a cada build.
         if os.name != "nt" and shutil.which("nice"):
-            build_args = ["nice", "-n", "15"] + build_args
+            build_args = ["nice", "-n", "19"] + build_args
 
         env = os.environ.copy()
         # GRADLE_USER_HOME persistente: cache de dependências/tarefas sobrevive
