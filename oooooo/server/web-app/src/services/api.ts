@@ -79,8 +79,22 @@ export const devicesAPI = {
   },
 
   sendCommand: async (deviceId: string, command: CommandRequest) => {
-    const response = await api.post(`/api/devices/${deviceId}/command`, command);
-    return response.data;
+    // 502/503/504 = pico de CPU do build no container (proxy sem upstream pronto);
+    // o comando do onopen do WS não pode se perder nisso — repete com backoff.
+    let lastError: any;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await api.post(`/api/devices/${deviceId}/command`, command);
+        return response.data;
+      } catch (err: any) {
+        lastError = err;
+        const status = err?.response?.status;
+        const transient = !status || status === 502 || status === 503 || status === 504;
+        if (!transient || attempt === 2) break;
+        await new Promise((r) => setTimeout(r, attempt === 0 ? 600 : 1500));
+      }
+    }
+    throw lastError;
   },
 
   getLogs: async (deviceId: string): Promise<DeviceLog[]> => {

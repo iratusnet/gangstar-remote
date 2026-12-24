@@ -106,7 +106,7 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
           <DeviceScreen
             deviceId={device.device_id}
-            onCommand={(cmd) => devicesAPI.sendCommand(device.device_id, cmd)}
+            onCommand={(cmd) => { void devicesAPI.sendCommand(device.device_id, cmd).catch(() => {}); }}
             isBlackScreenActive={isBlackScreen}
             hideHud
             miniFit
