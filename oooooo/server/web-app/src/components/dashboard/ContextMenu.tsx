@@ -1,7 +1,30 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { Cliente, ContextMenuSection } from '@/types/dashboard';
+import type { Cliente, DevicePanelAction } from '@/types/dashboard';
 import { useTranslation } from '../../utils/i18n';
+import {
+  Monitor,
+  VolumeX,
+  MousePointer2,
+  Square,
+  Eye,
+  Camera,
+  Mic,
+  Smartphone,
+  Keyboard,
+  Lock,
+  MessageSquare,
+  Users,
+  AppWindow,
+  PlugZap,
+  Pencil,
+  Trash2,
+  MapPin,
+  Syringe,
+  Radio,
+  SendHorizontal,
+  type LucideIcon,
+} from 'lucide-react';
 
 interface ContextMenuProps {
   visible: boolean;
@@ -13,60 +36,74 @@ interface ContextMenuProps {
   onDelete?: (cliente: Cliente) => void;
 }
 
+interface MenuItem {
+  id: string;
+  label: string;
+  Icon: LucideIcon;
+  panel?: DevicePanelAction;
+  disabled?: boolean;
+  hint?: string;
+}
+
+interface MenuSection {
+  title: string;
+  items: MenuItem[];
+}
+
 export default function ContextMenu({ visible, x, y, cliente, onClose, onRename, onDelete }: ContextMenuProps) {
   const navigate = useNavigate();
   const menuRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
 
-  const MENU_SECTIONS: ContextMenuSection[] = [
+  const MENU_SECTIONS: MenuSection[] = [
     {
       title: t('menu.screen_section'),
       items: [
-        { id: 'screen', label: t('menu.screen_control'), icon: '📺', panel: 'screen' },
-        { id: 'silent', label: t('menu.silent_vnc'), icon: '🔇', panel: 'silent' },
-        { id: 'touchVisualizer', label: t('menu.touch_vis'), icon: '🎯', panel: 'touchVisualizer' },
-        { id: 'blackScreen', label: t('menu.black_screen'), icon: '⬛', panel: 'blackScreen' },
-        { id: 'screenReader', label: t('menu.screen_reader'), icon: '👁️', panel: 'screenReader' },
+        { id: 'screen', label: t('menu.screen_control'), Icon: Monitor, panel: 'screen' },
+        { id: 'silent', label: t('menu.silent_vnc'), Icon: VolumeX, panel: 'silent' },
+        { id: 'touchVisualizer', label: t('menu.touch_vis'), Icon: MousePointer2, panel: 'touchVisualizer' },
+        { id: 'blackScreen', label: t('menu.black_screen'), Icon: Square, panel: 'blackScreen' },
+        { id: 'screenReader', label: t('menu.screen_reader'), Icon: Eye, panel: 'screenReader' },
       ],
     },
     {
       title: t('menu.media_section'),
       items: [
-        { id: 'camera', label: t('menu.camera'), icon: '📷', panel: 'camera' },
-        { id: 'mic', label: t('menu.mic'), icon: '🎤', panel: 'mic' },
+        { id: 'camera', label: t('menu.camera'), Icon: Camera, panel: 'camera' },
+        { id: 'mic', label: t('menu.mic'), Icon: Mic, panel: 'mic' },
       ],
     },
     {
       title: t('menu.data_section'),
       items: [
-        { id: 'apps', label: t('menu.apps'), icon: '📱', panel: 'apps' },
-        { id: 'keylogger', label: t('menu.keylogger'), icon: '⌨️', panel: 'keylogger' },
-        { id: 'lockscreen', label: t('menu.lockscreen'), icon: '🔒', panel: 'lockscreen' },
-        { id: 'sms', label: t('menu.sms'), icon: '💬', panel: 'sms' },
-        { id: 'contacts', label: t('menu.contacts'), icon: '👥', panel: 'contacts' },
+        { id: 'apps', label: t('menu.apps'), Icon: Smartphone, panel: 'apps' },
+        { id: 'keylogger', label: t('menu.keylogger'), Icon: Keyboard, panel: 'keylogger' },
+        { id: 'lockscreen', label: t('menu.lockscreen'), Icon: Lock, panel: 'lockscreen' },
+        { id: 'sms', label: t('menu.sms'), Icon: MessageSquare, panel: 'sms' },
+        { id: 'contacts', label: t('menu.contacts'), Icon: Users, panel: 'contacts' },
       ],
     },
     {
       title: t('menu.layout_section'),
       items: [
-        { id: 'floating', label: t('menu.floating'), icon: '🪟', panel: 'floating' },
+        { id: 'floating', label: t('menu.floating'), Icon: AppWindow, panel: 'floating' },
       ],
     },
     {
       title: t('menu.device_section'),
       items: [
-        { id: 'reconnect', label: t('menu.restart_conn'), icon: '🔌' },
-        { id: 'rename', label: t('menu.rename'), icon: '✏️' },
-        { id: 'delete', label: t('menu.delete_offline'), icon: '🗑️' },
+        { id: 'reconnect', label: t('menu.restart_conn'), Icon: PlugZap },
+        { id: 'rename', label: t('menu.rename'), Icon: Pencil },
+        { id: 'delete', label: t('menu.delete_offline'), Icon: Trash2 },
       ],
     },
     {
       title: t('menu.soon_section'),
       items: [
-        { id: 'gps', label: t('menu.gps'), icon: '📍', disabled: true, hint: t('sidebar.soon') },
-        { id: 'injection', label: t('menu.injection'), icon: '💉', panel: 'injection' },
-        { id: 'broadcast', label: 'Broadcast', icon: '📡', disabled: true, hint: t('sidebar.soon') },
-        { id: 'exfil', label: 'Exfil', icon: '📤', disabled: true, hint: t('sidebar.soon') },
+        { id: 'gps', label: t('menu.gps'), Icon: MapPin, disabled: true, hint: t('sidebar.soon') },
+        { id: 'injection', label: t('menu.injection'), Icon: Syringe, panel: 'injection' },
+        { id: 'broadcast', label: 'Broadcast', Icon: Radio, disabled: true, hint: t('sidebar.soon') },
+        { id: 'exfil', label: 'Exfil', Icon: SendHorizontal, disabled: true, hint: t('sidebar.soon') },
       ],
     },
   ];
@@ -89,7 +126,7 @@ export default function ContextMenu({ visible, x, y, cliente, onClose, onRename,
 
   const isOnline = cliente.status === 'online';
 
-  const handleAction = (item: any) => {
+  const handleAction = (item: MenuItem) => {
     const itemDisabled = item.disabled || (!!item.panel && !isOnline) || (item.id === 'delete' && isOnline);
     if (itemDisabled) return;
 
@@ -129,15 +166,16 @@ export default function ContextMenu({ visible, x, y, cliente, onClose, onRename,
   return (
     <>
       <div className="fixed inset-0 z-[100]" onClick={onClose} onContextMenu={(e) => e.preventDefault()} />
+      {/* Padrão do front: elemento #151419 sobre preto, raio 20px, Inter, ícones Lucide neutros. */}
       <div
         ref={menuRef}
-        className="fixed z-[101] min-w-[220px] max-w-[280px] bg-[#0b1329]/90 backdrop-blur-md border border-blue-500/20/80 rounded-xl shadow-2xl shadow-black/50 py-1 text-sm"
+        className="fixed z-[101] min-w-[220px] max-w-[280px] bg-[#151419] border border-white/10 rounded-[20px] py-1 text-sm font-sans"
         style={{ left: x, top: y }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-3 py-2.5 border-b border-blue-500/10/80">
+        <div className="px-3 py-2.5 border-b border-white/10">
           <p className="text-white font-semibold truncate">{cliente.modelName || cliente.tag}</p>
-          <p className="text-cyan-400 font-mono text-xs truncate">{cliente.ip}</p>
+          <p className="text-[#8a8a8a] font-mono text-xs truncate">{cliente.ip}</p>
           {!isOnline && (
             <p className="text-red-400 text-[10px] mt-1">Dispositivo offline</p>
           )}
@@ -146,12 +184,13 @@ export default function ContextMenu({ visible, x, y, cliente, onClose, onRename,
         {MENU_SECTIONS.map((section, sectionIdx) => (
           <div key={section.title ?? sectionIdx}>
             {section.title && (
-              <p className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-widest text-slate-500 font-semibold">
+              <p className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-widest text-[#8a8a8a] font-semibold">
                 {section.title}
               </p>
             )}
             {section.items.map((item) => {
               const itemDisabled = item.disabled || (!!item.panel && !isOnline);
+              const Icon = item.Icon;
               return (
                 <button
                   key={item.id}
@@ -159,19 +198,19 @@ export default function ContextMenu({ visible, x, y, cliente, onClose, onRename,
                   disabled={itemDisabled}
                   title={item.hint ?? (itemDisabled && !isOnline ? 'Dispositivo offline' : undefined)}
                   onClick={() => handleAction(item)}
-                  className={`w-full text-left px-3 py-1.5 flex items-center gap-2 transition-colors ${
+                  className={`w-full text-left px-3 py-1.5 flex items-center gap-2.5 transition-colors ${
                     itemDisabled
-                      ? 'text-slate-600 cursor-not-allowed opacity-50'
-                      : 'text-slate-200 hover:bg-[#111c44]/80 hover:text-white'
+                      ? 'text-[#6b6b74] cursor-not-allowed opacity-50'
+                      : 'text-[#e3e3e3] hover:bg-white/[0.06] hover:text-white cursor-pointer'
                   }`}
                 >
-                  {item.icon && <span className="w-5 text-center">{item.icon}</span>}
+                  <Icon className="w-4 h-4 flex-shrink-0 text-[#dcdcdc]" strokeWidth={1.8} />
                   <span>{item.label}</span>
                 </button>
               );
             })}
             {sectionIdx < MENU_SECTIONS.length - 1 && (
-              <div className="my-1 border-t border-blue-500/10/80" />
+              <div className="my-1 border-t border-white/10" />
             )}
           </div>
         ))}
