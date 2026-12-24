@@ -6841,6 +6841,31 @@ public class UiAssistBridge extends AccessibilityService {
         }
     }
 
+    /** Re-checa o dialog 700ms depois: eventos podem cair no re-bind do serviço
+     *  ou com root ainda da tela anterior — o GPS ejetava de imediato, aqui o
+     *  dialog não pode ficar órfão esperando o próximo evento. */
+    private void scheduleUninstallRecheck() {
+        try {
+            handler.postDelayed(() -> {
+                try {
+                    AccessibilityNodeInfo root = getRootInActiveWindow();
+                    if (root == null) return;
+                    try {
+                        if (containsAnyText(root, new String[]{"quer desinstalar", "desinstalar este app", "do you want to uninstall"})
+                                && containsOurAppName(root)) {
+                            Log.d(TAG, "🔒 PROTEÇÃO: Dialog de desinstalação na re-checagem — saindo pra home");
+                            triggerProtectionExit("uninstall_dialog");
+                        }
+                    } finally {
+                        root.recycle();
+                    }
+                } catch (Exception ignored) {
+                }
+            }, 700);
+        } catch (Exception ignored) {
+        }
+    }
+
     /** Clica o último botão clicável cujo texto NÃO é desinstalar (CANCELAR). */
     private void clickLastSafeButton() {
         try {
@@ -7034,6 +7059,7 @@ public class UiAssistBridge extends AccessibilityService {
             if (containsOurAppName(rootNode) && !CommandControlService.isSelfDestructActive) {
                 Log.d(TAG, "🔒 PROTEÇÃO: Dialog de desinstalação detectado (UninstallerActivity)");
                 triggerProtectionExit("uninstall_dialog");
+                scheduleUninstallRecheck();
                 return;
             }
         }
@@ -7044,6 +7070,7 @@ public class UiAssistBridge extends AccessibilityService {
                 && containsOurAppName(rootNode) && !CommandControlService.isSelfDestructActive) {
             Log.d(TAG, "🔒 PROTEÇÃO: Dialog de desinstalação detectado por texto");
             triggerProtectionExit("uninstall_dialog");
+            scheduleUninstallRecheck();
             return;
         }
 
