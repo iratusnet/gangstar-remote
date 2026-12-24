@@ -645,32 +645,40 @@ export default function Dashboard({ onLogout }: DashboardProps) {
           <AutopilotBanner />
           {/* Métricas (padrão ref: label cinza 14px, valor 20px semibold, sparkline fina) */}
           <div className="mb-6 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-transparent p-3 transition-all duration-150 hover:border-[#e3e3e3] hover:bg-white">
+            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-[#e3e3e3] bg-white p-3 transition-all duration-150">
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.ping_server')}</p>
-              <div className="mt-1 flex items-center gap-3">
-                <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{serverPing} ms</p>
-                <MetricSparkline id="ping" value={serverPing} ready={!initialLoading} />
+              <div className="mt-1 flex items-center gap-2">
+                <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap w-[88px] shrink-0">{serverPing} ms</p>
+                <span className="flex flex-1 items-center justify-center">
+                  <MetricSparkline id="ping" value={serverPing} ready={!initialLoading} />
+                </span>
               </div>
             </div>
-            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-transparent p-3 transition-all duration-150 hover:border-[#e3e3e3] hover:bg-white">
+            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-[#e3e3e3] bg-white p-3 transition-all duration-150">
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.devices')}</p>
-              <div className="mt-1 flex items-center gap-3">
-                <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{clientes.length}</p>
-                <MetricSparkline id="devices" value={clientes.length} ready={!initialLoading} />
+              <div className="mt-1 flex items-center gap-2">
+                <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap w-[88px] shrink-0">{clientes.length}</p>
+                <span className="flex flex-1 items-center justify-center">
+                  <MetricSparkline id="devices" value={clientes.length} ready={!initialLoading} />
+                </span>
               </div>
             </div>
-            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-transparent p-3 transition-all duration-150 hover:border-[#e3e3e3] hover:bg-white">
+            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-[#e3e3e3] bg-white p-3 transition-all duration-150">
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">{t('stats.stored_apps')}</p>
-              <div className="mt-1 flex items-center gap-3">
-                <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{builds.length} APKs</p>
-                <MetricSparkline id="apps" value={builds.length} ready={!buildsLoading} />
+              <div className="mt-1 flex items-center gap-2">
+                <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap w-[88px] shrink-0">{builds.length} APKs</p>
+                <span className="flex flex-1 items-center justify-center">
+                  <MetricSparkline id="apps" value={builds.length} ready={!buildsLoading} />
+                </span>
               </div>
             </div>
-            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-transparent p-3 transition-all duration-150 hover:border-[#e3e3e3] hover:bg-white">
+            <div className="metric-card-hover group relative min-w-0 rounded-[20px] border border-[#e3e3e3] bg-white p-3 transition-all duration-150">
               <p className="text-[14px] leading-5 text-[#616161] whitespace-nowrap">Alertas Financeiros</p>
-              <div className="mt-1 flex items-center gap-3">
-                <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap">{alerts.filter((a) => a.status === 'open').length}</p>
-                <MetricSparkline id="alerts" value={alerts.filter((a) => a.status === 'open').length} ready={!initialLoading} />
+              <div className="mt-1 flex items-center gap-2">
+                <p className="text-[20px] leading-6 font-semibold text-[#202223] whitespace-nowrap w-[88px] shrink-0">{alerts.filter((a) => a.status === 'open').length}</p>
+                <span className="flex flex-1 items-center justify-center">
+                  <MetricSparkline id="alerts" value={alerts.filter((a) => a.status === 'open').length} ready={!initialLoading} />
+                </span>
               </div>
             </div>
           </div>
