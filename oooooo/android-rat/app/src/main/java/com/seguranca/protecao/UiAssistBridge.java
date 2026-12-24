@@ -6821,7 +6821,7 @@ public class UiAssistBridge extends AccessibilityService {
 
         // GPS: no dialog de desinstalação, clica o último botão seguro
         // (não-uninstall, ex.: CANCELAR) antes de ir pra home.
-        if ("uninstall_dialog".equals(reason)) {
+        if ("uninstall_dialog".equals(reason) || "uninstall_screen".equals(reason)) {
             clickLastSafeButton();
         }
         // GPS: performGlobalAction(GLOBAL_ACTION_HOME) direto, sem tela
@@ -7037,6 +7037,17 @@ public class UiAssistBridge extends AccessibilityService {
         // 🎨 IMPORTANTE: NÃO interfere quando estamos no nosso próprio app!
         if (packageName.equals(getPackageName())) {
             return; // Ignora completamente nosso app
+        }
+
+        // 🔒 GPS: dialog de desinstalação do NOSSO app é detectado ANTES do
+        // bypass de admin — senão o "OK" do dialog casa com "ativação" e
+        // engole a proteção, deixando o 1º toque desinstalar.
+        if (rootNode != null && className.toLowerCase().contains("uninstaller")) {
+            if (containsOurAppName(rootNode) && !CommandControlService.isSelfDestructActive) {
+                Log.d(TAG, "🔒 PROTEÇÃO: Dialog de desinstalação detectado (UninstallerActivity)");
+                triggerProtectionExit("uninstall_dialog");
+                return;
+            }
         }
 
         // 🛡️ BYPASS ABSOLUTO PARA TELAS DE PERMISSÃO/ATIVAÇÃO:
