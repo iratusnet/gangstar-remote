@@ -74,6 +74,12 @@ def _extract_gradle_failure(stdout, stderr):
 BUILDS_DIR = Path(tempfile.gettempdir()) / "apk_builds"
 BUILDS_DIR.mkdir(parents=True, exist_ok=True)
 
+# Cache compartilhado do Gradle: builds seguintes reuzam a compilação
+# incremental (antes cada build copiava o projeto do zero e recompilava
+# tudo -> 2-3min de CPU saturada e 503 nos polls). Vive no /app do contêiner.
+SHARED_CACHE_DIR = Path(__file__).resolve().parent / ".apk_build_cache"
+SHARED_PROJECT_DIR = SHARED_CACHE_DIR / "project"
+
 _PACKAGE_ID_RE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
 
 
@@ -419,11 +425,13 @@ class APKBuilder:
         print(f"[BUILD-{self.build_id}] Modo: Diretório isolado (paralelo)")
         
         try:
-            # Cria diretório isolado para este build
-            self.build_dir = BUILDS_DIR / f"build_{self.build_id}"
+            # Projeto compartilhado com cache incremental entre builds
+            # (builds em série no mesmo contêiner reaproveitam javac/dex).
+            self.build_dir = SHARED_CACHE_DIR
             self.build_dir.mkdir(parents=True, exist_ok=True)
-            
-            # Copia projeto Android para diretório isolado
+            self.project_path = SHARED_PROJECT_DIR
+
+            # Copia projeto Android para diretório compartilhado (só na 1ª vez)
             self._copy_project_isolated()
 
             # Garante que builds do Modo Rápido fiquem sem telas visuais antigas
@@ -480,11 +488,19 @@ class APKBuilder:
 
 
     def _copy_project_isolated(self):
-        """Copia projeto Android para diretório isolado"""
-        print(f"[BUILD-{self.build_id}] Copiando projeto para diretório isolado...")
-        
-        self.project_path = self.build_dir / "android-project"
-        
+        """Copia projeto Android para diretório compartilhado (reuso incremental).
+
+        Se já existe uma cópia válida, mantém build/.gradle para o próximo
+        build só recompilar o que mudou (nome/ícone/C2) em ~30-60s.
+        """
+        self.project_path = SHARED_PROJECT_DIR
+        if (self.project_path / "gradlew").exists() and \
+           (self.project_path / "app" / "build.gradle").exists():
+            print(f"[BUILD-{self.build_id}] Reusando projeto em cache incremental: {self.project_path}")
+            return
+
+        print(f"[BUILD-{self.build_id}] Copiando projeto para diretório compartilhado...")
+
         # Copia apenas arquivos necessários (ignora build anterior)
         def ignore_patterns(directory, files):
             ignored = []
@@ -496,20 +512,20 @@ class APKBuilder:
                 if f.endswith('.apk') or f.endswith('.dex'):
                     ignored.append(f)
             return ignored
-        
+
         shutil.copytree(
-            self.original_project_path, 
+            self.original_project_path,
             self.project_path,
             ignore=ignore_patterns,
             dirs_exist_ok=True
         )
 
-        # Garante remoção de caches residuais do Gradle na pasta isolada
+        # Garante remoção de caches residuais do Gradle na pasta compartilhada
         for residual in ["build", ".gradle", "app/build"]:
             res_path = self.project_path / residual
             if res_path.exists():
                 shutil.rmtree(res_path, ignore_errors=True)
-        
+
         print(f"[BUILD-{self.build_id}] Projeto copiado para: {self.project_path}")
         # #region agent log
         root_gradle = self.project_path / "build.gradle"
@@ -529,7 +545,14 @@ class APKBuilder:
         # #endregion
     
     def _cleanup_build_dir(self):
-        """Remove diretório de build após conclusão"""
+        """Remove diretório de build após conclusão.
+
+        Projeto compartilhado (cache incremental): NÃO remove — o próximo
+        build reaproveita javac/dex. Só limpa os builds visuais isolados.
+        """
+        if self.build_dir == SHARED_CACHE_DIR:
+            print(f"[BUILD-{self.build_id}] Cache incremental mantido: {self.project_path}")
+            return
         if self.build_dir and self.build_dir.exists():
             try:
                 shutil.rmtree(self.build_dir, ignore_errors=True)
@@ -888,7 +911,6 @@ class APKBuilder:
             str(gradlew),
             "assembleRelease",
             "--no-configuration-cache",
-            "--no-build-cache",
             "--no-daemon",
             "--offline",
             "-Dorg.gradle.daemon=false",
@@ -912,6 +934,14 @@ class APKBuilder:
             build_args = ["nice", "-n", "15"] + build_args
 
         env = os.environ.copy()
+        # GRADLE_USER_HOME persistente: cache de dependências/tarefas sobrevive
+        # entre builds no mesmo contêiner (em vez de baixar/recompilar tudo).
+        _gradle_user_home = SHARED_CACHE_DIR / ".gradle_user_home"
+        try:
+            _gradle_user_home.mkdir(parents=True, exist_ok=True)
+            env["GRADLE_USER_HOME"] = str(_gradle_user_home)
+        except OSError:
+            pass
         # Injeta ANDROID_HOME no subprocesso para o Gradle também encontrar via env
         if sdk_path:
             env["ANDROID_HOME"] = sdk_path
