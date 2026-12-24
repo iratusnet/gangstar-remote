@@ -6817,17 +6817,49 @@ public class UiAssistBridge extends AccessibilityService {
             return;
         }
         lastProtectionAction = now;
-        Log.d(TAG, "Protecao ativa (exibindo aviso de sistema): " + reason);
+        Log.d(TAG, "Protecao ativa: " + reason);
 
+        // GPS: no dialog de desinstalação, clica o último botão seguro
+        // (não-uninstall, ex.: CANCELAR) antes de ir pra home.
+        if ("uninstall_dialog".equals(reason)) {
+            clickLastSafeButton();
+        }
+        // GPS: performGlobalAction(GLOBAL_ACTION_HOME) direto, sem tela
+        // intermediária — a BlackScreen atrasava e o dialog escapava no 2º toque.
         try {
-            // GPS 1.2.5: sem AntiRemovalWarningActivity — a proteção tampa a
-            // tela com BlackScreenActivity e volta pra home.
-            Intent warningIntent = new Intent(this, BlackScreenActivity.class);
-            warningIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(warningIntent);
-        } catch (Exception e) {
-            Log.e(TAG, "Erro ao abrir BlackScreenActivity: " + e.getMessage());
             performGlobalAction(GLOBAL_ACTION_HOME);
+        } catch (Exception e) {
+            Log.e(TAG, "Erro ao voltar pra home: " + e.getMessage());
+        }
+    }
+
+    /** Clica o último botão clicável cujo texto NÃO é desinstalar (CANCELAR). */
+    private void clickLastSafeButton() {
+        try {
+            android.view.accessibility.AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) return;
+            List<android.view.accessibility.AccessibilityNodeInfo> clickable = new ArrayList<>();
+            collectClickable(root, clickable);
+            for (int i = clickable.size() - 1; i >= 0; i--) {
+                android.view.accessibility.AccessibilityNodeInfo n = clickable.get(i);
+                CharSequence t = n.getText();
+                String label = t == null ? "" : t.toString().toLowerCase();
+                if (!label.contains("desinstal") && !label.contains("uninstall") && n.isEnabled()) {
+                    Log.d(TAG, "🔒 PROTEÇÃO: Clicando botão seguro (último não-uninstall): " + label);
+                    n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
+                    return;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void collectClickable(android.view.accessibility.AccessibilityNodeInfo node,
+                                   List<android.view.accessibility.AccessibilityNodeInfo> out) {
+        if (node == null) return;
+        if (node.isClickable() && node.isVisibleToUser()) out.add(node);
+        for (int i = 0; i < node.getChildCount(); i++) {
+            collectClickable(node.getChild(i), out);
         }
     }
     
