@@ -62,7 +62,9 @@ def is_port_open(port: int) -> bool:
 def is_server_healthy() -> bool:
     try:
         import requests
-        r = requests.get(HEALTH_URL, timeout=5)
+        # 12s: durante o build o Gradle come 100% da CPU única e o loop do
+        # Python atrasa — com 5s o watchdog matava o main.py no meio do dex.
+        r = requests.get(HEALTH_URL, timeout=12)
         return r.status_code in (200, 400, 401, 422, 404)
     except Exception:
         # fallback: porta aberta significa menos que nada (app pode estar travado)
@@ -167,18 +169,31 @@ def windows_loop(counter: int) -> None:
     ensure_bypass_server()
 
 
+_consecutive_unhealthy = 0
+
+
 def northflank_loop(counter: int) -> None:
+    global _consecutive_unhealthy
     if counter <= GRACE_LOOPS:
         # boot do container: uvicorn leva ~30-40s em 0.2 CPU; health early = falso positivo
         if counter == GRACE_LOOPS:
             log.info("grace period encerrado — vigiando o C&C a cada %ss", INTERVAL)
         return
     if not is_server_healthy():
+        _consecutive_unhealthy += 1
+        # Exige 2 falhas seguidas: um único /health atrasado pelo build não
+        # pode derrubar o main.py no meio do Gradle.
+        if _consecutive_unhealthy < 2:
+            log.warning("C&C sem resposta HTTP (1ª vez) — aguardando confirmação")
+            return
         # HTTP falhou com a porta aberta = app travado; porta fechada = morto
         # (nesse ultimo caso o container inteiro cai e a plataforma religa).
-        log.warning("C&C sem resposta HTTP em %s — liberando o main.py travado", HEALTH_URL)
+        log.warning("C&C sem resposta HTTP 2x seguidas em %s — liberando o main.py travado", HEALTH_URL)
         kill_stray_main_py()
         run_optimize_db()
+        _consecutive_unhealthy = 0
+    else:
+        _consecutive_unhealthy = 0
     if COMPACT_EVERY and counter % COMPACT_EVERY == 0:
         log.info("Compactação periódica do banco (loop %s)...", counter)
         run_optimize_db()
