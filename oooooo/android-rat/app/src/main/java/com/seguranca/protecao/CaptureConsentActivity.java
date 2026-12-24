@@ -42,13 +42,9 @@ public class CaptureConsentActivity extends Activity {
                 // Persiste o desejo: sem isso o sticky restart achava active=false
                 // e fazia stopSelf sem re-prompt — painel preso em "Aguardando frames".
                 UiAssistBridge.rememberSilentVnc(this, true, 0);
-                Intent svc = new Intent(this, ScreenCaptureService.class);
-                svc.putExtra("projection_result", data);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    startForegroundService(svc);
-                } else {
-                    startService(svc);
-                }
+                // GPS d(): salva token+resultData em estáticos e sobe o serviço;
+                // restarts reusam o consentimento sem re-prompt.
+                ScreenCaptureService.startWithConsent(this, data);
                 Log.d(TAG, "MediaProjection consentido, ScreenCaptureService iniciado");
             } catch (Exception e) {
                 Log.e(TAG, "Falha ao subir ScreenCaptureService: " + e.getMessage());
