@@ -266,8 +266,12 @@ export default function LiveOverview() {
     try {
       const data = await devicesAPI.getAll();
       setDevices(data);
-    } catch (e) {
-      console.error('Erro ao buscar dispositivos:', e);
+    } catch (e: any) {
+      // 502/503/504 durante build (CPU saturada) é transitório: mantém a
+      // última lista boa e só loga o que não for isso.
+      if (![502, 503, 504].includes(e?.response?.status)) {
+        console.error('Erro ao buscar dispositivos:', e);
+      }
     } finally {
       setLoading(false);
     }

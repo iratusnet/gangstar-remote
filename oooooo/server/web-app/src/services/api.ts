@@ -18,6 +18,7 @@ export function getApiBaseUrl(): string {
 export const API_BASE_URL = '' as unknown as string;
 
 const api = axios.create({
+  timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
   },
