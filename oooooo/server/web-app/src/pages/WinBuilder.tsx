@@ -5,9 +5,14 @@ import {
   CheckCircle, AlertCircle, ArrowLeft, Trash2, Globe,
   Activity, Server, Eye, ShieldCheck
 } from 'lucide-react';
-import { PanelFloorStrip } from '../components/dashboard/PanelTopBar';
+import DashboardSidebar from '../components/dashboard/DashboardSidebar';
+import { PanelTopBarShell, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 import { devicesAPI, winBuilderAPI } from '../services/api';
 import type { Device } from '../types';
+
+interface WinBuilderProps {
+  onLogout: () => void;
+}
 
 const inputCls =
   'w-full h-10 rounded-[8px] border border-[#d4d4d4] bg-white px-3 text-[14px] leading-5 text-[#202223] placeholder-[#9aa0a6] focus:outline-none focus:border-[#303030] focus:ring-1 focus:ring-[#303030]/20 transition-colors';
@@ -15,7 +20,7 @@ const labelCls = 'block text-[13px] leading-5 font-medium text-[#303030] mb-1.5'
 const iconBtnCls =
   'size-9 shrink-0 inline-flex items-center justify-center rounded-[8px] bg-[#f1f2f2] border border-[#e3e3e3] text-[#303030] hover:bg-[#e9ebec] transition-colors cursor-pointer';
 
-export default function WinBuilder() {
+export default function WinBuilder({ onLogout }: WinBuilderProps) {
   const navigate = useNavigate();
   const [c2Host, setC2Host] = useState(window.location.hostname || '192.168.1.10');
   const [c2Port, setC2Port] = useState(window.location.port || '7771');
@@ -144,8 +149,20 @@ export default function WinBuilder() {
   const isLocalhost = c2Host === 'localhost' || c2Host === '127.0.0.1';
 
   return (
-    <>
-      <main className="flex-1 overflow-auto bg-white p-4 sm:p-6 space-y-6">
+    <div className="flex h-screen bg-transparent text-[#202223] font-sans overflow-hidden">
+      <DashboardSidebar
+        onLogout={onLogout}
+        usage={{
+          total: devices.length,
+          online: devices.filter((d) => d.is_online).length,
+          offline: devices.filter((d) => !d.is_online).length,
+          apps: 0,
+        }}
+      />
+
+      <div className="flex-1 flex flex-col h-full overflow-hidden">
+        <PanelTopBarShell thin />
+        <main className="flex-1 overflow-auto bg-white p-4 sm:p-6 space-y-6">
           {/* Header no padrão do front: ícone quadrado + título 20px + status à direita */}
           <div className="flex items-center gap-3 flex-wrap">
             <button
@@ -524,6 +541,7 @@ export default function WinBuilder() {
           </div>
         </main>
         <PanelFloorStrip />
-    </>
+      </div>
+    </div>
   );
 }

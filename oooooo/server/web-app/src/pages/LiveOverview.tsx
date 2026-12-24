@@ -4,7 +4,8 @@ import { devicesAPI } from '../services/api';
 import type { Device } from '../types';
 import DeviceScreen from '../components/DeviceScreen';
 import QuickVNCModal from '../components/dashboard/QuickVNCModal';
-import { PanelFloorStrip } from '../components/dashboard/PanelTopBar';
+import DashboardSidebar from '../components/dashboard/DashboardSidebar';
+import { PanelTopBarShell, PanelFloorStrip } from '../components/dashboard/PanelTopBar';
 import { mapDeviceToCliente, maskIp } from '../utils/mapDeviceToCliente';
 import { 
   Camera, 
@@ -246,10 +247,17 @@ function DeviceMiniCard({ device, hideIps = true, onNavigateToControl, onOpenQui
   );
 }
 
-export default function LiveOverview() {
+export default function LiveOverview({ onLogout }: { onLogout: () => void }) {
   const [devices, setDevices] = useState<Device[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+  
   // QuickVNC Modal Estado
   const [selectedQuickVNCDevice, setSelectedQuickVNCDevice] = useState<Device | null>(null);
 
@@ -278,6 +286,9 @@ export default function LiveOverview() {
     const interval = setInterval(fetchDevices, 3000);
     return () => clearInterval(interval);
   }, [fetchDevices]);
+
+  const onlineCount = devices.filter((d) => d.is_online).length;
+  const offlineCount = devices.filter((d) => !d.is_online).length;
 
   const handleSendModalCommand = async (action: string, payload: any = {}) => {
     if (!selectedDeviceModal) return;
@@ -341,8 +352,22 @@ export default function LiveOverview() {
   };
 
   return (
-    <>
-      <main className="overview-main-frame flex-1 my-1 mr-1 bg-white text-[#1f1f1f] rounded-[16px] overflow-auto">
+    <div className="h-screen w-screen overflow-hidden bg-[#0b0b0a] text-slate-100 flex font-sans antialiased selection:bg-cyan-500 selection:text-black relative z-10">
+      {/* Sidebar Lateral Padrão do Painel */}
+      <DashboardSidebar
+        onLogout={onLogout}
+        isMobile={isMobile}
+        usage={{ total: devices.length, online: onlineCount, offline: offlineCount, apps: 0 }}
+      />
+
+      {/* ÁREA PRINCIPAL DA PÁGINA */}
+      <div className={`flex-1 flex flex-col h-full min-w-0 overflow-hidden bg-transparent relative z-10`}>
+        {/* Header Superior: navbar de cima como tira fina (h-1, espelho da do
+            chão) — só os elementos (pills/botões) moram abaixo do MONITORAMENTO */}
+        <PanelTopBarShell thin />
+
+        {/* Grid dos Cards dos Aparelhos em Tempo Real */}
+        <main className="overview-main-frame flex-1 my-1 mr-1 bg-white text-[#1f1f1f] rounded-[16px] overflow-auto">
 
           {/* ===== HOME IDÊNTICO À REFERÊNCIA (valores exatos do CSS Shopify) ===== */}
           <div className="bg-white text-[#1f1f1f] pb-6 font-sans">
@@ -512,6 +537,7 @@ export default function LiveOverview() {
 
         {/* REFLEXO DA NAVBAR: tira do chão universal (espelho da tira fina do topo) */}
         <PanelFloorStrip />
+      </div>
 
       {/* QUICK VNC MODAL (Ao Clicar em VISUALIZAR) */}
       {selectedQuickVNCDevice && (
@@ -700,6 +726,6 @@ export default function LiveOverview() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

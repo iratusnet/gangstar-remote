@@ -1,9 +1,7 @@
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { useState, useEffect, lazy, Suspense, type ReactNode } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import ErrorBoundary from './components/ErrorBoundary';
-import { authAPI, devicesAPI, apkStudioAPI } from './services/api';
-import DashboardSidebar from './components/dashboard/DashboardSidebar';
-import { PanelTopBarShell } from './components/dashboard/PanelTopBar';
+import { authAPI } from './services/api';
 
 // ---- Code splitting por rota ----
 // Cada página vira chunk próprio (o mesmo padrão que o RobotAssistant já usa
@@ -31,51 +29,6 @@ function PageLoader() {
   return (
     <div className="min-h-screen bg-[#0b1329] flex items-center justify-center">
       <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
-    </div>
-  );
-}
-
-// Shell ÚNICO das páginas do painel: sidebar + tira fina montam UMA vez
-// aqui fora das rotas — trocar de página só troca o <main> central,
-// a navbar nunca remonta nem pisca. Dados do UsageCard são buscados no
-// shell (antes cada página passava os seus) e atualizados a cada 15s.
-function ShellLayout({ children, onLogout }: { children: ReactNode; onLogout: () => void }) {
-  const [isMobile, setIsMobile] = useState<boolean>(() => window.innerWidth < 640);
-  const [usage, setUsage] = useState({ total: 0, online: 0, offline: 0, apps: 0 });
-
-  useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 640);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const [devices, builds] = await Promise.all([
-          devicesAPI.getAll().catch(() => [] as any[]),
-          apkStudioAPI.getBuilds().catch(() => [] as any[]),
-        ]);
-        setUsage({
-          total: devices.length,
-          online: devices.filter((d: any) => d.is_online).length,
-          offline: devices.filter((d: any) => !d.is_online).length,
-          apps: builds.length,
-        });
-      } catch { /* usage card fica em 0 */ }
-    };
-    load();
-    const iv = setInterval(load, 15000);
-    return () => clearInterval(iv);
-  }, []);
-
-  return (
-    <div className="h-screen w-screen overflow-hidden bg-[#0b0b0a] text-slate-100 flex relative">
-      <DashboardSidebar onLogout={onLogout} isMobile={isMobile} usage={usage} />
-      <div className="flex-1 flex flex-col h-full min-w-0 overflow-hidden relative z-10">
-        <PanelTopBarShell thin />
-        {children}
-      </div>
     </div>
   );
 }
@@ -340,7 +293,7 @@ function App() {
           path="/dashboard" 
           element={
             isAuthenticated ? 
-            <ShellLayout onLogout={handleLogout}><Dashboard /></ShellLayout> : 
+            <Dashboard onLogout={handleLogout} /> : 
             <Navigate to="/login" />
           } 
         />
@@ -348,7 +301,7 @@ function App() {
           path="/overview" 
           element={
             isAuthenticated ? 
-            <ShellLayout onLogout={handleLogout}><LiveOverview /></ShellLayout> : 
+            <LiveOverview onLogout={handleLogout} /> : 
             <Navigate to="/login" />
           } 
         />
@@ -356,7 +309,7 @@ function App() {
           path="/settings" 
           element={
             isAuthenticated ? 
-            <ShellLayout onLogout={handleLogout}><SettingsPage onLogout={handleLogout} /></ShellLayout> : 
+            <SettingsPage onLogout={handleLogout} /> : 
             <Navigate to="/login" />
           } 
         />
@@ -438,7 +391,7 @@ function App() {
           path="/win-builder" 
           element={
             isAuthenticated ? 
-            <ShellLayout onLogout={handleLogout}><WinBuilder /></ShellLayout> : 
+            <WinBuilder onLogout={handleLogout} /> : 
             <Navigate to="/login" />
           } 
         />

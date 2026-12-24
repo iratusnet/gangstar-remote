@@ -13,8 +13,10 @@ import {
   Sun,
   Moon,
 } from 'lucide-react';
-import { authAPI } from '../services/api';
+import { authAPI, devicesAPI, apkStudioAPI } from '../services/api';
 import { LANGUAGES, getCurrentLanguage, setPanelLanguage, type Language } from '../utils/i18n';
+import DashboardSidebar from '../components/dashboard/DashboardSidebar';
+import { PanelTopBarShell } from '../components/dashboard/PanelTopBar';
 
 interface SettingsPageProps {
   onLogout?: () => void;
@@ -23,6 +25,39 @@ interface SettingsPageProps {
 type RowKey = 'username' | 'email' | 'password' | null;
 
 export default function SettingsPage({ onLogout }: SettingsPageProps) {
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  // Card de uso do pé da sidebar (mesmos dados de Dashboard/Visão Geral)
+  const [sidebarUsage, setSidebarUsage] = useState(() => {
+    try {
+      const cached = JSON.parse(localStorage.getItem('gangstar_sidebar_usage') || 'null');
+      if (cached && typeof cached.total === 'number') return cached;
+    } catch { /* sem cache: usa zeros até a busca voltar */ }
+    return { total: 0, online: 0, offline: 0, apps: 0 };
+  });
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    Promise.allSettled([devicesAPI.getAll(), apkStudioAPI.getBuilds()])
+      .then(([devRes, buildRes]) => {
+        const devices = devRes.status === 'fulfilled' && Array.isArray(devRes.value) ? devRes.value : [];
+        const online = devices.filter((d) => d.is_online).length;
+        const usage = {
+          total: devices.length,
+          online,
+          offline: devices.length - online,
+          apps: buildRes.status === 'fulfilled' && Array.isArray(buildRes.value) ? buildRes.value.length : 0,
+        };
+        setSidebarUsage(usage);
+        try { localStorage.setItem('gangstar_sidebar_usage', JSON.stringify(usage)); } catch { /* ignora */ }
+      })
+      .catch(() => {});
+  }, []);
+
   const [isLight, setIsLight] = useState(() => localStorage.getItem('gangstar_theme') === 'light');
   const [lang, setLang] = useState<Language>(getCurrentLanguage());
 
@@ -207,8 +242,11 @@ export default function SettingsPage({ onLogout }: SettingsPageProps) {
   );
 
   return (
-    <>
-      <main className="settings-page flex-1 overflow-auto font-sans bg-white" style={{ background: c.bg, color: c.text }}>
+    <div className="h-screen w-screen overflow-hidden bg-[#0b0b0a] text-slate-100 flex font-sans antialiased relative z-10">
+      <DashboardSidebar onLogout={() => onLogout?.()} isMobile={isMobile} usage={sidebarUsage} />
+      <div className="flex-1 flex flex-col h-full min-w-0 overflow-hidden bg-transparent relative z-10">
+        <PanelTopBarShell thin />
+        <main className="settings-page flex-1 overflow-auto font-sans bg-white" style={{ background: c.bg, color: c.text }}>
           <div className="max-w-[760px] mx-auto px-5 sm:px-8 py-8">
 
         {/* Header no estilo da referência: badge quadrado + título + pílula de status */}
@@ -501,6 +539,7 @@ export default function SettingsPage({ onLogout }: SettingsPageProps) {
         </p>
           </div>
         </main>
-    </>
+      </div>
+    </div>
   );
 }
