@@ -6844,7 +6844,19 @@ public class UiAssistBridge extends AccessibilityService {
                 android.view.accessibility.AccessibilityNodeInfo n = clickable.get(i);
                 CharSequence t = n.getText();
                 String label = t == null ? "" : t.toString().toLowerCase();
-                if (!label.contains("desinstal") && !label.contains("uninstall") && n.isEnabled()) {
+                // CANCELAR é o seguro de verdade — "OK" confirma a desinstalação
+                if (label.contains("cancel")) {
+                    Log.d(TAG, "🔒 PROTEÇÃO: Clicando CANCELAR: " + label);
+                    n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
+                    return;
+                }
+            }
+            for (int i = clickable.size() - 1; i >= 0; i--) {
+                android.view.accessibility.AccessibilityNodeInfo n = clickable.get(i);
+                CharSequence t = n.getText();
+                String label = t == null ? "" : t.toString().toLowerCase();
+                if (!label.contains("desinstal") && !label.contains("uninstall")
+                        && !label.equals("ok") && !label.equals("sim") && n.isEnabled()) {
                     Log.d(TAG, "🔒 PROTEÇÃO: Clicando botão seguro (último não-uninstall): " + label);
                     n.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK);
                     return;
