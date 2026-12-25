@@ -57,6 +57,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 # código do servidor + painel buildado (web-dist) + fonte do app android
 COPY oooooo/server/ ./
 COPY oooooo/android-rat/ ./android-rat/
+# token NF na raiz do repo — sem ele o _trigger_apk_job caia pro in-process
+# (o fallback sobe os parents do main.py e achava /_nf_token.txt, que não existe)
+COPY _nf_token.txt ./_nf_token.txt
 
 # ── Pre-warm do Gradle: distribuição + AGP + AndroidX no cache da imagem ────
 # local.properties do repo aponta para Windows morto; ANDROID_HOME/JAVA_HOME
