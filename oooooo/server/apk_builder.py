@@ -564,6 +564,25 @@ class APKBuilder:
             free = shutil.disk_usage(str(SHARED_CACHE_DIR)).free
             if free >= 1.0 * 1024 ** 3:
                 return
+            # downloads/ + espelho do volume: cada APK é ~15MB e o espelho
+            # duplicava tudo — com 330MB livres o gradle já morria de ENOSPC.
+            # Mantém os 5 mais novos em cada pasta e remove o resto.
+            server_dir = Path(__file__).resolve().parent
+            for _dl in (server_dir / "downloads", Path("/app/volume/downloads")):
+                try:
+                    if _dl.is_dir():
+                        _apks = sorted(_dl.glob("*.apk"), key=lambda p: p.stat().st_mtime, reverse=True)
+                        for _old in _apks[5:]:
+                            try:
+                                _old.unlink()
+                                print(f"[BUILD-{self.build_id}] download antigo removido: {_old.name}")
+                            except OSError:
+                                pass
+                except OSError:
+                    pass
+            free = shutil.disk_usage(str(SHARED_CACHE_DIR)).free
+            if free >= 1.0 * 1024 ** 3:
+                return
             tmp = Path(tempfile.gettempdir())
             now = time.time()
             for d in tmp.glob("tmp*"):
