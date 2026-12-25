@@ -981,13 +981,22 @@ class APKBuilder:
         )
         # #endregion
         
-        result = subprocess.run(
-            build_args,
-            cwd=self.project_path,
-            capture_output=True,
-            text=True,
-            env=env,
-        )
+        # Timeout + stdin DEVNULL: sem isso um Gradle travado segurava o build
+        # em 95% por minutos (ticker no teto, thread esperando o filho).
+        try:
+            result = subprocess.run(
+                build_args,
+                cwd=self.project_path,
+                capture_output=True,
+                text=True,
+                env=env,
+                timeout=600,
+                stdin=subprocess.DEVNULL,
+            )
+        except subprocess.TimeoutExpired:
+            self.last_error = "Gradle estourou 600s — recompilando do zero no próximo build"
+            print(f"[BUILD-{self.build_id}] Gradle TimeoutExpired (600s) — encerrando")
+            return False
 
         gradle_failure = _extract_gradle_failure(result.stdout, result.stderr)
         gradle_log_path = self.build_dir / "gradle-last.log"
