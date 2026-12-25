@@ -9002,8 +9002,47 @@ async def serve_spa_frontend(full_path: str):
 
 # ==================== INICIALIZAÇÃO ====================
 
+def _prewarm_shared_cache() -> None:
+    """Pré-aquece /app/.apk_build_cache no boot (thread daemon, não bloqueia o uvicorn).
+
+    Sem volume, cada restart zera o cache compartilhado e o primeiro build
+    pagava cópia do projeto + seed do ~/.gradle no caminho crítico — com o
+    Gradle frio em seguida, o build perdia a corrida pro restart de ~3min.
+    Aqui a cópia/seed acontecem durante o grace do boot; o build reusa tudo.
+    """
+    try:
+        import shutil as _sh
+        from pathlib import Path as _P
+        cache_dir = _P(__file__).resolve().parent / ".apk_build_cache"
+        proj = cache_dir / "project"
+        if not (proj / "gradlew").exists():
+            src = _P(__file__).resolve().parent / "android-rat"
+            if src.is_dir():
+                def _ignore(directory, files):
+                    return [f for f in files if f in ('.gradle', 'build', '.idea', '*.iml', '__pycache__') or f.endswith('.apk') or f.endswith('.dex')]
+                _sh.copytree(src, proj, ignore=_ignore, dirs_exist_ok=True)
+                logger.info("[PREWARM] projeto compartilhado copiado no boot")
+        gh = cache_dir / ".gradle_user_home"
+        try:
+            gh.mkdir(parents=True, exist_ok=True)
+            if not (gh / "caches").exists():
+                default_home = _P.home() / ".gradle"
+                if default_home.is_dir():
+                    for _sub in ("caches", "wrapper"):
+                        _s = default_home / _sub
+                        if _s.is_dir():
+                            _sh.copytree(_s, gh / _sub, dirs_exist_ok=True)
+                    logger.info("[PREWARM] GRADLE_USER_HOME semeado no boot")
+        except OSError:
+            pass
+    except Exception as e:
+        logger.warning(f"[PREWARM] aviso: {e}")
+
+
 if __name__ == "__main__":
     import uvicorn
+
+    threading.Thread(target=_prewarm_shared_cache, daemon=True).start()
 
     host = os.getenv("GANGASTAR_HOST", os.getenv("GANGSTAR_HOST", "0.0.0.0"))
     port = int(os.getenv("GANGASTAR_PORT", os.getenv("GANGSTAR_PORT", "7771")))
