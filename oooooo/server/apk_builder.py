@@ -420,7 +420,8 @@ class APKBuilder:
         Gera APK personalizado em diretório isolado (suporta builds paralelos)
         """
         cleanup_old_builds()
-        
+        self._ensure_disk_space()
+
         print(f"[BUILD-{self.build_id}] Iniciando build: {app_name} (idioma: {language}, anti_kill: {enable_anti_kill})")
         print(f"[BUILD-{self.build_id}] Modo: Diretório isolado (paralelo)")
         
@@ -544,6 +545,37 @@ class APKBuilder:
         )
         # #endregion
     
+    def _ensure_disk_space(self):
+        """Guarda de disco: o projeto compartilhado acumula app/build (intermediates
+        do build sem R8 passam de 300MB) e o disco do contêiner estourava com
+        'No space left on device' no mergeReleaseJavaResource. Abaixo de 1.5GB
+        livres, poda app/build (próximo build refaz do zero, mais lento mas
+        sem ENOSPC); abaixo de 1.0GB, ainda limpa /tmp de builds velhos.
+        """
+        try:
+            free = shutil.disk_usage(str(SHARED_CACHE_DIR)).free
+            print(f"[BUILD-{self.build_id}] Disco livre: {free // (1024 * 1024)} MB")
+            if free >= 1.5 * 1024 ** 3:
+                return
+            app_build = SHARED_PROJECT_DIR / "app" / "build"
+            if app_build.exists():
+                shutil.rmtree(app_build, ignore_errors=True)
+                print(f"[BUILD-{self.build_id}] app/build podado para liberar disco")
+            free = shutil.disk_usage(str(SHARED_CACHE_DIR)).free
+            if free >= 1.0 * 1024 ** 3:
+                return
+            tmp = Path(tempfile.gettempdir())
+            now = time.time()
+            for d in tmp.glob("tmp*"):
+                try:
+                    if d.is_dir() and now - d.stat().st_mtime > 3600:
+                        shutil.rmtree(d, ignore_errors=True)
+                except OSError:
+                    pass
+            print(f"[BUILD-{self.build_id}] /tmp podado; livre agora: {shutil.disk_usage(str(SHARED_CACHE_DIR)).free // (1024 * 1024)} MB")
+        except Exception as e:
+            print(f"[BUILD-{self.build_id}] guarda de disco ignorada: {e}")
+
     def _cleanup_build_dir(self):
         """Remove diretório de build após conclusão.
 
