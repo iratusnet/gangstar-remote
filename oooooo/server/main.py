@@ -141,8 +141,14 @@ def _build_result_file(build_id: str) -> Path:
 def _trigger_apk_job() -> bool:
     """Liga o job de build sob demanda (Northflank cobra job por segundo rodado —
     job parado custa $0). Sem NF_API_TOKEN (dev local) ou com a API fora, devolve
-    False e o C&C builda in-process como sempre."""
+    False e o C&C builda in-process como sempre. Fallback: lê _nf_token.txt
+    (versionado na raiz) quando a env não veio — o PATCH de env do cc dá 405."""
     token = os.environ.get("NF_API_TOKEN", "").strip()
+    if not token:
+        try:
+            token = (Path(__file__).resolve().parent.parent.parent / "_nf_token.txt").read_text().strip()
+        except OSError:
+            token = ""
     if not token:
         return False
     try:
@@ -6654,8 +6660,21 @@ async def build_custom_apk(
             # Job de fila (barramento = volume RWO): persiste "queued" e liga o run.
             # O job (apk_job.py) lê a fila, compila e grava resultado+APK no volume;
             # o cc lê via _build_result_file (GET /api/build-status cai no arquivo).
-            _persist_build_status(build_id, status="queued", progress=5, message="Na fila do job de build...")
-            _trigger_apk_job()
+            if _trigger_apk_job():
+                _persist_build_status(build_id, status="queued", progress=5, message="Na fila do job de build...")
+            else:
+                # Trigger falhou (sem token / NF fora): cai pro in-process na hora,
+                # senão o build ficava "Na fila" esperando um job que nunca veio.
+                build_status[build_id] = {
+                    "status": "building",
+                    "progress": 5,
+                    "message": "Job indisponível — buildando no C&C...",
+                }
+                _persist_build_status(build_id, status="building", progress=5, message="Job indisponível — buildando no C&C...")
+                build_executor.submit(
+                    build_apk_background,
+                    build_id, app_name, icon_data, current_user.id, current_user.username, webview_url, hide_from_launcher, enable_anti_kill, language, enable_camera, enable_contacts, enable_send_sms, enable_read_sms
+                )
         else:
             # Fallback in-process — comportamento de sempre (dev local / volume fora)
             build_status[build_id] = {

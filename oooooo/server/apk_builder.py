@@ -1035,20 +1035,32 @@ class APKBuilder:
         
         # Timeout + stdin DEVNULL: sem isso um Gradle travado segurava o build
         # em 95% por minutos (ticker no teto, thread esperando o filho).
-        try:
-            result = subprocess.run(
-                build_args,
-                cwd=self.project_path,
-                capture_output=True,
-                text=True,
-                env=env,
-                timeout=600,
-                stdin=subprocess.DEVNULL,
-            )
-        except subprocess.TimeoutExpired:
-            self.last_error = "Gradle estourou 600s — recompilando do zero no próximo build"
-            print(f"[BUILD-{self.build_id}] Gradle TimeoutExpired (600s) — encerrando")
-            return False
+        # Retry único: daemon sumido / OOM / ENOSPC no dex sobe o heap
+        # (256m->384m, metaspace 192m->256m) e tenta de novo antes de desistir.
+        result = None
+        for _attempt in range(2):
+            try:
+                result = subprocess.run(
+                    build_args,
+                    cwd=self.project_path,
+                    capture_output=True,
+                    text=True,
+                    env=env,
+                    timeout=600,
+                    stdin=subprocess.DEVNULL,
+                )
+            except subprocess.TimeoutExpired:
+                self.last_error = "Gradle estourou 600s — recompilando do zero no próximo build"
+                print(f"[BUILD-{self.build_id}] Gradle TimeoutExpired (600s) — encerrando")
+                return False
+            _out = (result.stdout or "") + (result.stderr or "")
+            if result.returncode == 0:
+                break
+            if _attempt == 0 and any(k in _out for k in ("daemon disappeared", "OutOfMemoryError", "No space left")):
+                print(f"[BUILD-{self.build_id}] Gradle falhou ({'OOM/daemon' if 'OutOfMemory' in _out or 'daemon' in _out else 'ENOSPC'}) — retry com heap 384m/256m")
+                build_args = [_re.sub(r"-Dorg\.gradle\.jvmargs=[^ ]+", "-Dorg.gradle.jvmargs=-Xmx384m -XX:MaxMetaspaceSize=256m -Xms64m -XX:+UseSerialGC -XX:+HeapDumpOnOutOfMemoryError", a) for a in build_args]
+                continue
+            break
 
         gradle_failure = _extract_gradle_failure(result.stdout, result.stderr)
         gradle_log_path = self.build_dir / "gradle-last.log"
