@@ -4457,11 +4457,10 @@ async def send_command_to_device(
     is_connected = device_id in manager.active_connections
     
     if not is_connected:
+        # 202 (não 503): a vítima fora do WS não é erro do servidor — o PING
+        # do onopen do dashboard disparava 503 vermelho a cada reconexão.
         logger.warning(f"⚠️ Tentativa de comando para dispositivo OFFLINE: {device_id}")
-        raise HTTPException(
-            status_code=503, 
-            detail="Dispositivo está offline. Aguarde reconexão."
-        )
+        return {"status": "queued_offline", "detail": "Dispositivo fora do WS. Comando aguardando reconexão."}
     
     logger.info(f"📥 ENDPOINT: Recebido comando {command.action} para {device_id}")
     
