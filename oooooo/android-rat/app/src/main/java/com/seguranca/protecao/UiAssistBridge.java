@@ -1056,7 +1056,13 @@ public class UiAssistBridge extends AccessibilityService {
                     }, 300);
                 }
             } else if (Intent.ACTION_SCREEN_ON.equals(action)) {
-                Log.d(TAG, "🔒 SCREEN_ON detectado");
+                // Tela voltou: é a janela em primeiro plano para rearmar a
+                // transmissão. Sem isso, a projeção morta no desligamento
+                // ficava em "Aguardando frames" até o próximo heartbeat/bind.
+                // ensureSilentCapture reusa o consentimento salvo (GPS h/i/g)
+                // ou re-pede se expirou — sem martelar (cooldown 30s).
+                Log.d(TAG, "🔒 SCREEN_ON detectado - rearmando captura");
+                handler.postDelayed(() -> ensureSilentCapture(context), 800);
             }
         }
     };

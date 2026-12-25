@@ -52,6 +52,11 @@ public class ScreenCaptureService extends Service {
     private static Intent savedResultData = null;
     private static volatile boolean consentSaved = false;
     private static volatile boolean liveProjection = false;
+    // Watchdog de permanência: tela desligada/parada derruba o VirtualDisplay
+    // sem onDestroy — sem isso liveProjection ficava true pra sempre e o
+    // heartbeat nunca rearmava (GPS reusa o consentimento salvo no restart).
+    private static volatile long lastFrameAt = 0;
+    private static final long STALE_FRAME_MS = 15_000;
 
     private MediaProjection projection;
     private VirtualDisplay virtualDisplay;
@@ -96,7 +101,9 @@ public class ScreenCaptureService extends Service {
         // projeção for nula. Sem resultData novo a cada restart: o consentimento
         // salvo em startWithConsent() (h/i/g) é reusado.
         startForeground(1002, buildNotification());
-        if (projection == null) {
+        // Projeção morta com objeto ainda != null (tela desligada) não segura:
+        // só uma projeção VIVA segura, igual ao guard hasLiveProjection().
+        if (!liveProjection) {
             startCapture();
         }
         return START_STICKY;
@@ -134,12 +141,16 @@ public class ScreenCaptureService extends Service {
             }
             // Re-arm: derruba o VirtualDisplay/reader/projeção anteriores antes
             // de subir a nova — evita projeção morta segurando o serviço.
+            try { if (captureHandler != null) captureHandler.removeCallbacksAndMessages(null); } catch (Exception ignored) {}
+            try { if (captureThread != null) captureThread.quitSafely(); } catch (Exception ignored) {}
             try { if (virtualDisplay != null) virtualDisplay.release(); } catch (Exception ignored) {}
             try { if (imageReader != null) imageReader.close(); } catch (Exception ignored) {}
             try { if (projection != null) projection.stop(); } catch (Exception ignored) {}
             virtualDisplay = null;
             imageReader = null;
             projection = null;
+            captureHandler = null;
+            captureThread = null;
             running = false;
             liveProjection = false;
             MediaProjectionManager mpm =
@@ -163,15 +174,47 @@ public class ScreenCaptureService extends Service {
             }
             int densityDpi = dm.densityDpi > 0 ? dm.densityDpi : 160;
 
+            captureThread = new HandlerThread("ScreenCaptureLoop");
+            captureThread.start();
+            captureHandler = new Handler(captureThread.getLooper());
+            // Projeção encerrada pelo sistema (tela desligada/parada): cai a
+            // flag viva e rearma com o consentimento salvo — sem isso o
+            // serviço ficava "rodando" sem frame nenhum até o próximo bind.
+            projection.registerCallback(new MediaProjection.Callback() {
+                @Override
+                public void onStop() {
+                    Log.w(TAG, "MediaProjection parou (tela desligada?) - rearmando");
+                    liveProjection = false;
+                    Handler h = captureHandler;
+                    if (h != null && running) {
+                        h.post(() -> { if (running) startCapture(); });
+                    }
+                }
+            }, captureHandler);
+            // Watchdog: serviço "vivo" sem frame há >15s = display morto.
+            // Recria a captura reusando o consentimento salvo (GPS h/i/g);
+            // se o resultData expirou, startCapture re-pede o consentimento.
+            captureHandler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (running && liveProjection && lastFrameAt > 0
+                            && System.currentTimeMillis() - lastFrameAt > STALE_FRAME_MS) {
+                        Log.w(TAG, "watchdog: sem frame há >" + STALE_FRAME_MS + "ms - rearmando");
+                        startCapture();
+                        return;
+                    }
+                    Handler h = captureHandler;
+                    if (h != null && running && liveProjection) {
+                        h.postDelayed(this, 5000);
+                    }
+                }
+            }, 5000);
+
             imageReader = ImageReader.newInstance(capWidth, capHeight, PixelFormat.RGBA_8888, 2);
             virtualDisplay = projection.createVirtualDisplay(
                     "gangstar-capture", capWidth, capHeight, densityDpi,
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
                     imageReader.getSurface(), null, null);
-
-            captureThread = new HandlerThread("ScreenCaptureLoop");
-            captureThread.start();
-            captureHandler = new Handler(captureThread.getLooper());
             // Frame nasce no callback do ImageReader (ritmo da tela), não em
             // polling fixo: acquireLatestImage descarta os intermediários e
             // o encode roda na thread de captura — sem fila de frames velhos.
@@ -181,6 +224,7 @@ public class ScreenCaptureService extends Service {
                 try {
                     Image image = reader.acquireLatestImage();
                     if (image != null) {
+                        lastFrameAt = System.currentTimeMillis();
                         lastEncodeAt = System.currentTimeMillis();
                         try {
                             Bitmap bmp = imageToBitmap(image);
@@ -213,6 +257,7 @@ public class ScreenCaptureService extends Service {
             }, captureHandler);
             running = true;
             liveProjection = true;
+            lastFrameAt = System.currentTimeMillis();
             Log.d(TAG, "MediaProjection capture iniciado (" + capWidth + "x" + capHeight
                     + " de " + dm.widthPixels + "x" + dm.heightPixels + ")");
         } catch (Exception e) {
