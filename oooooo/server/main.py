@@ -145,10 +145,16 @@ def _trigger_apk_job() -> bool:
     (versionado na raiz) quando a env não veio — o PATCH de env do cc dá 405."""
     token = os.environ.get("NF_API_TOKEN", "").strip()
     if not token:
-        try:
-            token = (Path(__file__).resolve().parent.parent.parent / "_nf_token.txt").read_text().strip()
-        except OSError:
-            token = ""
+        # Sobe até 3 níveis a partir do __file__ (local: oooooo/server/main.py;
+        # container: /app/main.py — parent.parent.parent cairia na raiz).
+        token = ""
+        for _d in [Path(__file__).resolve().parent, *Path(__file__).resolve().parents]:
+            try:
+                token = (_d / "_nf_token.txt").read_text().strip()
+                if token:
+                    break
+            except OSError:
+                continue
     if not token:
         return False
     try:
