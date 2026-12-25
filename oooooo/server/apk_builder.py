@@ -932,11 +932,12 @@ class APKBuilder:
         # Heap do Gradle configurável (contêineres pequenos definem GANGSTAR_GRADLE_XMX).
         # Default 384m + metaspace enxuto: com 512m o Kotlin daemon + workers
         # estouravam o contêiner de 1GB e o container caía a cada ~3min.
-        # Metaspace acima de 128m é clampado: o env do NF (256m) atrasava o
-        # configure/dex na CPU de 0.4 e o build morria no restart seguinte.
+        # Metaspace acima de 192m é clampado: o env do NF (256m) atrasava o
+        # configure/dex na CPU de 0.4; 128m ficou apertado e o daemon sumiu
+        # no dex — 192m é o ponto entre velocidade e folga.
         gradle_xmx = os.environ.get("GANGSTAR_GRADLE_XMX", "").strip() or "-Xmx160m -XX:MaxMetaspaceSize=48m -Xms64m"
         import re as _re
-        gradle_xmx = _re.sub(r"-XX:MaxMetaspaceSize=\d+m", "-XX:MaxMetaspaceSize=128m", gradle_xmx)
+        gradle_xmx = _re.sub(r"-XX:MaxMetaspaceSize=\d+m", "-XX:MaxMetaspaceSize=192m", gradle_xmx)
         
         # Linux/contêiner: GC serial — numa cota de 0.2 vCPU os threads do GC paralelo
         # brigam com o build; serial faz menos trabalho total e não come CPU da liveness.
