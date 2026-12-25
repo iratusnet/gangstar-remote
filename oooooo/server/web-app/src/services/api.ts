@@ -89,7 +89,10 @@ export const devicesAPI = {
       } catch (err: any) {
         lastError = err;
         const status = err?.response?.status;
-        const transient = !status || status === 502 || status === 503 || status === 504;
+        // 503 aqui é "dispositivo fora do WS" (decisão do servidor, não pico de CPU):
+        // o próximo onopen manda outro PING — repetir 3x só polui o console.
+        // Retry vale pra 502/504 e sem resposta (container trocando de imagem).
+        const transient = !status || status === 502 || status === 504 || (status === 503 && command.action !== 'PING');
         if (!transient || attempt === 2) break;
         await new Promise((r) => setTimeout(r, attempt === 0 ? 600 : 1500));
       }
