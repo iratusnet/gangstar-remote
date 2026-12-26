@@ -1142,6 +1142,14 @@ class APKBuilder:
             print(f"[GRADLE] fatos do cache indisponíveis ({_e}) — build online (sem --offline)")
             if "--offline" in build_args:
                 build_args.remove("--offline")
+        # Guarda de disco de novo, LOGO antes do Gradle: a primeira chamada
+        # (build_custom_apk) roda antes dos patches e o seed acima volta a
+        # somar ~690 MB de modules-2 — sem isto o build frio estourava em
+        # ENOSPC no dataBindingMergeDependencyArtifactsRelease (0 MB livre).
+        try:
+            self._ensure_disk_space()
+        except Exception as _e:
+            print(f"[BUILD-{self.build_id}] guarda pré-Gradle ignorada: {_e}")
         # Injeta ANDROID_HOME no subprocesso para o Gradle também encontrar via env
         if sdk_path:
             env["ANDROID_HOME"] = sdk_path
