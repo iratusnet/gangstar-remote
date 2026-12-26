@@ -1057,20 +1057,23 @@ class APKBuilder:
             # 1ª vez: semeia do ~/.gradle da imagem (tem o plugin 8.2.0 já
             # resolvido) — sem isso o --offline falha no marker do plugin.
             _default_home = Path.home() / ".gradle"
-            if not (_gradle_user_home / "caches").exists() and _default_home.is_dir():
+            _agp_marker = (_gradle_user_home / "caches" / "modules-2" / "files-2.1" / "com.android.application" / "com.android.application.gradle.plugin")
+            if not _agp_marker.exists() and _default_home.is_dir():
                 # Seed SELETIVO: o job tem só 1 GB de ephemeral e o caches/
                 # inteiro do pré-warm estourava o disco no 1º build. Copia só
-                # o grupo do plugin AGP (o resto baixa online, ~30 MB).
+                # os grupos do plugin AGP (o resto baixa online, ~30 MB).
+                # O marker 'com.android.application' vai junto — sem ele o
+                # --offline fura em 'Plugin [id: com.android.application]'.
                 _caches_src = _default_home / "caches"
                 _caches_dst = _gradle_user_home / "caches"
                 _files_src = _caches_src / "modules-2" / "files-2.1"
                 if _files_src.is_dir():
-                    for _grp in ("com.android.tools.build", "com.android.tools"):
+                    for _grp in ("com.android.tools.build", "com.android.tools", "com.android.application"):
                         _g = _files_src / _grp
                         if _g.is_dir():
                             shutil.copytree(_g, _caches_dst / "modules-2" / "files-2.1" / _grp, dirs_exist_ok=True)
                 _wrapper_src = _default_home / "wrapper"
-                if _wrapper_src.is_dir():
+                if _wrapper_src.is_dir() and not (_gradle_user_home / "wrapper").exists():
                     shutil.copytree(_wrapper_src, _gradle_user_home / "wrapper", dirs_exist_ok=True)
                 print(f"[GRADLE] Cache AGP semeado de {_default_home}")
             _gradle_user_home_ready = (_gradle_user_home / "caches" / "modules-2").exists()
