@@ -9,9 +9,11 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from build_progress import (  # noqa: E402
+    HEARTBEAT_SEC,
     progress_for_elapsed,
     scale_progress,
     stage_message,
+    ticker_should_emit,
 )
 
 
@@ -46,6 +48,24 @@ class TestScaleAndMessage(unittest.TestCase):
 
     def test_scale_padrao_e_identidade(self):
         self.assertEqual(scale_progress(71), 71)
+
+class TestTickerHeartbeat(unittest.TestCase):
+    def test_primeira_emissao_e_mudanca_de_pct(self):
+        self.assertTrue(ticker_should_emit(30, None, 0.0, 0.0))
+        self.assertTrue(ticker_should_emit(49, 30, 60.0, 59.0))
+
+    def test_pct_saturado_emite_pelo_heartbeat(self):
+        # B4BD3D84: curva em 94% apos ~12min, dedupe por % silenciou o
+        # ticker, a lease de 180s expirou e outro run recomeçou o build.
+        self.assertEqual(progress_for_elapsed(800), 94)
+        self.assertEqual(progress_for_elapsed(900), 94)
+        self.assertFalse(ticker_should_emit(94, 94, 829.0, 800.0))  # <30s
+        self.assertTrue(ticker_should_emit(94, 94, 830.0, 800.0))   # 30s
+        self.assertTrue(ticker_should_emit(94, 94, 900.0, 800.0))
+
+    def test_heartbeat_bem_abaixo_da_lease(self):
+        from build_queue import LEASE_SEC  # noqa: E402
+        self.assertLessEqual(HEARTBEAT_SEC * 3, LEASE_SEC)
 
     def test_mensagem_tem_tempo_decorrido_e_nao_inventa_etapa(self):
         msg = stage_message(245)

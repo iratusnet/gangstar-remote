@@ -23,6 +23,20 @@ import math
 START_PCT = 30
 CEILING_PCT = 95  # teto assintotico: done real e 100, nunca o ticker
 _TAU_SEC = 180.0
+# Emit periodico mesmo com o % saturado: a curva chega em 94% apos ~12min e
+# o dedupe por % so parava de emitir — sem emit o heartbeat da lease de
+# 180s morria e outro run re-agarrrava o build vivo. 30s < lease/3.
+HEARTBEAT_SEC = 30.0
+
+
+def ticker_should_emit(pct: int, last_pct, elapsed_sec: float, last_emit_sec: float) -> bool:
+    """Emitir se o % mudou OU se o heartbeat venceu (30s sem emit).
+
+    `last_pct` None = primeira emissao. Sem o ramo do tempo, builds de
+    >12min congelavam o painel em 94% e perdiam a lease (B4BD3D84)."""
+    if last_pct is None or pct != last_pct:
+        return True
+    return elapsed_sec - last_emit_sec >= HEARTBEAT_SEC
 
 
 def progress_for_elapsed(elapsed_sec: float) -> int:

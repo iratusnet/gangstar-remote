@@ -78,24 +78,34 @@ REPORT_MIN_INTERVAL_SEC = 4.0  # throttle dos POSTs de progresso (done/error pos
 HTTP_TIMEOUT_SEC = 20.0
 
 
+_WRITE_LOCK = threading.Lock()
+
+
 def _result_path(build_id: str) -> Path:
     return RESULTS / f"{build_id}.json"
 
 
 def write_result(build_id: str, **kw) -> None:
-    """Escreve o resultado de forma atômica (tmp -> rename) para o C&C ler sem rasgar."""
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    path = _result_path(build_id)
-    data = {}
-    if path.exists():
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except Exception:
-            data = {}
-    data.update(kw)
-    tmp = path.with_name(path.stem + ".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, path)
+    """Escreve o resultado de forma atômica (tmp -> rename) para o C&C ler sem rasgar.
+
+    Ticker e on_stage emitem em threads diferentes para o MESMO build_id:
+    sem lock, dois leem o mesmo json, o 2o os.replace() apaga o .tmp do 1o
+    e o 1o morria com FileNotFoundError (visto nos logs do B04B9A9F).
+    Lock + tmp por thread: nenhum emit perde o outro, nenhum replace quebra.
+    """
+    with _WRITE_LOCK:
+        RESULTS.mkdir(parents=True, exist_ok=True)
+        path = _result_path(build_id)
+        data = {}
+        if path.exists():
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:
+                data = {}
+        data.update(kw)
+        tmp = path.with_name(f"{path.stem}.{threading.get_ident()}.tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, path)
 
 
 def _start_ticker(build_id: str, stop: threading.Event, emit=None) -> None:
@@ -106,7 +116,7 @@ def _start_ticker(build_id: str, stop: threading.Event, emit=None) -> None:
     real (APK existe de fato); a mensagem traz os segundos decorridos."""
     emit = emit or write_result
     try:
-        from build_progress import progress_for_elapsed, stage_message
+        from build_progress import progress_for_elapsed, stage_message, ticker_should_emit
     except ImportError:
         # Imagem anterior ao modulo: barra degrada para relogio simples,
         # nunca mata o build (um modulo cosmetico nao pode ser fatal).
@@ -115,19 +125,26 @@ def _start_ticker(build_id: str, stop: threading.Event, emit=None) -> None:
             return max(30, min(94, int(95 - 65 * _math.exp(-max(0, _e) / 180.0))))
         def stage_message(_e):
             return "Gradle rodando (barra por tempo decorrido)"
+        def ticker_should_emit(pct, last_pct, elapsed, last_emit):
+            return last_pct is None or pct != last_pct or elapsed - last_emit >= 30.0
 
     def run():
         _started = time.monotonic()
         _last_pct = None
+        _last_emit = 0.0
         while not stop.is_set():
             time.sleep(1.2)
             if stop.is_set():
                 break
             _elapsed = time.monotonic() - _started
             pct = progress_for_elapsed(_elapsed)
-            if pct == _last_pct:
+            # Heartbeat via build_progress.ticker_should_emit: % saturado
+            # em 94% nao pode parar o emit (lease de 180s expirava e outro
+            # run recomeçava o build vivo — B4BD3D84: 94% -> 39%/27s).
+            if not ticker_should_emit(pct, _last_pct, _elapsed, _last_emit):
                 continue
             _last_pct = pct
+            _last_emit = _elapsed
             emit(build_id, progress=pct, message=stage_message(_elapsed))
 
     t = threading.Thread(target=run, daemon=True)
