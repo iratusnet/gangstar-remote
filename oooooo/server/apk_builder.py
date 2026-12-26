@@ -615,12 +615,15 @@ class APKBuilder:
                         pass
                 free = shutil.disk_usage(str(SHARED_CACHE_DIR)).free
                 if free < 600 * 1024 ** 2:
-                    # Folga de 312 MB não segura um build frio (intermediates +
-                    # dex + cache de resolução) — derruba o modules-2 inteiro.
-                    _m2 = gh / "modules-2"
-                    if _m2.is_dir():
-                        shutil.rmtree(_m2, ignore_errors=True)
-                        print(f"[BUILD-{self.build_id}] modules-2 derrubado (folga {free // (1024 * 1024)} MB); livre agora: {shutil.disk_usage(str(SHARED_CACHE_DIR)).free // (1024 * 1024)} MB")
+                    # Folga de ~300 MB não segura um build frio (intermediates +
+                    # dex + cache de resolução). Derruba o caches/ INTEIRO (não
+                    # só modules-2): assim o _compile_apk re-semeia do
+                    # /root/.gradle pré-aquecido com o AGP 8.2.0 — derrubar só
+                    # o modules-2 deixava caches/ presente, sem seed, e o
+                    # --offline furava no plugin.
+                    if gh.is_dir():
+                        shutil.rmtree(gh, ignore_errors=True)
+                        print(f"[BUILD-{self.build_id}] caches/ derrubado (folga {free // (1024 * 1024)} MB); livre agora: {shutil.disk_usage(str(SHARED_CACHE_DIR)).free // (1024 * 1024)} MB")
                 # Diagnóstico: o que está comendo o disco do contêiner
                 try:
                     _du = []
