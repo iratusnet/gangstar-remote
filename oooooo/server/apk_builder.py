@@ -1085,6 +1085,16 @@ class APKBuilder:
             # Cache vazio: deixa o Gradle baixar o plugin marker (Google/MavenCentral)
             build_args.remove("--offline")
             print("[GRADLE] Cache vazio — build online (sem --offline)")
+        elif "--offline" in build_args:
+            # Disco apertado (<800 MB): o --offline fura quando o guard derruba
+            # o caches/ e o re-seed não restaura tudo a tempo — online baixa
+            # o AGP (~30 MB) e dispensa o marker/metadata do cache.
+            try:
+                if shutil.disk_usage(str(SHARED_CACHE_DIR)).free < 800 * 1024 ** 2:
+                    build_args.remove("--offline")
+                    print("[GRADLE] Disco < 800 MB — build online (sem --offline)")
+            except OSError:
+                pass
         # Injeta ANDROID_HOME no subprocesso para o Gradle também encontrar via env
         if sdk_path:
             env["ANDROID_HOME"] = sdk_path
