@@ -1051,6 +1051,7 @@ class APKBuilder:
         # entre builds no mesmo contêiner (em vez de baixar/recompilar tudo).
         _gradle_user_home = SHARED_CACHE_DIR / ".gradle_user_home"
         _gradle_user_home_ready = False
+        _seeded_now = False
         try:
             _gradle_user_home.mkdir(parents=True, exist_ok=True)
             env["GRADLE_USER_HOME"] = str(_gradle_user_home)
@@ -1072,6 +1073,7 @@ class APKBuilder:
                 if _wrapper_src.is_dir() and not (_gradle_user_home / "wrapper").exists():
                     shutil.copytree(_wrapper_src, _gradle_user_home / "wrapper", dirs_exist_ok=True)
                 print(f"[GRADLE] Cache AGP semeado de {_default_home}")
+                _seeded_now = True
             _gradle_user_home_ready = _agp_marker.exists()
             # Só considera pronto com o marker do plugin presente — grupo
             # com.android.tools.build sozinho já furava no --offline.
@@ -1085,6 +1087,11 @@ class APKBuilder:
             # Cache vazio: deixa o Gradle baixar o plugin marker (Google/MavenCentral)
             build_args.remove("--offline")
             print("[GRADLE] Cache vazio — build online (sem --offline)")
+        elif _seeded_now and "--offline" in build_args:
+            # Seed recém-feito: o marker pode estar sem metadata e o --offline
+            # fura em 3s no plugin — vai online uma vez e o cache fica completo.
+            build_args.remove("--offline")
+            print("[GRADLE] Seed recém-feito — build online (sem --offline)")
         elif "--offline" in build_args:
             # Disco apertado (<800 MB): o --offline fura quando o guard derruba
             # o caches/ e o re-seed não restaura tudo a tempo — online baixa
