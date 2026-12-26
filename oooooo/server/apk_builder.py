@@ -1059,19 +1059,15 @@ class APKBuilder:
             _default_home = Path.home() / ".gradle"
             _agp_marker = (_gradle_user_home / "caches" / "modules-2" / "files-2.1" / "com.android.application" / "com.android.application.gradle.plugin")
             if not _agp_marker.exists() and _default_home.is_dir():
-                # Seed SELETIVO: o job tem só 1 GB de ephemeral e o caches/
-                # inteiro do pré-warm estourava o disco no 1º build. Copia só
-                # os grupos do plugin AGP (o resto baixa online, ~30 MB).
-                # O marker 'com.android.application' vai junto — sem ele o
-                # --offline fura em 'Plugin [id: com.android.application]'.
+                # Seed do modules-2 INTEIRO (sem transforms): o marker sozinho
+                # não basta — sem o metadata-2.x o Gradle re-resolve tudo
+                # online e fura no 1º build. Os transforms são o gordo e
+                # regeneram; o modules-2 cabe folgado no ephemeral de 2 GB.
                 _caches_src = _default_home / "caches"
                 _caches_dst = _gradle_user_home / "caches"
-                _files_src = _caches_src / "modules-2" / "files-2.1"
-                if _files_src.is_dir():
-                    for _grp in ("com.android.tools.build", "com.android.tools", "com.android.application"):
-                        _g = _files_src / _grp
-                        if _g.is_dir():
-                            shutil.copytree(_g, _caches_dst / "modules-2" / "files-2.1" / _grp, dirs_exist_ok=True)
+                _m2_src = _caches_src / "modules-2"
+                if _m2_src.is_dir():
+                    shutil.copytree(_m2_src, _caches_dst / "modules-2", dirs_exist_ok=True)
                 _wrapper_src = _default_home / "wrapper"
                 if _wrapper_src.is_dir() and not (_gradle_user_home / "wrapper").exists():
                     shutil.copytree(_wrapper_src, _gradle_user_home / "wrapper", dirs_exist_ok=True)
