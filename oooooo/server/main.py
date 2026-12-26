@@ -6811,8 +6811,11 @@ async def build_queue_endpoint(limit: int = Query(3), x_gangstar_token=Header(de
     # Re-claim: um run do job pode morrer no meio do gradle e o próximo ver a
     # fila vazia (o 1º report já tirou a linha de "queued"); sem isto o build
     # ficava órfão em 95% até o próximo submit. Builds vivos atualizam o
-    # progresso a cada poucos segundos, então >20min em <100% é build morto.
-    stale_before = datetime.utcnow() - timedelta(minutes=20)
+    # progresso a cada poucos segundos, então >45min em <100% é build morto.
+    # 45min > idle_exit (1800s/30min): o run que está buildando tem folga
+    # antes de outro run re-agarrar a linha — com 20min a fila virava
+    # stampede (5 runs no mesmo build, último report vencendo).
+    stale_before = datetime.utcnow() - timedelta(minutes=45)
     rows = (
         db.query(APKBuild)
         .filter(
@@ -6824,6 +6827,15 @@ async def build_queue_endpoint(limit: int = Query(3), x_gangstar_token=Header(de
         .limit(limit)
         .all()
     )
+    # Claim na leitura: vira "building" já aqui, senão todo run que fizer
+    # poll na mesma janela pega as MESMAS linhas e o build duplica.
+    claimed = False
+    for r in rows:
+        if r.status == "queued":
+            r.status = "building"
+            claimed = True
+    if claimed:
+        db.commit()
     return [
         {"build_id": r.build_id, "app_name": r.app_name, "params_json": r.params_json, "icon_b64": r.icon_b64}
         for r in rows
