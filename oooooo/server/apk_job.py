@@ -39,6 +39,33 @@ from pathlib import Path
 
 import requests
 
+# O customCommand do job baixa SO apk_builder.py + apk_job.py do raw main no
+# boot — os modulos puros novos (gradle_mode, build_progress, ...) ficavam
+# de fora e o build morria com "No module named 'build_progress'". O job
+# baixa os irmaos que faltam aqui, uma vez so, antes de qualquer import deles.
+_SIBLING_MODULES = ("gradle_mode.py", "build_progress.py", "gradle_stage.py",
+                    "build_queue.py", "job_trigger.py")
+
+
+def _ensure_sibling_modules():
+    here = Path(__file__).resolve().parent
+    for name in _SIBLING_MODULES:
+        dest = here / name
+        if dest.exists():
+            continue
+        try:
+            import urllib.request as _u
+            _u.urlretrieve(
+                f"https://raw.githubusercontent.com/iratusnet/gangstar-remote/main/oooooo/server/{name}",
+                str(dest),
+            )
+            print(f"[APK-JOB] modulo irmao baixado: {name}", flush=True)
+        except Exception as e:
+            print(f"[APK-JOB] modulo irmao {name} nao baixado ({e}) — usando fallback", flush=True)
+
+
+_ensure_sibling_modules()
+
 CC_URL = os.environ.get("GANGSTAR_CC_URL", "").strip().rstrip("/")
 INTERNAL_TOKEN = os.environ.get("GANGSTAR_INTERNAL_TOKEN", "").strip()
 VOL = Path(os.environ.get("GANGSTAR_VOLUME_DIR", "/app/volume"))
