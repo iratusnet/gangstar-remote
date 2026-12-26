@@ -150,12 +150,15 @@ def _trigger_apk_job() -> bool:
         token = ""
         for _d in [Path(__file__).resolve().parent, *Path(__file__).resolve().parents]:
             try:
-                token = (_d / "_nf_token.txt").read_text().strip()
-                if token:
+                _cand = (_d / "_nf_token.txt").read_text().strip()
+                if _cand:
+                    token = _cand
+                    logger.info(f"[BUILD-JOB] token NF lido de {_d / '_nf_token.txt'}")
                     break
             except OSError:
                 continue
     if not token:
+        logger.warning("[BUILD-JOB] NF_API_TOKEN ausente (env + _nf_token.txt) — in-process")
         return False
     try:
         import requests as _rq
