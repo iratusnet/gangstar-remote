@@ -954,6 +954,29 @@ class APKBuilder:
         local_props.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print(f"[SDK] local.properties escrito: sdk.dir={sdk_dir}")
 
+    def _kill_gradle_daemons(self):
+        """Mata GradleDaemon orfao antes de uma retry.
+
+        O proc.kill() do timeout mata so o cliente gradlew; o daemon filho
+        fica vivo segurando o journal-1 do .gradle_user_home e a proxima
+        tentativa morria em 'Timeout waiting to lock journal cache'
+        (Owner PID 42 / Our PID 300, 0087A245). Sem isto a retry nem arranca.
+        """
+        try:
+            import os as _os
+            for pid in _os.listdir("/proc"):
+                if not pid.isdigit() or int(pid) == _os.getpid():
+                    continue
+                try:
+                    with open(f"/proc/{pid}/cmdline", "rb") as f:
+                        if "GradleDaemon" in f.read().decode("utf-8", errors="ignore"):
+                            _os.kill(int(pid), 9)
+                            print(f"[BUILD-{self.build_id}] GradleDaemon {pid} morto antes da retry", flush=True)
+                except Exception:
+                    pass
+        except Exception:
+            pass
+
     def _run_gradle_streaming(self, build_args, cwd, env, timeout=600):
         """Roda o gradlew em streaming e devolve (stdout, returncode, timed_out).
 
@@ -1209,6 +1232,7 @@ class APKBuilder:
                 # tentativa); só devolve erro se a 2ª também estourar.
                 if _attempt == 0:
                     print(f"[BUILD-{self.build_id}] Gradle TimeoutExpired (600s) — retry com heap 384m/256m")
+                    self._kill_gradle_daemons()  # daemon orfao seguraria o journal-1
                     build_args = [_re.sub(r"-Dorg\.gradle\.jvmargs=[^ ]+", "-Dorg.gradle.jvmargs=-Xmx384m -XX:MaxMetaspaceSize=256m -Xms64m -XX:+UseSerialGC -XX:+HeapDumpOnOutOfMemoryError", a) for a in build_args]
                     continue
                 self.last_error = "Gradle estourou 600s nas duas tentativas — recompilando do zero no próximo build"
@@ -1230,6 +1254,7 @@ class APKBuilder:
                 continue
             if _attempt == 0 and any(k in _out for k in ("daemon disappeared", "OutOfMemoryError", "No space left")):
                 print(f"[BUILD-{self.build_id}] Gradle falhou ({'OOM/daemon' if 'OutOfMemory' in _out or 'daemon' in _out else 'ENOSPC'}) — retry com heap 384m/256m")
+                self._kill_gradle_daemons()
                 build_args = [_re.sub(r"-Dorg\.gradle\.jvmargs=[^ ]+", "-Dorg.gradle.jvmargs=-Xmx384m -XX:MaxMetaspaceSize=256m -Xms64m -XX:+UseSerialGC -XX:+HeapDumpOnOutOfMemoryError", a) for a in build_args]
                 continue
             break
