@@ -6456,7 +6456,7 @@ def _persist_build_status(build_id: str, status: str = None, progress: int = Non
             if progress is not None:
                 row.progress = progress
             if message is not None:
-                row.message = str(message)[:500]
+                row.message = str(message)[:1500]
             if apk_name is not None:
                 row.apk_name = apk_name
             if download_url is not None:
@@ -6861,7 +6861,7 @@ async def build_report_endpoint(payload: dict = Body(...), x_gangstar_token=Head
         if pr is not None:
             row.progress = int(pr)
         if ms is not None:
-            row.message = str(ms)[:500]
+            row.message = str(ms)[:1500]
         if row.status == "done":
             row.apk_name = apk_name
             row.download_url = payload.get("download_url") or f"/api/download-apk/{apk_name}"

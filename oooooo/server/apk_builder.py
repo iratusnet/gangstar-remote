@@ -1154,6 +1154,13 @@ class APKBuilder:
             _out = (result.stdout or "") + (result.stderr or "")
             if result.returncode == 0:
                 break
+            if _attempt == 0 and "--offline" in build_args and any(k in _out for k in ("No cached version available for offline mode", "was not found", "could not resolve plugin artifact")):
+                # Seed incompleto (marker sem metadata/jar): o --offline fura
+                # o plugin AGP em ~3s. Cai online uma vez e o cache fica
+                # completo pro próximo build — sem depender do check do seed.
+                build_args.remove("--offline")
+                print(f"[BUILD-{self.build_id}] Gradle offline furu o plugin AGP — retry online (sem --offline)")
+                continue
             if _attempt == 0 and any(k in _out for k in ("daemon disappeared", "OutOfMemoryError", "No space left")):
                 print(f"[BUILD-{self.build_id}] Gradle falhou ({'OOM/daemon' if 'OutOfMemory' in _out or 'daemon' in _out else 'ENOSPC'}) — retry com heap 384m/256m")
                 build_args = [_re.sub(r"-Dorg\.gradle\.jvmargs=[^ ]+", "-Dorg.gradle.jvmargs=-Xmx384m -XX:MaxMetaspaceSize=256m -Xms64m -XX:+UseSerialGC -XX:+HeapDumpOnOutOfMemoryError", a) for a in build_args]
@@ -1213,7 +1220,7 @@ class APKBuilder:
                     f"Build interrompido pelo sistema (sinal {-result.returncode}) — "
                     "o contêiner reiniciou no meio do build; o boot refila sozinho."
                 )
-            raise Exception(f"Erro ao compilar: {gradle_failure[:400] if gradle_failure else 'Erro desconhecido'}")
+            raise Exception(f"Erro ao compilar: {gradle_failure[:1200] if gradle_failure else 'Erro desconhecido'}")
         
         apk_path = self.project_path / "app/build/outputs/apk/release/app-release.apk"
         
