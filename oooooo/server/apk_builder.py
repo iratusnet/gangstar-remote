@@ -1047,7 +1047,14 @@ class APKBuilder:
                     if _src.is_dir():
                         shutil.copytree(_src, _gradle_user_home / _sub, dirs_exist_ok=True)
                 print(f"[GRADLE] Cache semeado de {_default_home}")
-            _gradle_user_home_ready = (_gradle_user_home / "caches").exists()
+            _gradle_user_home_ready = (_gradle_user_home / "caches" / "modules-2").exists()
+            # modules-2 derrubado pela guarda de disco deixa caches/ presente
+            # mas sem o plugin AGP — sem o marcador ele voltaria --offline e
+            # furaria na hora; exige o grupo do AGP para considerar pronto.
+            if _gradle_user_home_ready and not any(
+                (_gradle_user_home / "caches" / "modules-2" / "files-2.1").glob("com.android.tools.build/*")
+            ):
+                _gradle_user_home_ready = False
         except OSError:
             pass
         if not _gradle_user_home_ready and "--offline" in build_args:
