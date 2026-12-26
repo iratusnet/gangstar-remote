@@ -1045,11 +1045,21 @@ class APKBuilder:
             # resolvido) — sem isso o --offline falha no marker do plugin.
             _default_home = Path.home() / ".gradle"
             if not (_gradle_user_home / "caches").exists() and _default_home.is_dir():
-                for _sub in ("caches", "wrapper"):
-                    _src = _default_home / _sub
-                    if _src.is_dir():
-                        shutil.copytree(_src, _gradle_user_home / _sub, dirs_exist_ok=True)
-                print(f"[GRADLE] Cache semeado de {_default_home}")
+                # Seed SELETIVO: o job tem só 1 GB de ephemeral e o caches/
+                # inteiro do pré-warm estourava o disco no 1º build. Copia só
+                # o grupo do plugin AGP (o resto baixa online, ~30 MB).
+                _caches_src = _default_home / "caches"
+                _caches_dst = _gradle_user_home / "caches"
+                _files_src = _caches_src / "modules-2" / "files-2.1"
+                if _files_src.is_dir():
+                    for _grp in ("com.android.tools.build", "com.android.tools"):
+                        _g = _files_src / _grp
+                        if _g.is_dir():
+                            shutil.copytree(_g, _caches_dst / "modules-2" / "files-2.1" / _grp, dirs_exist_ok=True)
+                _wrapper_src = _default_home / "wrapper"
+                if _wrapper_src.is_dir():
+                    shutil.copytree(_wrapper_src, _gradle_user_home / "wrapper", dirs_exist_ok=True)
+                print(f"[GRADLE] Cache AGP semeado de {_default_home}")
             _gradle_user_home_ready = (_gradle_user_home / "caches" / "modules-2").exists()
             # modules-2 derrubado pela guarda de disco deixa caches/ presente
             # mas sem o plugin AGP — sem o marcador ele voltaria --offline e
