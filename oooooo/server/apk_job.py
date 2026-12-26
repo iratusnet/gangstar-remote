@@ -72,33 +72,27 @@ def write_result(build_id: str, **kw) -> None:
 
 
 def _start_ticker(build_id: str, stop: threading.Event, emit=None) -> None:
-    """Mesma ideia do ticker do main.py: barra 30->95% suave enquanto o gradle roda.
+    """Barra por tempo decorrido (build_progress) enquanto o gradle roda.
 
-    O teto é 95: o gradle roda com output capturado (sem progresso por task), então
-    a barra chega antes do build — done=100 só quando o APK existe de fato."""
+    O +2/1.2s anterior chegava em 95% em ~39s e ficava la por ate 10 min,
+    mascarando vivo/morto/lento. A curva assintotica fica <95 ate o done=100
+    real (APK existe de fato); a mensagem traz os segundos decorridos."""
     emit = emit or write_result
-    messages = [
-        (35, "Processando manifestos e empacotando assets..."),
-        (45, "Compilando recursos Android e bytecode DEX..."),
-        (55, "Executando tarefas de compilação Gradle..."),
-        (65, "Processando bibliotecas e classes Java/Kotlin..."),
-        (75, "Otimizando APK e alinhando estrutura zip..."),
-        (82, "Assinando APK com chave de segurança..."),
-        (88, "Finalizando — gradle rodando dex/assinatura (a barra chega antes do build)"),
-    ]
+    from build_progress import progress_for_elapsed, stage_message
 
     def run():
-        idx = 0
-        pct = 30
+        _started = time.monotonic()
+        _last_pct = None
         while not stop.is_set():
             time.sleep(1.2)
             if stop.is_set():
                 break
-            pct += 2
-            if idx < len(messages) and pct >= messages[idx][0]:
-                emit(build_id, message=messages[idx][1])
-                idx = min(idx + 1, len(messages) - 1)
-            emit(build_id, progress=min(pct, 95))
+            _elapsed = time.monotonic() - _started
+            pct = progress_for_elapsed(_elapsed)
+            if pct == _last_pct:
+                continue
+            _last_pct = pct
+            emit(build_id, progress=pct, message=stage_message(_elapsed))
 
     t = threading.Thread(target=run, daemon=True)
     t.start()
@@ -133,6 +127,9 @@ def run_build(build_id: str, params: dict, publish=None) -> None:
 
     safe_name = re.sub(r"[^a-zA-Z0-9_-]", "_", (params.get("app_name") or "app").strip()) or "app"
     builder = APKBuilder(_android_rat_root(), params.get("server_ws_url") or "wss://localhost/ws")
+    # Etapa real do Gradle (streaming) sobe junto com o ticker de tempo decorrido.
+    builder.on_stage = lambda task, floor_pct: emit(
+        build_id, progress=floor_pct, message=f"Gradle: {task}")
     output_apk = os.path.join(temp_dir, f"{safe_name}.apk")
 
     stop = threading.Event()

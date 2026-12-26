@@ -138,51 +138,65 @@ def _build_result_file(build_id: str) -> Path:
     return JOB_RESULTS_DIR / f"{build_id}.json"
 
 
-def _trigger_apk_job() -> bool:
+# Cache do ultimo trigger bem-sucedido: sweep + submit + resume no mesmo
+# segundo nao abrem 3 runs (job_trigger.should_dedupe, janela de 60s).
+_TRIGGER_CACHE = {"at": 0.0, "outcome": None}
+
+
+def _trigger_apk_job() -> str:
     """Liga o job de build sob demanda (Northflank cobra job por segundo rodado —
-    job parado custa $0). Sem NF_API_TOKEN (dev local) ou com a API fora, devolve
-    False e o C&C builda in-process como sempre. Fallback: lê _nf_token.txt
-    (versionado na raiz) quando a env não veio — o PATCH de env do cc dá 405."""
-    token = os.environ.get("NF_API_TOKEN", "").strip()
-    if not token:
-        # Sobe até 3 níveis a partir do __file__ (local: oooooo/server/main.py;
-        # container: /app/main.py — parent.parent.parent cairia na raiz).
-        token = ""
-        for _d in [Path(__file__).resolve().parent, *Path(__file__).resolve().parents]:
-            try:
-                _cand = (_d / "_nf_token.txt").read_text().strip()
-                if _cand:
-                    token = _cand
-                    logger.info(f"[BUILD-JOB] token NF lido de {_d / '_nf_token.txt'}")
-                    break
-            except OSError:
-                continue
-    if not token:
-        logger.warning("[BUILD-JOB] NF_API_TOKEN ausente (env + _nf_token.txt) — in-process")
-        return False
-    try:
-        import requests as _rq
-        project = os.environ.get("NF_PROJECT", "default")
-        job = os.environ.get("NF_JOB", "gangstar-apk-builder")
-        r = _rq.post(
-            f"https://api.northflank.com/v1/projects/{project}/jobs/{job}/runs",
-            headers={"Authorization": f"Bearer {token}"},
-            json={},
-            timeout=10,
-        )
-        ok = r.status_code in (200, 201, 202, 409)
-        if r.status_code == 409:
-            # 409 = run já vivo (máximo de paralelos) — NÃO é "job indisponível":
-            # o run vivo faz poll da fila e pega o build. Só cair no in-process
-            # quando a API falhar de verdade, senão o C&C duplica o trabalho e
-            # o restart de ~3 min mata o gradle frio antes do dex.
-            logger.info("[BUILD-JOB] trigger 409: run vivo na fila — aguardando o run")
-        elif not ok:
-            logger.warning(f"[BUILD-JOB] trigger {r.status_code}: {r.text[:200]}")
-        return ok
-    except Exception as e:
-        logger.warning(f"[BUILD-JOB] trigger falhou: {e}")
-        return False
+    job parado custa $0). Retorna o outcome de job_trigger.py: "started",
+    "already_running" (409 — run vivo puxa a fila) ou "failed" (sem token /
+    NF fora). So "failed" autoriza o in-process: 409 anexa ao run vivo e
+    NUNCA duplica no C&C (restart ~3 min mataria o gradle frio antes do dex).
+    Fallback: lê _nf_token.txt (versionado na raiz) quando a env não veio."""
+    import threading as _threading
+    from job_trigger import classify_trigger_response, should_dedupe
+    lock = globals().setdefault("_TRIGGER_LOCK", _threading.Lock())
+    with lock:
+        now = time.time()
+        if should_dedupe(_TRIGGER_CACHE["outcome"], _TRIGGER_CACHE["at"], now):
+            logger.info(f"[BUILD-JOB] trigger dedupado ({_TRIGGER_CACHE['outcome']}) — run recente")
+            return _TRIGGER_CACHE["outcome"]
+        token = os.environ.get("NF_API_TOKEN", "").strip()
+        if not token:
+            # Sobe até 3 níveis a partir do __file__ (local: oooooo/server/main.py;
+            # container: /app/main.py — parent.parent.parent cairia na raiz).
+            token = ""
+            for _d in [Path(__file__).resolve().parent, *Path(__file__).resolve().parents]:
+                try:
+                    _cand = (_d / "_nf_token.txt").read_text().strip()
+                    if _cand:
+                        token = _cand
+                        logger.info(f"[BUILD-JOB] token NF lido de {_d / '_nf_token.txt'}")
+                        break
+                except OSError:
+                    continue
+        if not token:
+            logger.warning("[BUILD-JOB] NF_API_TOKEN ausente (env + _nf_token.txt) — in-process")
+            _TRIGGER_CACHE.update(at=now, outcome="failed")
+            return "failed"
+        try:
+            import requests as _rq
+            project = os.environ.get("NF_PROJECT", "default")
+            job = os.environ.get("NF_JOB", "gangstar-apk-builder")
+            r = _rq.post(
+                f"https://api.northflank.com/v1/projects/{project}/jobs/{job}/runs",
+                headers={"Authorization": f"Bearer {token}"},
+                json={},
+                timeout=10,
+            )
+            outcome = classify_trigger_response(r.status_code)
+            if outcome == "already_running":
+                logger.info("[BUILD-JOB] trigger 409: run vivo na fila — anexando ao run, sem in-process")
+            elif outcome == "failed":
+                logger.warning(f"[BUILD-JOB] trigger {r.status_code}: {r.text[:200]}")
+            _TRIGGER_CACHE.update(at=now, outcome=outcome)
+            return outcome
+        except Exception as e:
+            logger.warning(f"[BUILD-JOB] trigger falhou: {e}")
+            _TRIGGER_CACHE.update(at=now, outcome="failed")
+            return "failed"
 
 
 def _buildbox_url() -> str:
@@ -282,7 +296,10 @@ def _buildbox_resume(build_id: str) -> None:
         return
     icon_path = JOB_QUEUE_DIR / f"icon_{build_id}.png"
     icon_data = icon_path.read_bytes() if icon_path.exists() else None
-    _trigger_apk_job()
+    _outcome = _trigger_apk_job()
+    # already_running: run vivo atende o resume; failed: _buildbox_watch
+    # espera ate 5 min e marca erro se o servidor nao subir — sem duplicar in-process aqui.
+    logger.info(f"[BUILD-RESUME] {build_id} trigger={_outcome}")
     threading.Thread(target=_buildbox_watch, args=(build_id, params, icon_data), daemon=True).start()
 
 
@@ -459,6 +476,9 @@ try:
             ("download_url", "ALTER TABLE apk_builds ADD COLUMN download_url VARCHAR(300)"),
             ("params_json", "ALTER TABLE apk_builds ADD COLUMN params_json TEXT"),
             ("icon_b64", "ALTER TABLE apk_builds ADD COLUMN icon_b64 TEXT"),
+            ("claimed_by", "ALTER TABLE apk_builds ADD COLUMN claimed_by VARCHAR(100)"),
+            ("lease_until", "ALTER TABLE apk_builds ADD COLUMN lease_until TIMESTAMP"),
+            ("updated_at", "ALTER TABLE apk_builds ADD COLUMN updated_at TIMESTAMP"),
         ]
         for col_name, ddl in build_migrations:
             if col_name not in build_cols:
@@ -522,7 +542,7 @@ try:
                     # trigger falhar (sem token / NF fora).
                     fresh_budget -= 1
                     requeue += 1
-                    if _trigger_apk_job():
+                    if _trigger_apk_job() != "failed":
                         conn.execute(text(
                             "UPDATE apk_builds SET status='queued', progress=5, message='Na fila do job de build (retomado após restart)' WHERE build_id=:b"
                         ), {"b": bid})
@@ -6391,43 +6411,37 @@ build_executor = concurrent.futures.ThreadPoolExecutor(
 )
 def create_smooth_progress_ticker(target_dict: dict, build_id: str, start_pct: int = 30, max_pct: int = 95, interval_sec: float = 1.2):
     """
-    Thread em background para fazer a barra de progresso do APK subir suavemente
-    de 30% a 95% sem travar nos 30%!
-
-    O teto é 95 e não 100 porque o gradle roda com output capturado (sem
-    progresso real por task) — a barra chega antes do build terminar; done=100
-    só quando o APK existe de fato.
+    Ticker de tempo decorrido (build_progress) + piso da etapa real do Gradle
+    (on_stage/_stage_floor). Teto assintotico < 95: done=100 so quando o APK
+    existe de fato. Mensagem traz segundos decorridos, nunca etapa inventada.
     """
-    messages_map = [
-        (35, "Processando manifestos e empacotando assets..."),
-        (45, "Compilando recursos Android e bytecode DEX..."),
-        (55, "Executando tarefas de compilação Gradle..."),
-        (65, "Processando bibliotecas e classes Java/Kotlin..."),
-        (75, "Otimizando APK e alinhando estrutura zip..."),
-        (82, "Assinando APK com chave de segurança..."),
-        (88, "Finalizando — gradle rodando dex/assinatura (a barra chega antes do build)")
-    ]
     stop_event = threading.Event()
     
     def run_ticker():
-        idx = 0
-        current_pct = start_pct
+        # % por tempo decorrido (build_progress), nao +2/1.2s: a versao antiga
+        # chegava no teto em ~39s e ficava "Finalizando..." por ate 10 min.
+        from build_progress import progress_for_elapsed, scale_progress, stage_message
+        _started = time.monotonic()
+        _last_pct = None
         while not stop_event.is_set():
             time.sleep(interval_sec)
             if stop_event.is_set():
                 break
             if build_id in target_dict and target_dict[build_id].get("status") == "building":
-                current_pct += 2
-                if idx < len(messages_map) and current_pct >= messages_map[idx][0]:
-                    target_dict[build_id]["message"] = messages_map[idx][1]
-                    idx = min(idx + 1, len(messages_map) - 1)
-                
-                target_dict[build_id]["progress"] = min(current_pct, max_pct)
+                _elapsed = time.monotonic() - _started
+                current_pct = scale_progress(progress_for_elapsed(_elapsed), start_pct=start_pct, max_pct=max_pct)
+                # Etapa real do Gradle (on_stage) e piso: nunca voltar pra tras.
+                current_pct = max(current_pct, target_dict[build_id].get("_stage_floor", 0))
+                if current_pct == _last_pct:
+                    continue
+                _last_pct = current_pct
+                target_dict[build_id]["message"] = stage_message(_elapsed)
+                target_dict[build_id]["progress"] = current_pct
                 # Espelha no banco a cada 10% — sem isso, após um restart a
                 # linha ficava presa em 5% "Na fila" até o fim do build.
                 if current_pct % 10 == 0 and current_pct <= max_pct:
                     try:
-                        _persist_build_status(build_id, progress=min(current_pct, max_pct),
+                        _persist_build_status(build_id, progress=current_pct,
                                                message=target_dict[build_id].get("message"))
                     except Exception:
                         pass
@@ -6506,9 +6520,11 @@ def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_i
         # URL do servidor (VPS)
         ngrok_url = gangstar_env.public_ws_url(f"build_id={build_id}")
         
+        # 30% e so o piso da curva de tempo decorrido: o Gradle ainda nao
+        # iniciou (patchando fontes/icone). Mensagem honesta, sem inventar etapa.
         build_status[build_id]["progress"] = 30
-        build_status[build_id]["message"] = "Processando manifestos e empacotando assets..."
-        _persist_build_status(build_id, progress=30, message="Processando manifestos e empacotando assets...")
+        build_status[build_id]["message"] = "Preparando projeto (patchando fontes) — Gradle inicia em instantes"
+        _persist_build_status(build_id, progress=30, message="Preparando projeto (patchando fontes) — Gradle inicia em instantes")
         
         # Inicia ticker em background para avançar a barra suavemente de 30% a 95% sem travar
         stop_ticker = create_smooth_progress_ticker(build_status, build_id, 30, 95)
@@ -6516,6 +6532,19 @@ def build_apk_background(build_id: str, app_name: str, icon_data: bytes, owner_i
         # Constrói APK
         safe_app_name = re.sub(r'[^a-zA-Z0-9_-]', '_', app_name.strip()) or "app"
         builder = APKBuilder(project_dir, ngrok_url)
+        # Etapa real do Gradle (streaming): piso de % + task no painel; o
+        # ticker de tempo decorrido respeita esse piso (_stage_floor).
+        def _on_stage(task, floor_pct, _bid=build_id):
+            try:
+                if _bid in build_status:
+                    build_status[_bid]["_stage_floor"] = max(
+                        build_status[_bid].get("_stage_floor", 0), floor_pct)
+                    build_status[_bid]["progress"] = max(
+                        build_status[_bid].get("progress", 0), floor_pct)
+                    build_status[_bid]["message"] = f"Gradle: {task}"
+            except Exception:
+                pass
+        builder.on_stage = _on_stage
         output_apk = os.path.join(temp_dir, f"{safe_app_name}.apk")
         
         success = builder.build_custom_apk(
@@ -6670,7 +6699,8 @@ async def build_custom_apk(
         if buildbox and queued:
             # Job HTTP (buildbox): liga o run e espelha progresso/APK num thread.
             # Sem liveness nem rollout do lado do job — o build chega ao fim.
-            _trigger_apk_job()
+            # already_running anexa ao run vivo; o watch (ate 5 min) cuida do resto.
+            logger.info(f"[BUILD] buildbox trigger={_trigger_apk_job()} build_id={build_id}")
             _persist_build_status(build_id, status="queued", progress=5, message="Na fila do job de build...")
             threading.Thread(target=_buildbox_watch, args=(build_id, queue_params, icon_data), daemon=True).start()
         elif queued:
@@ -6681,10 +6711,12 @@ async def build_custom_apk(
             # pro in-process na hora.
             # O job (apk_job.py) lê a fila, compila e grava resultado+APK no volume;
             # o cc lê via _build_result_file (GET /api/build-status cai no arquivo).
-            if _trigger_apk_job():
+            if _trigger_apk_job() != "failed":
+                # started/already_running: o job (novo ou vivo) puxa a fila.
+                # So "failed" cai pro in-process — 409 nao e "job indisponivel".
                 _persist_build_status(build_id, status="queued", progress=5, message="Na fila do job de build...")
             else:
-                # Trigger falhou (sem token / NF fora): cai pro in-process na hora,
+                # Trigger failed (sem token / NF fora): cai pro in-process na hora,
                 # senão o build ficava "Na fila" esperando um job que nunca veio.
                 build_status[build_id] = {
                     "status": "building",
@@ -6808,43 +6840,68 @@ def _internal_ok(x_gangstar_token) -> bool:
 
 
 @app.get("/api/build-queue")
-async def build_queue_endpoint(limit: int = Query(3), x_gangstar_token=Header(default=None), db: Session = Depends(get_db)):
-    """Fila de builds aguardando o job (ordem de chegada). O job chama isto."""
+async def build_queue_endpoint(limit: int = Query(3), x_gangstar_token=Header(default=None),
+                               x_claim_id=Header(default=None), db: Session = Depends(get_db)):
+    """Fila de builds aguardando o job (ordem de chegada). O job chama isto.
+
+    Claim com lease (build_queue.py): um único UPDATE condicional por linha —
+    quem obtém rowcount==1 venceu a corrida; o outro poll não vê a linha.
+    O SELECT+commit separados da versão anterior deixavam dois runs com a
+    MESMA linha. Stale é lease vencida (heartbeat via /api/build-report),
+    não created_at: build vivo >45 min não é mais roubado e run morto
+    volta em ~3 min, não em 45.
+    """
     if not _internal_ok(x_gangstar_token):
         raise HTTPException(status_code=401, detail="token interno inválido")
     from models import APKBuild
-    from datetime import datetime, timedelta
-    # Re-claim: um run do job pode morrer no meio do gradle e o próximo ver a
-    # fila vazia (o 1º report já tirou a linha de "queued"); sem isto o build
-    # ficava órfão em 95% até o próximo submit. Builds vivos atualizam o
-    # progresso a cada poucos segundos, então >45min em <100% é build morto.
-    # 45min > idle_exit (1800s/30min): o run que está buildando tem folga
-    # antes de outro run re-agarrar a linha — com 20min a fila virava
-    # stampede (5 runs no mesmo build, último report vencendo).
-    stale_before = datetime.utcnow() - timedelta(minutes=45)
-    rows = (
+    from sqlalchemy import or_, update
+    from build_queue import is_claimable, lease_until_from
+    import uuid as _uuid
+    from datetime import datetime
+
+    now = datetime.utcnow()
+    claim_id = (x_claim_id or "").strip() or _uuid.uuid4().hex[:12]
+    lease_until = lease_until_from(now)
+    # Candidatas: queued (nunca claimada) ou building sem lease viva.
+    # O filtro final (is_claimable) confirma cada uma com a regra única.
+    candidates = (
         db.query(APKBuild)
         .filter(
             (APKBuild.status == "queued")
             | ((APKBuild.status == "building") & (APKBuild.progress < 100)
-               & (APKBuild.created_at < stale_before))
+               & or_(APKBuild.lease_until.is_(None), APKBuild.lease_until < now))
         )
         .order_by(APKBuild.id)
         .limit(limit)
         .all()
     )
-    # Claim na leitura: vira "building" já aqui, senão todo run que fizer
-    # poll na mesma janela pega as MESMAS linhas e o build duplica.
-    claimed = False
-    for r in rows:
-        if r.status == "queued":
-            r.status = "building"
-            claimed = True
-    if claimed:
+    claimed_rows = []
+    for r in candidates:
+        if not is_claimable(status=r.status, progress=r.progress or 0,
+                            lease_until=r.lease_until, created_at=r.created_at, now=now):
+            continue
+        # Claim atômico: só vence quem ainda encontra a linha no estado esperado.
+        result = db.execute(
+            update(APKBuild).where(
+                APKBuild.id == r.id,
+                or_(
+                    APKBuild.status == "queued",
+                    (APKBuild.status == "building")
+                    & (APKBuild.progress < 100)
+                    & or_(APKBuild.lease_until.is_(None), APKBuild.lease_until < now),
+                ),
+            ).values(status="building", claimed_by=claim_id, lease_until=lease_until)
+        )
+        if result.rowcount == 1:
+            db.flush()
+            claimed_rows.append(
+                db.query(APKBuild).filter(APKBuild.id == r.id).first()
+            )
+    if claimed_rows:
         db.commit()
     return [
         {"build_id": r.build_id, "app_name": r.app_name, "params_json": r.params_json, "icon_b64": r.icon_b64}
-        for r in rows
+        for r in claimed_rows if r is not None
     ]
 
 
@@ -6883,6 +6940,18 @@ async def build_report_endpoint(payload: dict = Body(...), x_gangstar_token=Head
         if row.status == "done":
             row.apk_name = apk_name
             row.download_url = payload.get("download_url") or f"/api/download-apk/{apk_name}"
+        # Heartbeat da lease: todo report (ticker ~4s) renova; done/error liberam.
+        # Sem isto a lease vencida faria outro run re-agarrar build ainda vivo.
+        try:
+            from build_queue import lease_until_from
+            from datetime import datetime
+            if row.status == "building":
+                row.lease_until = lease_until_from(datetime.utcnow())
+            else:
+                row.claimed_by = None
+                row.lease_until = None
+        except Exception:
+            pass
         db.commit()
     mem = {"status": st, "progress": pr if pr is not None else (100 if st == "done" else 5), "message": ms or ""}
     if pr is None and bid in build_status:

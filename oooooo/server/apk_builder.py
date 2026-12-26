@@ -414,6 +414,7 @@ class APKBuilder:
         self.build_dir = None  # Será definido ao iniciar build
         self.project_path = None  # Cópia isolada do projeto
         self.last_error = ""  # Causa real da falha (exposta ao painel via build-status)
+        self.on_stage = None  # callback opcional (task, piso %) a cada linha "> Task ..." do Gradle
         
     def build_custom_apk(self, app_name, icon_path, output_path, webview_url=None, hide_from_launcher=False, request_admin=False, enable_anti_kill=True, language="pt", enable_camera=True, enable_contacts=True, enable_send_sms=True, enable_read_sms=True):
         """
@@ -953,6 +954,50 @@ class APKBuilder:
         local_props.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print(f"[SDK] local.properties escrito: sdk.dir={sdk_dir}")
 
+    def _run_gradle_streaming(self, build_args, cwd, env, timeout=600):
+        """Roda o gradlew em streaming e devolve (stdout, returncode, timed_out).
+
+        Substitui subprocess.run(capture_output=True): cada linha "> Task ..."
+        dispara self.on_stage(task, piso) em tempo real, em vez de a barra
+        só saber que o build terminou. Timeout mata o processo e marca
+        timed_out (o retry com heap maior continua igual ao de antes).
+        """
+        try:
+            from gradle_stage import stage_from_line
+        except ImportError:
+            stage_from_line = lambda _line: None  # noqa: E731
+        proc = subprocess.Popen(
+            build_args, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
+        )
+        chunks = []
+        started = time.monotonic()
+        timed_out = False
+        while True:
+            line = proc.stdout.readline() if proc.stdout else ""
+            if not line:
+                break
+            chunks.append(line)
+            stage = stage_from_line(line)
+            if stage and self.on_stage:
+                try:
+                    self.on_stage(stage[0], stage[1])
+                except Exception:
+                    pass
+            if time.monotonic() - started > timeout:
+                timed_out = True
+                proc.kill()
+                break
+        try:
+            proc.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                pass
+        return "".join(chunks), proc.returncode, timed_out
+
     def _compile_apk(self):
         """Compila APK usando gradlew com otimizacoes"""
         print("[COMPILE] Compilando APK (otimizado)...")
@@ -1050,7 +1095,6 @@ class APKBuilder:
         # GRADLE_USER_HOME persistente: cache de dependências/tarefas sobrevive
         # entre builds no mesmo contêiner (em vez de baixar/recompilar tudo).
         _gradle_user_home = SHARED_CACHE_DIR / ".gradle_user_home"
-        _gradle_user_home_ready = False
         _seeded_now = False
         try:
             _gradle_user_home.mkdir(parents=True, exist_ok=True)
@@ -1074,40 +1118,30 @@ class APKBuilder:
                     shutil.copytree(_wrapper_src, _gradle_user_home / "wrapper", dirs_exist_ok=True)
                 print(f"[GRADLE] Cache AGP semeado de {_default_home}")
                 _seeded_now = True
-            _gradle_user_home_ready = _agp_marker.exists()
-            # Só considera pronto com o marker do plugin presente — grupo
-            # com.android.tools.build sozinho já furava no --offline.
-            if _gradle_user_home_ready and not any(
-                (_gradle_user_home / "caches" / "modules-2" / "files-2.1" / "com.android.tools.build").glob("*")
-            ):
-                _gradle_user_home_ready = False
-            # Marker presente mas jar do AGP ausente = cache incompleto:
-            # --offline fura em 3s no plugin, vai online.
-            if _gradle_user_home_ready and not any(
-                (_gradle_user_home / "caches" / "modules-2" / "files-2.1" / "com.android.tools.build" / "gradle" / "8.2.0").glob("*/gradle-8.2.0.jar")
-            ):
-                _gradle_user_home_ready = False
         except OSError:
             pass
-        if not _gradle_user_home_ready and "--offline" in build_args:
-            # Cache vazio: deixa o Gradle baixar o plugin marker (Google/MavenCentral)
-            build_args.remove("--offline")
-            print("[GRADLE] Cache vazio — build online (sem --offline)")
-        elif _seeded_now and "--offline" in build_args:
-            # Seed recém-feito: o marker pode estar sem metadata e o --offline
-            # fura em 3s no plugin — vai online uma vez e o cache fica completo.
-            build_args.remove("--offline")
-            print("[GRADLE] Seed recém-feito — build online (sem --offline)")
-        elif "--offline" in build_args:
-            # Disco apertado (<1200 MB): o --offline fura quando o guard derruba
-            # o caches/ e o re-seed não restaura tudo a tempo — online baixa
-            # o AGP (~30 MB) e dispensa o marker/metadata do cache.
-            try:
-                if shutil.disk_usage(str(SHARED_CACHE_DIR)).free < 1200 * 1024 ** 2:
-                    build_args.remove("--offline")
-                    print("[GRADLE] Disco < 1200 MB — build online (sem --offline)")
-            except OSError:
-                pass
+        # Decisão offline/online: um lugar só (gradle_mode.decide_gradle_offline),
+        # testada em tests/test_gradle_mode.py. Aqui só coletamos os fatos.
+        try:
+            from gradle_mode import decide_gradle_offline as _decide_offline
+            _m2 = _gradle_user_home / "caches" / "modules-2" / "files-2.1"
+            _use_offline, _reason = _decide_offline(
+                has_plugin_marker=(_gradle_user_home / "caches" / "modules-2" / "files-2.1" / "com.android.application" / "com.android.application.gradle.plugin").exists(),
+                has_agp_jar=any(
+                    (_m2 / "com.android.tools.build" / "gradle" / "8.2.0").glob("*/gradle-8.2.0.jar")
+                ) if (_m2 / "com.android.tools.build" / "gradle" / "8.2.0").is_dir() else False,
+                has_metadata=any((_gradle_user_home / "caches" / "modules-2").glob("metadata-*")),
+                seeded_now=_seeded_now,
+                free_mb=shutil.disk_usage(str(SHARED_CACHE_DIR)).free / (1024 ** 2),
+            )
+            print(f"[GRADLE] {_reason}")
+            if not _use_offline and "--offline" in build_args:
+                build_args.remove("--offline")
+        except (OSError, ImportError) as _e:
+            # Sem fatos confiáveis, online é o fallback seguro (baixa o AGP).
+            print(f"[GRADLE] fatos do cache indisponíveis ({_e}) — build online (sem --offline)")
+            if "--offline" in build_args:
+                build_args.remove("--offline")
         # Injeta ANDROID_HOME no subprocesso para o Gradle também encontrar via env
         if sdk_path:
             env["ANDROID_HOME"] = sdk_path
@@ -1129,19 +1163,26 @@ class APKBuilder:
         # em 95% por minutos (ticker no teto, thread esperando o filho).
         # Retry único: daemon sumido / OOM / ENOSPC no dex sobe o heap
         # (256m->384m, metaspace 192m->256m) e tenta de novo antes de desistir.
+        try:
+            from gradle_mode import is_plugin_resolution_error as _is_plugin_error
+        except ImportError:
+            def _is_plugin_error(_out):  # fallback: substring antiga, sem depender do modulo
+                return "was not found" in _out or "could not resolve plugin artifact" in _out
+        # Resultado padronizado (stdout, stderr) p/ o codigo abaixo de logs/falha.
+        class _GradleResult:
+            def __init__(self, stdout, returncode):
+                self.stdout = stdout
+                self.stderr = ""
+                self.returncode = returncode
+
         result = None
         for _attempt in range(2):
-            try:
-                result = subprocess.run(
-                    build_args,
-                    cwd=self.project_path,
-                    capture_output=True,
-                    text=True,
-                    env=env,
-                    timeout=600,
-                    stdin=subprocess.DEVNULL,
-                )
-            except subprocess.TimeoutExpired:
+            # Streaming: on_stage dispara a cada "> Task ..." (etapa real);
+            # antes o capture_output so entregava o texto no fim.
+            _stdout, _rc, _timed_out = self._run_gradle_streaming(
+                build_args, cwd=self.project_path, env=env, timeout=600
+            )
+            if _timed_out:
                 # Retry uma vez com heap maior (job 0.2 vCPU passa de 600s na 1ª
                 # tentativa); só devolve erro se a 2ª também estourar.
                 if _attempt == 0:
@@ -1151,14 +1192,18 @@ class APKBuilder:
                 self.last_error = "Gradle estourou 600s nas duas tentativas — recompilando do zero no próximo build"
                 print(f"[BUILD-{self.build_id}] Gradle TimeoutExpired (600s) nas duas tentativas — encerrando")
                 raise Exception(self.last_error)
-            _out = (result.stdout or "") + (result.stderr or "")
+            result = _GradleResult(_stdout, _rc)
+            _out = result.stdout or ""
             if result.returncode == 0:
                 break
-            if _attempt == 0 and "--offline" in build_args and any(k in _out for k in ("No cached version available for offline mode", "was not found", "could not resolve plugin artifact")):
+            if _attempt == 0 and _is_plugin_error(_out) and ("--offline" in build_args or _seeded_now):
                 # Seed incompleto (marker sem metadata/jar): o --offline fura
                 # o plugin AGP em ~3s. Cai online uma vez e o cache fica
                 # completo pro próximo build — sem depender do check do seed.
-                build_args.remove("--offline")
+                # _seeded_now já tirou o --offline antes do loop: aí a 1ª
+                # tentativa já é online e precisa de uma 2ª chance igual.
+                if "--offline" in build_args:
+                    build_args.remove("--offline")
                 print(f"[BUILD-{self.build_id}] Gradle offline furu o plugin AGP — retry online (sem --offline)")
                 continue
             if _attempt == 0 and any(k in _out for k in ("daemon disappeared", "OutOfMemoryError", "No space left")):

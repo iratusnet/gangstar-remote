@@ -103,6 +103,12 @@ class APKBuild(Base):
     download_url = Column(String(300), nullable=True)  # URL relativa de download do APK
     params_json = Column(Text, nullable=True)  # kwargs do build (re-envio de órfãos no boot)
     icon_b64 = Column(Text, nullable=True)  # ícone em base64 (idem)
+    # Lease do claim da fila (build_queue.py): quem claimou e até quando vale.
+    # build-report renova a cada heartbeat; lease vencida = dono morreu, pode re-agarrar.
+    # Sem isto o stale usava created_at e roubava build vivo >45 min (e não roubava morto <45 min).
+    claimed_by = Column(String(100), nullable=True)
+    lease_until = Column(DateTime, nullable=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
     # Relacionamento
     owner = relationship("Operator")

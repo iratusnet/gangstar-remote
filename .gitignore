@@ -23,6 +23,20 @@ oooooo/novo_app*.apk
 Thumbs.db
 desktop.ini
 
+# ---- artefatos de probe/deploy da raiz (um probe.js + deploy.js <sha> canonicos;
+#      _deploy_<sha>.js, _e2e*.txt e _probe_*.js eram recriados a cada rodada e
+#      inflavam o status com 269 untracked — ficam fora do git, nao somem do disco) ----
+_deploy_*.js
+_e2e*.txt
+_probe_*.js
+_probe_*.txt
+_final_*.log
+*.apk
+oooooo/server/projeto_bypass/apk_dropper/data.json.bak.*
+oooooo/server/projeto_bypass/dropper_rebuild/build/
+oooooo/android-rat/app/build/
+oooooo/android-rat/.gradle/
+
 # ---- artefatos do tsc/vite (o build emite tsbuildinfo e vite.config.js ao lado do config) ----
 oooooo/server/web-app/*.tsbuildinfo
 oooooo/server/web-app/vite.config.js
