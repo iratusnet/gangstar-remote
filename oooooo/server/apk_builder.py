@@ -557,6 +557,15 @@ class APKBuilder:
         try:
             free = shutil.disk_usage(str(SHARED_CACHE_DIR)).free
             print(f"[BUILD-{self.build_id}] Disco livre: {free // (1024 * 1024)} MB")
+            try:
+                _du = []
+                for _p in sorted(SHARED_CACHE_DIR.iterdir(), key=lambda p: p.is_dir(), reverse=True)[:6]:
+                    if _p.is_dir():
+                        _sz = sum(f.stat().st_size for f in _p.rglob('*') if f.is_file())
+                        _du.append(f"{_p.name}={_sz // (1024 * 1024)}MB")
+                print(f"[BUILD-{self.build_id}] du cache: {' '.join(_du)}")
+            except Exception:
+                pass
             if free >= 1.5 * 1024 ** 3:
                 return
             app_build = SHARED_PROJECT_DIR / "app" / "build"
@@ -607,7 +616,11 @@ class APKBuilder:
                     d = gh / sub
                     if d.is_dir():
                         shutil.rmtree(d, ignore_errors=True)
-                for _old in sorted(gh.glob("modules-2/files-2.1/*"), key=lambda p: p.stat().st_mtime):
+                try:
+                    _m2_entries = sorted(gh.glob("modules-2/files-2.1/*"), key=lambda p: p.stat().st_mtime)
+                except OSError:
+                    _m2_entries = []
+                for _old in _m2_entries:
                     try:
                         if now - _old.stat().st_mtime > 2 * 3600:
                             shutil.rmtree(_old, ignore_errors=True)
