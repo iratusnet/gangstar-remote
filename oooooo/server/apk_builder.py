@@ -594,6 +594,26 @@ class APKBuilder:
                 except OSError:
                     pass
             print(f"[BUILD-{self.build_id}] /tmp podado; livre agora: {shutil.disk_usage(str(SHARED_CACHE_DIR)).free // (1024 * 1024)} MB")
+            free = shutil.disk_usage(str(SHARED_CACHE_DIR)).free
+            if free >= 1.0 * 1024 ** 3:
+                return
+            # Última linha: o cache do Gradle (transforms/modules-2) cresce sem
+            # teto entre builds do mesmo run do job e chegou a deixar 0 MB —
+            # transforms são regenerados, modules-2 velho volta no próximo
+            # download. Mantém só o wrapper (re-download é o mais lento).
+            gh = SHARED_CACHE_DIR / ".gradle_user_home" / "caches"
+            if gh.is_dir():
+                for sub in ("transforms-3", "transforms-4"):
+                    d = gh / sub
+                    if d.is_dir():
+                        shutil.rmtree(d, ignore_errors=True)
+                for _old in sorted(gh.glob("modules-2/files-2.1/*"), key=lambda p: p.stat().st_mtime):
+                    try:
+                        if now - _old.stat().st_mtime > 2 * 3600:
+                            shutil.rmtree(_old, ignore_errors=True)
+                    except OSError:
+                        pass
+                print(f"[BUILD-{self.build_id}] cache gradle podado; livre agora: {shutil.disk_usage(str(SHARED_CACHE_DIR)).free // (1024 * 1024)} MB")
         except Exception as e:
             print(f"[BUILD-{self.build_id}] guarda de disco ignorada: {e}")
 
