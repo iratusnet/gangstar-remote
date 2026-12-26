@@ -468,7 +468,9 @@ class APKBuilder:
             
             # 4. Compila APK
             apk_path = self._compile_apk()
-            
+            if not apk_path or not Path(apk_path).exists():
+                raise Exception("Gradle não devolveu um APK válido")
+
             # 5. Copia APK final para destino
             shutil.copy(apk_path, output_path)
             
@@ -1050,9 +1052,15 @@ class APKBuilder:
                     stdin=subprocess.DEVNULL,
                 )
             except subprocess.TimeoutExpired:
-                self.last_error = "Gradle estourou 600s — recompilando do zero no próximo build"
-                print(f"[BUILD-{self.build_id}] Gradle TimeoutExpired (600s) — encerrando")
-                return False
+                # Retry uma vez com heap maior (job 0.2 vCPU passa de 600s na 1ª
+                # tentativa); só devolve erro se a 2ª também estourar.
+                if _attempt == 0:
+                    print(f"[BUILD-{self.build_id}] Gradle TimeoutExpired (600s) — retry com heap 384m/256m")
+                    build_args = [_re.sub(r"-Dorg\.gradle\.jvmargs=[^ ]+", "-Dorg.gradle.jvmargs=-Xmx384m -XX:MaxMetaspaceSize=256m -Xms64m -XX:+UseSerialGC -XX:+HeapDumpOnOutOfMemoryError", a) for a in build_args]
+                    continue
+                self.last_error = "Gradle estourou 600s nas duas tentativas — recompilando do zero no próximo build"
+                print(f"[BUILD-{self.build_id}] Gradle TimeoutExpired (600s) nas duas tentativas — encerrando")
+                raise Exception(self.last_error)
             _out = (result.stdout or "") + (result.stderr or "")
             if result.returncode == 0:
                 break
