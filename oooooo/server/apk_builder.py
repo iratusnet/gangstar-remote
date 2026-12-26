@@ -1081,6 +1081,12 @@ class APKBuilder:
                 (_gradle_user_home / "caches" / "modules-2" / "files-2.1" / "com.android.tools.build").glob("*")
             ):
                 _gradle_user_home_ready = False
+            # Marker presente mas jar do AGP ausente = cache incompleto:
+            # --offline fura em 3s no plugin, vai online.
+            if _gradle_user_home_ready and not any(
+                (_gradle_user_home / "caches" / "modules-2" / "files-2.1" / "com.android.tools.build" / "gradle" / "8.2.0").glob("*/gradle-8.2.0.jar")
+            ):
+                _gradle_user_home_ready = False
         except OSError:
             pass
         if not _gradle_user_home_ready and "--offline" in build_args:
@@ -1093,13 +1099,13 @@ class APKBuilder:
             build_args.remove("--offline")
             print("[GRADLE] Seed recém-feito — build online (sem --offline)")
         elif "--offline" in build_args:
-            # Disco apertado (<800 MB): o --offline fura quando o guard derruba
+            # Disco apertado (<1200 MB): o --offline fura quando o guard derruba
             # o caches/ e o re-seed não restaura tudo a tempo — online baixa
             # o AGP (~30 MB) e dispensa o marker/metadata do cache.
             try:
-                if shutil.disk_usage(str(SHARED_CACHE_DIR)).free < 800 * 1024 ** 2:
+                if shutil.disk_usage(str(SHARED_CACHE_DIR)).free < 1200 * 1024 ** 2:
                     build_args.remove("--offline")
-                    print("[GRADLE] Disco < 800 MB — build online (sem --offline)")
+                    print("[GRADLE] Disco < 1200 MB — build online (sem --offline)")
             except OSError:
                 pass
         # Injeta ANDROID_HOME no subprocesso para o Gradle também encontrar via env
