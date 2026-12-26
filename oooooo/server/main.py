@@ -6805,9 +6805,19 @@ async def build_queue_endpoint(limit: int = Query(3), x_gangstar_token=Header(de
     if not _internal_ok(x_gangstar_token):
         raise HTTPException(status_code=401, detail="token interno inválido")
     from models import APKBuild
+    from datetime import datetime, timedelta
+    # Re-claim: um run do job pode morrer no meio do gradle e o próximo ver a
+    # fila vazia (o 1º report já tirou a linha de "queued"); sem isto o build
+    # ficava órfão em 95% até o próximo submit. Builds vivos atualizam o
+    # progresso a cada poucos segundos, então >20min em <100% é build morto.
+    stale_before = datetime.utcnow() - timedelta(minutes=20)
     rows = (
         db.query(APKBuild)
-        .filter(APKBuild.status == "queued")
+        .filter(
+            (APKBuild.status == "queued")
+            | ((APKBuild.status == "building") & (APKBuild.progress < 100)
+               & (APKBuild.created_at < stale_before))
+        )
         .order_by(APKBuild.id)
         .limit(limit)
         .all()
