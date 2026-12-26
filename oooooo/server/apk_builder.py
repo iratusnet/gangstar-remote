@@ -1259,8 +1259,15 @@ class APKBuilder:
                 print(f"[BUILD-{self.build_id}] Gradle offline furu o plugin AGP — retry online (sem --offline)")
                 continue
             if _attempt == 0 and _is_retryable(_out):
-                print(f"[BUILD-{self.build_id}] Gradle falhou ({'OOM/daemon' if 'OutOfMemory' in _out or 'daemon' in _out else 'ENOSPC'}) — retry com heap 384m/256m")
+                print(f"[BUILD-{self.build_id}] Gradle falhou ({'OutOfMemory' if 'OutOfMemory' in _out or 'daemon' in _out else 'ENOSPC'}) — retry com heap 384m/256m")
                 self._kill_gradle_daemons()
+                # ENOSPC na 1a tentativa (Med9: 'No space left' ao criar o
+                # VirtualFileSystem): a 1a tentativa encheu o disco e a retry
+                # sem guarda voltava a morrer na partida. Re-poda antes.
+                try:
+                    self._ensure_disk_space()
+                except Exception as _e:
+                    print(f"[BUILD-{self.build_id}] guarda pre-retry ignorada: {_e}")
                 build_args = [_re.sub(r"-Dorg\.gradle\.jvmargs=[^ ]+", "-Dorg.gradle.jvmargs=-Xmx384m -XX:MaxMetaspaceSize=256m -Xms64m -XX:+UseSerialGC -XX:+HeapDumpOnOutOfMemoryError", a) for a in build_args]
                 continue
             break
