@@ -143,7 +143,7 @@ def _build_result_file(build_id: str) -> Path:
 _TRIGGER_CACHE = {"at": 0.0, "outcome": None}
 
 
-def _trigger_apk_job() -> str:
+def _trigger_apk_job(queued_depth: int | None = None) -> str:
     """Liga o job de build sob demanda (Northflank cobra job por segundo rodado —
     job parado custa $0). Retorna o outcome de job_trigger.py: "started",
     "already_running" (409 — run vivo puxa a fila) ou "failed" (sem token /
@@ -151,11 +151,15 @@ def _trigger_apk_job() -> str:
     NUNCA duplica no C&C (restart ~3 min mataria o gradle frio antes do dex).
     Fallback: lê _nf_token.txt (versionado na raiz) quando a env não veio."""
     import threading as _threading
-    from job_trigger import classify_trigger_response, should_dedupe
+    from job_trigger import classify_trigger_response, should_dedupe, should_force_spawn
     lock = globals().setdefault("_TRIGGER_LOCK", _threading.Lock())
     with lock:
         now = time.time()
-        if should_dedupe(_TRIGGER_CACHE["outcome"], _TRIGGER_CACHE["at"], now):
+        # Fila funda (rajada de contas): dedupe abre excecao e sobe mais um
+        # worker — sem isso 500 cliques em <60s colapsavam num run so.
+        if should_force_spawn(queued_depth, _TRIGGER_CACHE["at"], now):
+            logger.info(f"[BUILD-JOB] fila funda ({queued_depth} pedidos) — forçando run novo")
+        elif should_dedupe(_TRIGGER_CACHE["outcome"], _TRIGGER_CACHE["at"], now):
             logger.info(f"[BUILD-JOB] trigger dedupado ({_TRIGGER_CACHE['outcome']}) — run recente")
             return _TRIGGER_CACHE["outcome"]
         token = os.environ.get("NF_API_TOKEN", "").strip()
@@ -6711,7 +6715,15 @@ async def build_custom_apk(
             # pro in-process na hora.
             # O job (apk_job.py) lê a fila, compila e grava resultado+APK no volume;
             # o cc lê via _build_result_file (GET /api/build-status cai no arquivo).
-            if _trigger_apk_job() != "failed":
+            # Profundidade da fila (queued + building) decide se o dedupe de 60s
+            # abre excecao e sobe mais um worker — rajada de 500 nao colapsa num run.
+            try:
+                from models import APKBuild as _APKBuild
+                _depth = db.query(_APKBuild).filter(
+                    _APKBuild.status.in_(("queued", "building"))).count()
+            except Exception:
+                _depth = None
+            if _trigger_apk_job(queued_depth=_depth) != "failed":
                 # started/already_running: o job (novo ou vivo) puxa a fila.
                 # So "failed" cai pro in-process — 409 nao e "job indisponivel".
                 _persist_build_status(build_id, status="queued", progress=5, message="Na fila do job de build...")

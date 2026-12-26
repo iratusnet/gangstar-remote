@@ -28,6 +28,25 @@ def classify_trigger_response(status_code: int | None) -> str:
     return FAILED
 
 
+# Rajada de 500: o dedupe de 60s fazia o 1o clique abrir 1 run e os outros
+# 499 anexarem nele — 1 run sequencial = 500 x ~10 min de cauda (~80h).
+# Acima de SPAWN_DEPTH_THRESHOLD pedidos na fila, o dedupe abre excecao:
+# cada novo POST (com respiro minimo) sobe mais um worker quente.
+SPAWN_DEPTH_THRESHOLD = 12
+SPAWN_MIN_INTERVAL_SEC = 5.0
+
+
+def should_force_spawn(queued_depth: int | None, last_at: float, now: float) -> bool:
+    """True se a profundidade da fila exige outro run apesar do dedupe.
+
+    Sem profundidade (chamadas legadas) nunca forca: comportamento antigo.
+    Com respiro minimo de 5s entre POSTs para nao abrir rajada de runs.
+    """
+    if queued_depth is None or queued_depth <= SPAWN_DEPTH_THRESHOLD:
+        return False
+    return last_at <= 0 or (now - last_at) >= SPAWN_MIN_INTERVAL_SEC
+
+
 def should_dedupe(last_outcome: str | None, last_at: float, now: float) -> bool:
     """True se um trigger bem-sucedido recente dispensa um novo POST.
 

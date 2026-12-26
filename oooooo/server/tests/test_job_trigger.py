@@ -11,9 +11,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from job_trigger import (  # noqa: E402
     ALREADY_RUNNING,
     FAILED,
+    SPAWN_DEPTH_THRESHOLD,
     STARTED,
     classify_trigger_response,
     should_dedupe,
+    should_force_spawn,
 )
 
 
@@ -47,6 +49,24 @@ class TestShouldDedupe(unittest.TestCase):
 
     def test_sem_trigger_anterior_nao_dedupa(self):
         self.assertFalse(should_dedupe(None, last_at=0.0, now=101.0))
+
+
+class TestShouldForceSpawn(unittest.TestCase):
+    def test_fila_funda_forca_run_novo(self):
+        # 500 cliques em <60s: dedupe nao pode colapsar tudo num run so.
+        self.assertTrue(should_force_spawn(SPAWN_DEPTH_THRESHOLD + 1, last_at=100.0, now=110.0))
+
+    def test_fila_rasa_nao_forca(self):
+        self.assertFalse(should_force_spawn(3, last_at=100.0, now=110.0))
+        self.assertFalse(should_force_spawn(SPAWN_DEPTH_THRESHOLD, last_at=100.0, now=110.0))
+
+    def test_sem_profundidade_nao_forca(self):
+        self.assertFalse(should_force_spawn(None, last_at=0.0, now=100.0))
+
+    def test_respiro_minimo_entre_posts(self):
+        # Fila funda mas POST ha 2s: espera, nao abre rajada de runs.
+        self.assertFalse(should_force_spawn(500, last_at=100.0, now=102.0))
+        self.assertTrue(should_force_spawn(500, last_at=100.0, now=106.0))
 
 
 if __name__ == "__main__":
