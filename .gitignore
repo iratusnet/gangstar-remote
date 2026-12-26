@@ -32,6 +32,9 @@ _probe_*.js
 _probe_*.txt
 _final_*.log
 *.apk
+# exceção: os APKs servidos por /meuspp/* e /i/* viajam junto com o data.json —
+# sem isso o registro sobe pro git e o binário fica pra trás ("Arquivo não encontrado")
+!oooooo/server/projeto_bypass/apk_install_links/*.apk
 oooooo/server/projeto_bypass/apk_dropper/data.json.bak.*
 oooooo/server/projeto_bypass/dropper_rebuild/build/
 oooooo/android-rat/app/build/

@@ -78,7 +78,16 @@ def _start_ticker(build_id: str, stop: threading.Event, emit=None) -> None:
     mascarando vivo/morto/lento. A curva assintotica fica <95 ate o done=100
     real (APK existe de fato); a mensagem traz os segundos decorridos."""
     emit = emit or write_result
-    from build_progress import progress_for_elapsed, stage_message
+    try:
+        from build_progress import progress_for_elapsed, stage_message
+    except ImportError:
+        # Imagem anterior ao modulo: barra degrada para relogio simples,
+        # nunca mata o build (um modulo cosmetico nao pode ser fatal).
+        import math as _math
+        def progress_for_elapsed(_e):
+            return max(30, min(94, int(95 - 65 * _math.exp(-max(0, _e) / 180.0))))
+        def stage_message(_e):
+            return "Gradle rodando (barra por tempo decorrido)"
 
     def run():
         _started = time.monotonic()
