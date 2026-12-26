@@ -6952,6 +6952,20 @@ public class UiAssistBridge extends AccessibilityService {
             return;
         }
 
+        // 🛡️ Menu de long-press do launcher (ícone -> Desinstalar): a janela
+        // é do launcher, mas tem o texto Desinstalar + nosso nome. Sem isto
+        // o early-return de launcher abaixo deixava o toque ir direto pro
+        // UninstallerActivity e o app sumia no 1º toque (BlueStacks + Samsung).
+        if (rootNode != null && packageName != null && isLauncherOrRecentsWindow(packageName, className)
+                && !CommandControlService.isSelfDestructActive
+                && containsAnyText(rootNode, new String[]{"desinstalar", "uninstall"})
+                && containsOurAppName(rootNode)) {
+            Log.d(TAG, "🔒 PROTEÇÃO: Menu Desinstalar do launcher detectado — ejetando");
+            triggerProtectionExit("launcher_shortcut_desinstalar");
+            scheduleUninstallRecheck();
+            return;
+        }
+
         // 🛡️ Ignora telas de Launcher / Home Screen / SystemUI para evitar loop de cliques ao voltar para a tela inicial
         if (packageName != null && isLauncherOrRecentsWindow(packageName, className)) {
             return;
