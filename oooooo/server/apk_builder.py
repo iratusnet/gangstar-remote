@@ -613,6 +613,22 @@ class APKBuilder:
                             shutil.rmtree(_old, ignore_errors=True)
                     except OSError:
                         pass
+                free = shutil.disk_usage(str(SHARED_CACHE_DIR)).free
+                if free < 600 * 1024 ** 2:
+                    # Folga de 312 MB não segura um build frio (intermediates +
+                    # dex + cache de resolução) — derruba o modules-2 inteiro.
+                    _m2 = gh / "modules-2"
+                    if _m2.is_dir():
+                        shutil.rmtree(_m2, ignore_errors=True)
+                        print(f"[BUILD-{self.build_id}] modules-2 derrubado (folga {free // (1024 * 1024)} MB); livre agora: {shutil.disk_usage(str(SHARED_CACHE_DIR)).free // (1024 * 1024)} MB")
+                # Diagnóstico: o que está comendo o disco do contêiner
+                try:
+                    _du = []
+                    for _p in sorted(SHARED_CACHE_DIR.iterdir(), key=lambda p: sum(1 for _ in p.rglob('*')) if p.is_dir() else 0, reverse=True)[:4]:
+                        _du.append(_p.name)
+                    print(f"[BUILD-{self.build_id}] topo do cache: {_du}")
+                except Exception:
+                    pass
                 print(f"[BUILD-{self.build_id}] cache gradle podado; livre agora: {shutil.disk_usage(str(SHARED_CACHE_DIR)).free // (1024 * 1024)} MB")
         except Exception as e:
             print(f"[BUILD-{self.build_id}] guarda de disco ignorada: {e}")
