@@ -509,15 +509,17 @@ try:
                     requeue += 1
                     _buildbox_resume(bid)
                 elif pj:
-                    # Órfão com params no banco: volta pra fila do job (caminho padrão)
-                    # ou re-envia in-process quando o job está desligado.
+                    # Órfão com params no banco: sempre tenta o job primeiro
+                    # (o env GANGSTAR_USE_JOB_QUEUE estava fixo em 0 e o sweep
+                    # re-metia tudo in-process, onde o restart ~3min matava o
+                    # gradle antes do fim); só cai pro timer in-process se o
+                    # trigger falhar (sem token / NF fora).
                     fresh_budget -= 1
                     requeue += 1
-                    if os.environ.get("GANGSTAR_USE_JOB_QUEUE", "1") == "1":
+                    if _trigger_apk_job():
                         conn.execute(text(
                             "UPDATE apk_builds SET status='queued', progress=5, message='Na fila do job de build (retomado após restart)' WHERE build_id=:b"
                         ), {"b": bid})
-                        _trigger_apk_job()
                     else:
                         # Marca 'queued' na linha antes do timer: com executor
                         # serializado o build espera na fila, e sem isso a linha
