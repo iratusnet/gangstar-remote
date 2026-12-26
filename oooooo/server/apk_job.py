@@ -55,8 +55,11 @@ def _ensure_sibling_modules():
             continue
         try:
             import urllib.request as _u
+            # Cache-buster: o raw serve max-age=300 e um boot 2 min apos o
+            # push pegou o build_progress pre-heartbeat (94% congelado em
+            # 12:32). Sem o ?cb=, o boot seguinte repetia o erro por ate 5 min.
             _u.urlretrieve(
-                f"https://raw.githubusercontent.com/iratusnet/gangstar-remote/main/oooooo/server/{name}",
+                f"https://raw.githubusercontent.com/iratusnet/gangstar-remote/main/oooooo/server/{name}?cb={int(time.time())}",
                 str(dest),
             )
             print(f"[APK-JOB] modulo irmao baixado: {name}", flush=True)
