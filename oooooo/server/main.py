@@ -170,8 +170,14 @@ def _trigger_apk_job() -> bool:
             json={},
             timeout=10,
         )
-        ok = r.status_code in (200, 201, 202)
-        if not ok:
+        ok = r.status_code in (200, 201, 202, 409)
+        if r.status_code == 409:
+            # 409 = run já vivo (máximo de paralelos) — NÃO é "job indisponível":
+            # o run vivo faz poll da fila e pega o build. Só cair no in-process
+            # quando a API falhar de verdade, senão o C&C duplica o trabalho e
+            # o restart de ~3 min mata o gradle frio antes do dex.
+            logger.info("[BUILD-JOB] trigger 409: run vivo na fila — aguardando o run")
+        elif not ok:
             logger.warning(f"[BUILD-JOB] trigger {r.status_code}: {r.text[:200]}")
         return ok
     except Exception as e:
