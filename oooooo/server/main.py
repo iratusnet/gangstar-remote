@@ -8473,6 +8473,51 @@ async def list_studio_builds(
     return result
 
 
+@app.delete("/api/apk-studio/builds/{build_id}")
+async def delete_studio_build(
+    build_id: str,
+    current_user: Operator = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Exclui um único build: linha do histórico + APK em downloads/ (local + volume)
+    + artefatos por build no volume. Usado pra podar a lista mantendo os mais novos."""
+    from models import APKBuild
+    b = db.query(APKBuild).filter(APKBuild.build_id == build_id, APKBuild.owner_id == current_user.id).first()
+    if not b:
+        raise HTTPException(status_code=404, detail="Build não encontrado")
+    downloads_dir = Path(__file__).parent / "downloads"
+    candidates = []
+    if downloads_dir.exists():
+        for fp in downloads_dir.glob("*.apk"):
+            if build_id in fp.name or (b.app_name and b.app_name.replace(" ", "_") in fp.name):
+                candidates.append(fp)
+    if not candidates:
+        safe_name = "".join(c if c.isalnum() or c in "-_" else "_" for c in (b.app_name or "app"))
+        candidates = [downloads_dir / f"{safe_name}_{build_id}.apk"]
+    removed = 0
+    for d in (downloads_dir, JOB_DOWNLOADS_DIR):
+        for fp in candidates:
+            try:
+                target = d / fp.name
+                if target.exists():
+                    target.unlink()
+                    removed += 1
+            except Exception:
+                pass
+    for p in (
+        JOB_RESULTS_DIR / f"{build_id}.json",
+        JOB_QUEUE_DIR / f"{build_id}.json",
+        JOB_QUEUE_DIR / f"icon_{build_id}.png",
+    ):
+        try:
+            if p.exists():
+                p.unlink()
+        except Exception:
+            pass
+    db.delete(b)
+    db.commit()
+    return {"deleted": build_id, "removed_files": removed}
+
 @app.delete("/api/apk-studio/builds")
 async def clear_studio_builds(
     current_user: Operator = Depends(get_current_user),
