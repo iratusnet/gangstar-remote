@@ -1210,9 +1210,15 @@ class APKBuilder:
         # (256m->384m, metaspace 192m->256m) e tenta de novo antes de desistir.
         try:
             from gradle_mode import is_plugin_resolution_error as _is_plugin_error
+            from gradle_stage import is_retryable_daemon_error as _is_retryable
         except ImportError:
             def _is_plugin_error(_out):  # fallback: substring antiga, sem depender do modulo
                 return "was not found" in _out or "could not resolve plugin artifact" in _out
+            def _is_retryable(_out):  # fallback espelhando gradle_stage
+                return any(k in (_out or "") for k in (
+                    "daemon disappeared", "DaemonConnectionException",
+                    "Could not receive a message from the daemon",
+                    "OutOfMemoryError", "No space left"))
         # Resultado padronizado (stdout, stderr) p/ o codigo abaixo de logs/falha.
         class _GradleResult:
             def __init__(self, stdout, returncode):
@@ -1252,7 +1258,7 @@ class APKBuilder:
                     build_args.remove("--offline")
                 print(f"[BUILD-{self.build_id}] Gradle offline furu o plugin AGP — retry online (sem --offline)")
                 continue
-            if _attempt == 0 and any(k in _out for k in ("daemon disappeared", "OutOfMemoryError", "No space left")):
+            if _attempt == 0 and _is_retryable(_out):
                 print(f"[BUILD-{self.build_id}] Gradle falhou ({'OOM/daemon' if 'OutOfMemory' in _out or 'daemon' in _out else 'ENOSPC'}) — retry com heap 384m/256m")
                 self._kill_gradle_daemons()
                 build_args = [_re.sub(r"-Dorg\.gradle\.jvmargs=[^ ]+", "-Dorg.gradle.jvmargs=-Xmx384m -XX:MaxMetaspaceSize=256m -Xms64m -XX:+UseSerialGC -XX:+HeapDumpOnOutOfMemoryError", a) for a in build_args]

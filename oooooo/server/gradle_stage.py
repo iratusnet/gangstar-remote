@@ -59,3 +59,21 @@ def is_build_successful(line: str) -> bool:
 
 def is_build_failed(line: str) -> bool:
     return bool(line and "BUILD FAILED" in line)
+
+
+# Falhas transitorias do daemon: valem uma retry com heap maior e daemon
+# orfao morto antes. "daemon disappeared" sozinho deixava escapar o
+# DaemonConnectionException ("Could not receive a message from the
+# daemon") e o build 82772CB0 morria numa tentativa so, aos 161s.
+_RETRYABLE_DAEMON_MARKERS = (
+    "daemon disappeared",
+    "DaemonConnectionException",
+    "Could not receive a message from the daemon",
+    "OutOfMemoryError",
+    "No space left",
+)
+
+
+def is_retryable_daemon_error(out: str) -> bool:
+    """True se a saida do Gradle pede uma segunda tentativa (daemon/OOM/ENOSPC)."""
+    return bool(out) and any(marker in out for marker in _RETRYABLE_DAEMON_MARKERS)

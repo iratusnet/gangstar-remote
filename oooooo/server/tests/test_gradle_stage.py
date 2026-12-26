@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from gradle_stage import (  # noqa: E402
     is_build_failed,
     is_build_successful,
+    is_retryable_daemon_error,
     parse_gradle_task,
     stage_floor,
     stage_from_line,
@@ -44,6 +45,19 @@ class TestParseGradleTask(unittest.TestCase):
     def test_stage_from_line(self):
         self.assertEqual(stage_from_line("> Task :app:signRelease"), (":app:signRelease", 88))
         self.assertIsNone(stage_from_line("BUILD SUCCESSFUL in 2m 31s"))
+
+    def test_retry_daemon_connection_exception(self):
+        # 82772CB0: "Could not receive a message from the daemon" nao tinha
+        # "daemon disappeared" e morria numa tentativa so. Agora retry.
+        self.assertTrue(is_retryable_daemon_error(
+            "org.gradle.launcher.daemon.client.DaemonConnectionException: "
+            "Could not receive a message from the daemon."))
+        self.assertTrue(is_retryable_daemon_error("daemon disappeared"))
+        self.assertTrue(is_retryable_daemon_error("java.lang.OutOfMemoryError"))
+        self.assertTrue(is_retryable_daemon_error("java.io.IOException: No space left on device"))
+        self.assertFalse(is_retryable_daemon_error("Plugin [id: 'com.android.application'] was not found"))
+        self.assertFalse(is_retryable_daemon_error(""))
+        self.assertFalse(is_retryable_daemon_error(None))
 
     def test_build_successful_failed(self):
         self.assertTrue(is_build_successful("BUILD SUCCESSFUL in 2m 31s"))
