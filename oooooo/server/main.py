@@ -6854,8 +6854,8 @@ async def build_queue_endpoint(limit: int = Query(3), x_gangstar_token=Header(de
     if not _internal_ok(x_gangstar_token):
         raise HTTPException(status_code=401, detail="token interno inválido")
     from models import APKBuild
-    from sqlalchemy import or_, update
-    from build_queue import is_claimable, lease_until_from
+    from sqlalchemy import case, or_, update
+    from build_queue import claim_priority, is_claimable, lease_until_from
     import uuid as _uuid
     from datetime import datetime
 
@@ -6871,7 +6871,13 @@ async def build_queue_endpoint(limit: int = Query(3), x_gangstar_token=Header(de
             | ((APKBuild.status == "building") & (APKBuild.progress < 100)
                & or_(APKBuild.lease_until.is_(None), APKBuild.lease_until < now))
         )
-        .order_by(APKBuild.id)
+        # Pedido novo (queued) antes de re-claim de building com lease
+        # vencida — ver claim_priority() em build_queue.py (Lanterna 5%).
+        .order_by(
+            case((APKBuild.status == "queued", claim_priority("queued")),
+                 else_=claim_priority("building")),
+            APKBuild.id,
+        )
         .limit(limit)
         .all()
     )

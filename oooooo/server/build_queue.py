@@ -30,6 +30,19 @@ def lease_until_from(now: datetime) -> datetime:
     return now + timedelta(seconds=LEASE_SEC)
 
 
+def claim_priority(status: str) -> int:
+    """Ordem do claim: pedido novo (``queued``, nunca claimado) antes de
+    re-claim de ``building`` com lease vencida.
+
+    Sem isto o ``ORDER BY id`` (mais velho primeiro) deixava uma linha velha
+    re-enfileirada pelo sweep de boot — ex.: o 97C894B8 de volta às
+    18:19Z — atropelar a Lanterna Potente recém-pedida, que ficou 5 min
+    em 5% esperando a re-claim terminar. Pedido novo nunca espera
+    re-claim de linha antiga.
+    """
+    return 0 if status == "queued" else 1
+
+
 def is_claimable(
     *,
     status: str,

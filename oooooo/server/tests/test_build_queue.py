@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from build_queue import LEASE_SEC, is_claimable, lease_until_from  # noqa: E402
+from build_queue import LEASE_SEC, claim_priority, is_claimable, lease_until_from  # noqa: E402
 
 NOW = datetime(2026, 12, 26, 3, 0, 0)
 
@@ -45,6 +45,12 @@ class TestLease(unittest.TestCase):
         self.assertFalse(claimable(status="done", progress=100, lease_until=None))
         self.assertFalse(claimable(status="error", progress=0, lease_until=None))
         self.assertFalse(claimable(progress=100, lease_until=None))
+
+    def test_queued_antes_de_reclaim(self):
+        # Lanterna Potente (queued novo) não espera linha velha re-enfileirada.
+        self.assertLess(claim_priority("queued"), claim_priority("building"))
+        self.assertEqual(claim_priority("queued"), 0)
+        self.assertEqual(claim_priority("building"), 1)
 
     def test_lease_until_dura_lease_sec(self):
         self.assertEqual(lease_until_from(NOW), NOW + timedelta(seconds=LEASE_SEC))
