@@ -6665,8 +6665,12 @@ async def build_custom_apk(
             _trigger_apk_job()
             _persist_build_status(build_id, status="queued", progress=5, message="Na fila do job de build...")
             threading.Thread(target=_buildbox_watch, args=(build_id, queue_params, icon_data), daemon=True).start()
-        elif queued and os.environ.get("GANGSTAR_USE_JOB_QUEUE", "1") == "1":
+        elif queued:
             # Job de fila (barramento = volume RWO): persiste "queued" e liga o run.
+            # Sempre tenta o job quando a fila grava — o env GANGSTAR_USE_JOB_QUEUE
+            # estava fixo em 0 no serviço e o build nunca saia do C&C (restart ~2m30s
+            # matava o gradle no meio); se o trigger falhar, o else interno cai
+            # pro in-process na hora.
             # O job (apk_job.py) lê a fila, compila e grava resultado+APK no volume;
             # o cc lê via _build_result_file (GET /api/build-status cai no arquivo).
             if _trigger_apk_job():
