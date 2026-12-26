@@ -973,7 +973,21 @@ class APKBuilder:
         chunks = []
         started = time.monotonic()
         timed_out = False
+        # Watchdog de relogio, nao por linha: o readline() bloqueia sem saida
+        # e o timeout avaliado so apos uma linha deixava uma task muda passar
+        # de 600s para 24+ min (8E5A9113). select() com fatia de 5s mata o
+        # processo no prazo mesmo sem nenhuma linha nova.
+        import select as _select
+        _fd = proc.stdout.fileno() if proc.stdout else None
         while True:
+            if _fd is not None and time.monotonic() - started > timeout:
+                timed_out = True
+                proc.kill()
+                break
+            if _fd is not None:
+                _r, _, _ = _select.select([_fd], [], [], 5.0)
+                if not _r:
+                    continue  # sem linha em 5s: volta e re-checa o relogio
             line = proc.stdout.readline() if proc.stdout else ""
             if not line:
                 break
